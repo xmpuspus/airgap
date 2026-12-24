@@ -1,7 +1,15 @@
 // Airgap: https://github.com/xmpuspus/airgap
 // Copyright 2026 Xavier Puspus. MIT license.
 import React, {useEffect, useState} from 'react';
-import {TouchableOpacity, Text, View, Image, StyleSheet, useWindowDimensions} from 'react-native';
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
@@ -27,12 +35,21 @@ import {getHeaderLayout} from './utils/responsiveLayout';
 
 const Stack = createNativeStackNavigator();
 
+// The Outbox and Settings buttons, with the margins of the header.
+const HEADER_ACTIONS_WIDTH = 184;
+
 function HeaderTitle() {
   const {width, fontScale} = useWindowDimensions();
   const compact = getHeaderLayout(width, fontScale) === 'compact';
 
   return (
-    <View style={[headerStyles.titleRow, compact && headerStyles.titleRowCompact]}>
+    <View
+      style={[
+        headerStyles.titleRow,
+        compact && headerStyles.titleRowCompact,
+        // iOS lets the title run under the two buttons.
+        Platform.OS === 'ios' && {maxWidth: width - HEADER_ACTIONS_WIDTH},
+      ]}>
       {!compact && (
         <View style={headerStyles.avatarRing}>
           <Image
@@ -51,7 +68,9 @@ function HeaderTitle() {
         </Text>
         {!compact && (
           <View style={headerStyles.subRow}>
-            <Text style={headerStyles.brandLabel}>{brand.name}</Text>
+            <Text style={headerStyles.brandLabel} numberOfLines={1}>
+              {brand.name}
+            </Text>
             <View style={headerStyles.subDivider} />
             <StalenessChip />
           </View>
@@ -180,21 +199,26 @@ export default function App() {
             <Stack.Screen
               name="Chat"
               component={ChatScreen as any}
-              options={({navigation}: any) => ({
-                /* eslint-disable react/no-unstable-nested-components --
-                 * React Navigation's headerTitle/headerRight options expect
-                 * factory functions that return JSX. The factory is called
-                 * by the navigator, not by our render loop, so the
-                 * "unstable component" concern does not apply. */
-                headerTitle: () => <HeaderTitle />,
-                headerRight: () => (
+              options={({navigation}: any) => {
+                const actions = (
                   <HeaderActions
                     onOutbox={() => navigation.navigate('Outbox')}
                     onSettings={() => navigation.navigate('Settings')}
                   />
-                ),
+                );
+                /* eslint-disable react/no-unstable-nested-components --
+                 * The navigator calls these functions, not our render loop, so
+                 * no component changes its type. */
+                return {
+                  headerTitle: () => <HeaderTitle />,
+                  headerRight: () => actions,
+                  // iOS 26 puts a light background behind the buttons, and their text is white.
+                  unstable_headerRightItems: () => [
+                    {type: 'custom', element: actions, hidesSharedBackground: true},
+                  ],
+                };
                 /* eslint-enable react/no-unstable-nested-components */
-              })}
+              }}
             />
             <Stack.Screen
               name="Outbox"
@@ -274,8 +298,10 @@ const headerStyles = StyleSheet.create({
     fontSize: 17,
     color: COLORS.textInverse,
   },
+  // The status next to the name stays whole, because it can be a warning.
   brandLabel: {
     ...TYPOGRAPHY.micro,
+    flexShrink: 1,
     color: 'rgba(255,255,255,0.65)',
     marginTop: -1,
     letterSpacing: 0.3,

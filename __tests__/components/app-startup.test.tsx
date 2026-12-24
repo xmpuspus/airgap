@@ -48,7 +48,17 @@ test('the clock is light on the dark top of each screen', async () => {
   await act(async () => {
     tree = create(<App />);
   });
-  expect(mockNavigator.mock.calls.at(-1)?.[0].screenOptions.statusBarStyle).toBe('light');
+  const {screenOptions, children} = mockNavigator.mock.calls.at(-1)![0];
+  expect(screenOptions.statusBarStyle).toBe('light');
+
+  // iOS 26 puts a light background behind the header buttons, and their text is white.
+  const chat = children.find((screen: any) => screen.props.name === 'Chat');
+  const navigation = {navigate: jest.fn()};
+  const options = chat.props.options({navigation});
+  const [buttons] = options.unstable_headerRightItems();
+  expect(buttons.hidesSharedBackground).toBe(true);
+  buttons.element.props.onOutbox();
+  expect(navigation.navigate).toHaveBeenCalledWith('Outbox');
   act(() => tree.unmount());
 });
 

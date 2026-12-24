@@ -20,16 +20,24 @@ name: The iOS app starts, answers, and asks before it sends
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: 'DEMO'
-    timeout: 20000
-- tapOn: 'Check plans'
+    timeout: 60000
+# A CI simulator is slow, and a tap during the change of screen goes nowhere.
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 02-chat
+- tapOn:
+    text: 'Check plans'
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: 'Document answer'
-    timeout: 60000
-- takeScreenshot: 02-answer
-- tapOn: 'Support question'
+    timeout: 120000
+- takeScreenshot: 03-answer
+- tapOn: 'Support question.*'
 - inputText: 'Create a ticket'
-- tapOn: 'Send message'
+- tapOn:
+    text: 'Send message'
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: '(?s).*I will send it only if you say yes.*'
-    timeout: 20000
-- takeScreenshot: 03-asks-first
+    timeout: 60000
+- takeScreenshot: 04-asks-first
