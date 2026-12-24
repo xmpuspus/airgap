@@ -23,7 +23,8 @@ import {
 import {isFollowUp, expandQuery} from '../utils/followUpDetector';
 import {formatDeviceClock, isClockQuestion} from '../utils/deviceClock';
 import {isDoubtCheck} from '../utils/doubtCheck';
-import {getAllDocuments} from '../knowledge';
+import {getAllDocuments, getDocumentById} from '../knowledge';
+import type {KBDocument} from '../types/knowledge';
 import {
   answerPublicService,
   controlPublicModelOutput,
@@ -148,7 +149,7 @@ export function getConversationHistory(): ConversationTurn[] {
 }
 
 // The last answer that came from records, so a doubt check can repeat it.
-let lastRecordAnswer: {text: string; docIds: string[]} | null = null;
+let lastRecordAnswer: {text: string; records: KBDocument[]} | null = null;
 let publicSession: PublicSession = {};
 
 export function clearConversationHistory(): void {
@@ -427,14 +428,23 @@ async function processMessageInner(
   const previousRecordAnswer = lastRecordAnswer;
   lastRecordAnswer = null;
   if (isDoubtCheck(text) && previousRecordAnswer) {
-    const response = `Yes. The record has not changed:\n\n${previousRecordAnswer.text}`;
+    // A sync can change a record after the app showed it.
+    const {records} = previousRecordAnswer;
+    const current = records.map(record => getDocumentById(record.id) ?? record);
+    const changed = current.some((record, i) => record.content !== records[i].content);
+    if (changed) lastRecordAnswer = {text: formatSearchResults(current), records: current};
+    else lastRecordAnswer = previousRecordAnswer;
+    const response = `${
+      changed
+        ? 'This changed since my last answer. It now says:'
+        : 'Yes. The record has not changed:'
+    }\n\n${lastRecordAnswer.text}`;
     addToHistory('user', text);
     addToHistory('bot', response);
-    lastRecordAnswer = previousRecordAnswer;
     return {
       text: response,
       source: 'search',
-      audit: {kbDocIds: previousRecordAnswer.docIds, confidence: 1},
+      audit: {kbDocIds: records.map(record => record.id), confidence: 1},
     };
   }
 
@@ -532,7 +542,7 @@ async function processMessageInner(
         const cited = ensureSourceLine(response, finalResults[0]);
         addToHistory('user', text);
         addToHistory('bot', cited);
-        lastRecordAnswer = {text: cited, docIds: finalResults.map(d => d.id)};
+        lastRecordAnswer = {text: cited, records: finalResults};
         return {
           text: cited,
           source: 'llm',
@@ -567,7 +577,7 @@ async function processMessageInner(
     const response = formatSearchResults(finalResults);
     addToHistory('user', text);
     addToHistory('bot', response);
-    lastRecordAnswer = {text: response, docIds: finalResults.map(d => d.id)};
+    lastRecordAnswer = {text: response, records: finalResults};
     return {
       text: response,
       source: 'search',

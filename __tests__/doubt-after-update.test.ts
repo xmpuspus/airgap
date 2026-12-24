@@ -1,0 +1,51 @@
+jest.mock('react-native-fs', () => require('./helpers/rn-mocks').rnFs());
+jest.mock('react-native-mmkv', () => require('./helpers/rn-mocks').rnMmkv());
+jest.mock('../src/services/connectivityService', () =>
+  require('./helpers/rn-mocks').connectivity(),
+);
+jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
+jest.mock('uuid', () => ({v4: () => 'test-id'}));
+
+import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
+import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
+
+const load = (content: string) =>
+  replaceKnowledgeFromBundle(
+    JSON.stringify({
+      files: {
+        'faq.json': JSON.stringify([
+          {
+            id: 'fee',
+            category: 'faq',
+            title: 'Transfer fee',
+            content,
+            keywords: ['transfer fee'],
+            tags: [],
+            metadata: {},
+          },
+        ]),
+      },
+    }),
+  );
+
+beforeEach(() => clearConversationHistory());
+afterEach(() => revertToCompiledKnowledge());
+
+test('a doubt repeats the record while it stays the same', async () => {
+  load('A transfer costs 10 pesos.');
+  await processMessage('transfer fee');
+  const again = await processMessage('are you sure?');
+  expect(again.text).toContain('The record has not changed');
+  expect(again.text).toContain('10 pesos');
+});
+
+test('a doubt after a sync does not repeat the old record', async () => {
+  load('A transfer costs 10 pesos.');
+  await processMessage('transfer fee');
+  load('A transfer costs 25 pesos.');
+  const again = await processMessage('are you sure?');
+  expect(again.text).not.toContain('10 pesos');
+  expect(again.text).not.toContain('The record has not changed');
+  expect(again.text).toContain('This changed since my last answer');
+  expect(again.text).toContain('25 pesos');
+});

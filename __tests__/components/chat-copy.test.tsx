@@ -46,6 +46,11 @@ test('shows no hard-coded feature pills in the empty state', () => {
   expect(text).not.toContain('Store Locator');
 });
 
+test('the first chat screen says that a machine answers', () => {
+  const text = textOf(render(<EmptyState onQuickReply={jest.fn()} />));
+  expect(text).toContain('I am an automated assistant, not a person.');
+});
+
 test('the overflow chip hint says it opens the next source', () => {
   const tree = render(<CitationChips docIds={['a', 'b', 'c', 'd']} />);
   const chip = tree.root.findByProps({accessibilityLabel: '1 more sources'});

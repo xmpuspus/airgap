@@ -176,6 +176,9 @@
   margin: 0;
   max-width: 260px;
 }
+.lab .review-label + .subtle {
+  margin-top: 12px;
+}
 .lab input[type='checkbox'] {
   width: 22px;
   height: 22px;
