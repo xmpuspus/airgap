@@ -63,7 +63,7 @@ HTTPS. State-changing calls include an `Idempotency-Key` header when the outbox 
 The balance reply needs a text in `balance`, `data`, and `promos`. The plan, ticket, outage, and action
 replies need a text in `message`. If one of these texts is missing or blank, the app counts the reply as
 a failure. It waits 15 seconds for each call, from the access token to the end of the reply. The cloud
-answer has its own limit of 30 seconds.
+answer has its own limit of 30 seconds, which starts after the access token.
 
 The reference server in [`server/`](../server/) handles only the sync, model, telemetry, and
 health routes. Add account and action routes in an operator-owned service or replace

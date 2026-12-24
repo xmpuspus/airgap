@@ -1,6 +1,7 @@
 import type {KBCategory, KBDocument} from '../types/knowledge';
 import {getSearchIndex, getAllDocuments, getDocumentById} from '../knowledge';
 import {config} from '../config/loader';
+import {SMALL_WORDS} from '../utils/smallWords';
 
 // Read at call time so a template or a test can change the depth after load.
 function defaultTopK(): number {
@@ -60,6 +61,17 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
   });
 }
 
+/** Finds records by the words of a query. A query that is a record's keyword keeps its small words. */
+function searchWords(query: string) {
+  if (matchesKnowledgeKeyword(query)) return getSearchIndex().search(query);
+  return getSearchIndex().search(query, {
+    processTerm: term => {
+      const word = term.toLowerCase();
+      return SMALL_WORDS.has(word) ? null : word;
+    },
+  });
+}
+
 export function searchKB(query: string, options?: {topK?: number}): KBDocument[] {
   const topK = options?.topK ?? defaultTopK();
 
@@ -67,7 +79,7 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
   const negatedTerms = extractNegatedTerms(query);
   const searchQuery = negatedTerms.length > 0 ? stripNegations(query) : query;
 
-  const results = getSearchIndex().search(searchQuery || query);
+  const results = searchWords(searchQuery || query);
 
   let mapped: KBDocument[] = results.slice(0, topK * 2).map(result => {
     // Preserve the BM25 score on the metadata field so the safety layer
@@ -126,9 +138,10 @@ export function rankByMeaning(
 ): KBDocument[] {
   const excluded = extractNegatedTerms(query);
   const words = new Map(
-    getSearchIndex()
-      .search(excluded.length > 0 ? stripNegations(query) || query : query)
-      .map(result => [result.id as string, result.score]),
+    searchWords(excluded.length > 0 ? stripNegations(query) || query : query).map(result => [
+      result.id as string,
+      result.score,
+    ]),
   );
   const bestWords = Math.max(...words.values(), Number.EPSILON);
   const limit = config.knowledge.search?.model?.minScore ?? 0;
@@ -172,18 +185,25 @@ function hasWord(text: string, word: string): boolean {
   return new RegExp(`\\b${word}\\b`).test(text);
 }
 
+// A record moves up for its category only if its words score at least half as well as the best.
+// Without this, "how do I check my prepaid balance" gets a prepaid plan.
+const BOOST_FROM = 0.5;
+
 /**
  * Boost results whose category matches the detected query intent.
  * Moves matching-category results to the front without dropping others.
  */
 function applyCategoryBoost(results: KBDocument[], query: string): KBDocument[] {
   const lower = query.toLowerCase();
+  const score = (doc: KBDocument) => Number(doc.metadata?.score ?? 0);
+  const best = Math.max(...results.map(score));
   for (const signal of CATEGORY_SIGNALS) {
     if (signal.keywords.some(kw => hasWord(lower, kw))) {
-      const matching = results.filter(r => r.category === signal.category);
-      const rest = results.filter(r => r.category !== signal.category);
+      const matching = results.filter(
+        r => r.category === signal.category && score(r) >= BOOST_FROM * best,
+      );
       if (matching.length > 0) {
-        return [...matching, ...rest];
+        return [...matching, ...results.filter(r => !matching.includes(r))];
       }
     }
   }

@@ -4,27 +4,46 @@ on:
   push:
     tags:
       - 'airgap-core-v*'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  pack:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22.18'
-          registry-url: 'https://registry.npmjs.org'
+      - name: Check that the tag has the version of the package
+        run: test "$GITHUB_REF_NAME" = "airgap-core-v$(node -p "require('./packages/airgap-core/package.json').version")"
       - run: npm ci
       - run: npm run core:test
-      - name: Publish to npm
-        env:
+      - run: npm pack --workspace airgap-core
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: airgap-core-*.tgz
+          if-no-files-found: error
+
+  # The npm token is only in this job, which does not run code of a dependency.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.18'
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+      - env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --workspace airgap-core --access public --provenance
+        run: npm publish ./airgap-core-*.tgz --access public --provenance

@@ -117,6 +117,9 @@ describe('packaged template', () => {
         fsp.access(path.join(targetDir, '__tests__', 'app.test.ts')),
       ).resolves.toBeUndefined();
 
+      const guide = await fsp.readFile(path.join(targetDir, 'AGENTS.md'), 'utf8');
+      expect(guide).toContain('offline customer support app');
+
       const ignored = await fsp.readFile(path.join(targetDir, '.gitignore'), 'utf8');
       expect(ignored).toContain('node_modules/');
       expect(ignored).toContain('*.gguf');

@@ -27,7 +27,7 @@ export interface AirgapRequest {
   requestId?: string;
 }
 
-/** Storage that answers at once, such as `expo-sqlite/localStorage`, MMKV or `localStorage`. */
+/** Storage that answers at once, such as `expo-sqlite/localStorage` or `localStorage`. */
 export interface AirgapStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -36,6 +36,8 @@ export interface AirgapStorage {
 
 /** Search by meaning with an embedding model that your app runs. */
 export interface AirgapMeaning {
+  /** The name of the model. With another name, `prepare()` reads all records again. */
+  model: string;
   embed(text: string): Promise<number[]>;
   /** A question below this closeness, from 0 to 1, gets no record. It depends on the model. */
   minScore: number;
@@ -51,14 +53,25 @@ export interface AirgapOptions {
   phone: string;
   records: AirgapRecord[];
   actions?: AirgapAction[];
-  /** Runs an action on your backend and returns the text to show. */
+  /**
+   * Runs an action on your backend and returns the text to show. A blank text counts as a refusal.
+   * An error with the name `TypeError`, `AbortError` or `TimeoutError` means that no answer came, so
+   * a request from the outbox waits for the next `sendOutbox()`. Any other error means a refusal.
+   */
   send?(request: AirgapRequest): Promise<string>;
+  /** How long to wait for `send`, in milliseconds. The default is 15000. */
+  sendTimeoutMs?: number;
   /** The default is true. Without it, a request never waits in the outbox. */
   isOnline?(): boolean;
   /** Keeps the outbox and the conversation. The default is memory only. */
   storage?: AirgapStorage;
+  /**
+   * The start of each key in the storage. The default is "airgap". Use another one for each person
+   * who signs in, and for each instance. Two instances with one key can send a request twice.
+   */
+  storageKey?: string;
   /** Records in one answer. The default is 1. */
-  maxRecords?: number;
+  maxRecords?: 1 | 2;
   /** Reply when no record fits. The default gives the company and the phone number. */
   noAnswer?: string;
   meaning?: AirgapMeaning;
@@ -69,12 +82,14 @@ export interface Answer {
    * - `record`: approved records, as written
    * - `confirm`: the app waits for a yes before it sends a request
    * - `sent`: the reply of your backend
+   * - `failed`: your backend refused the request or did not answer. The outbox does not keep it
    * - `queued`: the request waits in the outbox
    * - `none`: no record fits
    * - `refused`: a safety rule stopped the question
    * - `message`: a greeting or a similar reply
    */
-  kind: 'record' | 'confirm' | 'sent' | 'queued' | 'none' | 'refused' | 'message';
+  kind: 'record' | 'confirm' | 'sent' | 'failed' | 'queued' | 'none' | 'refused' | 'message';
+  /** Plain text to show. */
   text: string;
   records: AirgapRecord[];
   /** Replies to offer as buttons. */
@@ -105,6 +120,8 @@ export interface Airgap {
   prepare(): Promise<boolean>;
   /** Forgets the conversation. The outbox stays. */
   clear(): void;
+  /** Deletes the conversation and the outbox, for example when the person signs out. */
+  forget(): void;
 }
 
 export function createAirgap(options: AirgapOptions): Airgap;

@@ -21,7 +21,7 @@ import {
   ConversationTurn,
   MODEL_CONTEXT_CHARS,
 } from '../utils/promptBuilder';
-import {isFollowUp, expandQuery} from '../utils/followUpDetector';
+import {isFollowUp, expandQuery, recordsForFollowUp} from '../utils/followUpDetector';
 import {formatDeviceClock, isClockQuestion} from '../utils/deviceClock';
 import {isDoubtCheck} from '../utils/doubtCheck';
 import {getAllDocuments, getDocumentById} from '../knowledge';
@@ -441,8 +441,8 @@ async function processMessageInner(
     return {text: response, source: 'system'};
   }
 
-  // A greeting as the first message gets a welcome and quick replies, not a search.
-  if (isGreeting(text) && conversationHistory.length === 0) {
+  // A greeting or thanks gets a reply and the quick replies, not a search.
+  if (isGreeting(text)) {
     const response =
       farewellReply(text) ??
       `Hi there! I'm your ${brand.name} support assistant. How can I help you today?`;
@@ -532,11 +532,13 @@ async function processMessageInner(
   }
 
   // The depth comes from knowledge.search.topK, so a template can keep each answer to one record.
-  const searchResults = await findRecords(searchQuery);
+  let finalResults = await findRecords(searchQuery);
 
-  // If follow-up search returns nothing, try the original query
-  const finalResults =
-    searchResults.length === 0 && followUp ? await findRecords(text) : searchResults;
+  // If the last topic does not fit, search for the question alone.
+  if (followUp) {
+    finalResults = recordsForFollowUp(text, finalResults);
+    if (finalResults.length === 0) finalResults = await findRecords(text);
+  }
 
   // A local model, cloud model, or the demo formatter phrases the records when
   // one is available. Demo mode loads no model and streams a deterministic

@@ -71,4 +71,6 @@ fs.rmSync(out, {recursive: true, force: true});
 fs.mkdirSync(out, {recursive: true});
 fs.writeFileSync(path.join(out, 'index.mjs'), `${body}export {createAirgap};\n`);
 fs.writeFileSync(path.join(out, 'index.cjs'), `${body}exports.createAirgap = createAirgap;\n`);
+// TypeScript reads index.d.ts as an ES module, so CommonJS code needs its own copy.
+fs.copyFileSync(path.join(root, 'index.d.ts'), path.join(out, 'index.d.cts'));
 process.stdout.write(`Built airgap-core, ${Math.round(body.length / 1024)} KB.\n`);

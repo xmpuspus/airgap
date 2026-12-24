@@ -15,8 +15,8 @@ minor releases.
 - A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
   works offline. You can paste your own FAQ and ask questions about it.
 - Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
-  reworded questions, up from 12. It also refused 32 of 42 questions about other topics, up from 0.
-  `npm run search:measure` repeats the test.
+  reworded questions, and search by words did that for 15. It also refused 32 of 42 questions about other
+  topics, and search by words refused 1. `npm run search:measure` repeats the test.
 - A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
   marks a lookup that can go without one.
 - A check of each amount, date, count, and sentence in model text against the retrieved records.
@@ -102,6 +102,11 @@ minor releases.
 - A backend reply without the text that the app shows now counts as a failure. The REST connector waits
   15 seconds for each call, from the access token to the end of the reply.
 - "Delete all my data" also drops a request that waits for a yes, and stops a model download.
+- Search by words ignores small words such as "I" and "my". Before, "I forgot my password" could find a
+  record about an "item". The right record is now first for 115 of 150 test questions, up from 108.
+- "What time do you open?" gets the record with the hours. Before, it got the clock of the phone.
+- A short new question such as "gift cards" no longer gets the record of the question before it.
+- "Thanks" after an answer gets a reply. Before, the app said that it did not find a record.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.
 - "Cheapest" and "fastest" compare every priced record, not only the best search matches.
@@ -239,5 +244,4 @@ minor releases.
 - Compliance, physical-device performance, and privacy claims that repository
   checks cannot support.
 
-The repository has no release tag yet. The first tag, `v0.2.0`, gets a release page on GitHub when
-the maintainers publish it.
+The maintainers did not release version 0.2.0. The first release of the app is 0.3.0.

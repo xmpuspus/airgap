@@ -9,38 +9,64 @@ import {
 } from '../../../src/services/backendConnector';
 import {connectivityService} from '../../../src/services/connectivityService';
 import {meaningSearch} from '../../../src/services/meaningSearch';
-import {offlineQueue} from '../../../src/services/offlineQueue';
+import {offlineQueue, unfinishedRequestReply} from '../../../src/services/offlineQueue';
 import {
   clearConversationHistory,
   processMessage,
   type OrchestratorResponse,
 } from '../../../src/services/orchestrator';
 import type {Airgap, AirgapOptions, AirgapRecord, Answer} from '../index';
-import {toDocuments} from './options';
+import {OWN, toDocuments} from './options';
 
 declare const __airgap: {options: AirgapOptions; tellConnection(): void};
 
 const {options} = __airgap;
-let sends = 0;
+const {actions = [], sendTimeoutMs = 15_000} = options;
+const callerId = (type: string) => type.slice(OWN.length);
+// What the backend said to a question. Its replies to the outbox do not go in here.
+const replies = new Set<string>();
 
-async function send(action: string, text: string, request?: BackendRequestOptions) {
-  sends += 1;
+// The outbox waits for each request, so a send without an end would block the next one.
+async function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(Object.assign(new Error('The backend did not answer'), {name: 'TimeoutError'})),
+      sendTimeoutMs,
+    );
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function send(type: string, text: string, request?: BackendRequestOptions) {
   if (!options.send) throw new Error('Set the send option to run an action');
-  const reply = await options.send({action, text, requestId: request?.idempotencyKey});
-  return {message: String(reply ?? 'Done.')};
+  const requestId = request?.idempotencyKey;
+  try {
+    // The app counts a reply without a text as a failure.
+    const message = await inTime(options.send({action: callerId(type), text, requestId}));
+    if (!requestId) replies.add(message);
+    return {message};
+  } finally {
+    // The connection can drop between two requests of the outbox.
+    __airgap.tellConnection();
+  }
 }
 
 setBackendConnector({
-  executeAction: (action, params, request) => send(action, String(params.query ?? ''), request),
+  executeAction: (type, params, request) => send(type, String(params.query ?? ''), request),
 } as BackendConnector);
 
-function kindOf(response: OrchestratorResponse, sent: boolean): Answer['kind'] {
-  const {audit, source} = response;
+function kindOf({audit, source, text}: OrchestratorResponse): Answer['kind'] {
   if (audit?.responseReason === 'awaiting_confirmation') return 'confirm';
   if (source === 'queue') return 'queued';
-  if (sent) return 'sent';
   if (source === 'refusal') return 'refused';
   if (audit?.kbDocIds.length) return 'record';
+  if (replies.delete(text)) return 'sent';
+  if (text === unfinishedRequestReply()) return 'failed';
   return audit?.confidence === 0 ? 'none' : 'message';
 }
 
@@ -54,12 +80,14 @@ function recordOf(id: string): AirgapRecord[] {
 
 async function ask(text: string): Promise<Answer> {
   __airgap.tellConnection();
-  const before = sends;
   const response = await processMessage(text);
+  const records = (response.audit?.kbDocIds ?? []).flatMap(recordOf);
+  // The app marks these names as **bold**, and a plain text field would show the stars.
+  const names = [...records.map(({title}) => title), ...actions.map(({label}) => label)];
   return {
-    kind: kindOf(response, sends > before),
-    text: response.text,
-    records: (response.audit?.kbDocIds ?? []).flatMap(recordOf),
+    kind: kindOf(response),
+    text: names.reduce((all, name) => all.replace(`**${name}**`, () => name), response.text),
+    records,
     replies: (response.suggestedReplies ?? []).map(({value}) => value),
   };
 }
@@ -73,8 +101,8 @@ function outbox(): ReturnType<Airgap['outbox']> {
       : [
           {
             id,
-            action: type,
-            label: options.actions?.find(action => action.id === type)?.label ?? type,
+            action: callerId(type),
+            label: actions.find(action => action.id === callerId(type))?.label ?? callerId(type),
             text: query,
             status: STATUS[status],
           },
@@ -86,9 +114,17 @@ async function sendOutbox(): ReturnType<Airgap['sendOutbox']> {
   __airgap.tellConnection();
   if (!connectivityService.isOnline()) return [];
   const results = await offlineQueue.processQueue();
+  // The backend has these now, so the person's words do not stay in the storage.
+  for (const {id, status} of offlineQueue.getQueue()) {
+    if (status === 'completed') offlineQueue.remove(id);
+  }
   return results
     .filter(({action}) => action.status === 'completed')
-    .map(({action, response}) => ({id: action.id, action: action.type, reply: response}));
+    .map(({action, response}) => ({
+      id: action.id,
+      action: callerId(action.type),
+      reply: response,
+    }));
 }
 
 const airgap: Airgap = {
@@ -103,11 +139,13 @@ const airgap: Airgap = {
     replaceKnowledgeFromBundle(
       JSON.stringify({files: {'records.json': JSON.stringify(toDocuments(records))}}),
     );
-    // A later "are you sure?" must not repeat a record that is gone.
-    clearConversationHistory();
   },
   prepare: () => meaningSearch.prepare(),
   clear: clearConversationHistory,
+  forget() {
+    clearConversationHistory();
+    offlineQueue.clear();
+  },
 };
 
 export default airgap;

@@ -1,7 +1,8 @@
 # airgap-core
 
-Offline support answers for an app that you already have. It runs in React Native, Expo, and the web. It
-does not use native modules.
+Offline support answers for an app that you already have. It is plain JavaScript without native modules, for
+React Native, Expo, and the web. The project tests it in Node.js and in an Expo app in a browser. It also
+builds that app for Android, but it has not run the package on a phone.
 
 - An answer is your approved record, as written. The package does not run a text model.
 - A request that changes something goes out only after the person says yes.
@@ -52,6 +53,7 @@ const answer = await airgap.ask('can I get a refund');
 | `record`  | Approved records, as written                                  |
 | `confirm` | The app waits for a yes. `answer.replies` has the two buttons |
 | `sent`    | The reply of your backend                                     |
+| `failed`  | Your backend refused the request, or it did not answer        |
 | `queued`  | The request waits in the outbox                               |
 | `none`    | None of the records fit. The text gives your phone number     |
 | `refused` | A safety rule stopped the question                            |
@@ -82,24 +84,54 @@ const airgap = createAirgap({
 
 - Keywords pick the action. Set `changesSomething: false` only for a lookup, because a lookup goes out at once.
 - Your backend must check who the person is. The package does not sign anyone in.
-- Call `airgap.sendOutbox()` when the connection is back. If your backend does not answer, the request
-  waits for the next call.
-- If your backend refuses a request, it stays in `airgap.outbox()` as `failed`. Offer the person
-  `airgap.retry(id)` and then `sendOutbox()`, or `airgap.remove(id)`.
-- A request from the outbox has a `requestId`. Use it to ignore a repeat of the same request.
+- `send` must return a text to show. The package counts a blank text as a refusal.
+- With a connection, a request goes out at once. If it fails, `answer.kind` is `failed` and the outbox does
+  not keep it. The person can ask again.
+- Without a connection, the request goes to the outbox. Call `airgap.sendOutbox()` when the connection is back.
 
-`storage` can be any storage that answers at once: `expo-sqlite/localStorage`, MMKV, or the browser's
-`localStorage`. The package stores the outbox and the last messages there without encryption. To encrypt
-them, pass a storage that does it, such as an encrypted MMKV store.
+`sendOutbox()` sends one request after the other. What `send` does decides what happens to each request.
+
+| `send`                                                       | The request                                  |
+| ------------------------------------------------------------ | -------------------------------------------- |
+| Returns a text                                               | Leaves the outbox. `sendOutbox()` returns it |
+| Throws a `TypeError`, as `fetch` does without a connection   | Waits for the next `sendOutbox()`            |
+| Throws an error with the name `AbortError` or `TimeoutError` | Waits for the next `sendOutbox()`            |
+| Takes longer than `sendTimeoutMs` (15 seconds)               | Waits for the next `sendOutbox()`            |
+| Throws any other error                                       | Stays as `failed`, until `retry` or `remove` |
+
+A request that waits can already be at your backend. It keeps its `requestId`, so your backend can ignore the
+repeat.
+
+## Keep the requests of each person apart
+
+`storage` can be any storage that answers at once, such as `expo-sqlite/localStorage` or the browser's
+`localStorage`. The package keeps the outbox and the last messages there without encryption.
+
+- If people sign in, give each of them a `storageKey`, for example `` `airgap.${userId}` ``.
+- Call `airgap.forget()` to delete the conversation and the outbox, for example when a person signs out.
+- Use one instance for each `storageKey`. Two instances can send the same request twice.
+
+To encrypt the data, pass a storage that does it. This one uses `react-native-mmkv` 4.
+
+```ts
+const mmkv = createMMKV({id: 'airgap', encryptionKey});
+const storage = {
+  getItem: (key: string) => mmkv.getString(key) ?? null,
+  setItem: (key: string, value: string) => mmkv.set(key, value),
+  removeItem: (key: string) => void mmkv.remove(key),
+};
+```
 
 ## Find records by meaning
 
-By default the package searches by words. If your app runs an embedding model, pass its function.
+By default the package searches by words. It can then show a record that does not fit, when the question has
+a word of that record. If your app runs an embedding model, pass its function.
 
 ```ts
 const airgap = createAirgap({
   // company, phone and records as above
   meaning: {
+    model: 'embeddinggemma-2-q4',
     embed: text => context.embedding(text).then(result => result.embedding),
     minScore: 0.68,
     queryPrompt: 'task: search result | query: {text}',
@@ -110,7 +142,8 @@ await airgap.prepare();
 ```
 
 These values fit EmbeddingGemma 2. See the
-[measured results](https://github.com/xmpuspus/airgap/blob/main/CUSTOMIZATION.md#search-by-meaning).
+[measured results](https://github.com/xmpuspus/airgap/blob/main/CUSTOMIZATION.md#search-by-meaning). If `embed`
+fails for a question, the package searches by words. If you change the model, change `model` too.
 
 ## License
 

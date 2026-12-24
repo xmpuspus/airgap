@@ -71,6 +71,7 @@ jobs:
           npm install ../airgap-core-*.tgz
           cp ../App.tsx App.tsx
           npx tsc --noEmit
+          npx expo export --platform android --output-dir dist-android
           npx expo export --platform web
           cd "$GITHUB_WORKSPACE"
           tmp/public-showcase/python/bin/python scripts/check-expo-app.py "$RUNNER_TEMP/shop/dist"

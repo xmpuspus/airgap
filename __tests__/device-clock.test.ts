@@ -29,16 +29,26 @@ describe('isClockQuestion', () => {
     'Anong oras na?',
     'Ano ang petsa ngayon?',
     'What day is it today?',
+    "What's the time?",
+    'what is the date today',
+    'what time is it now',
+    'time now',
+    "what's today's date?",
   ])('matches %s', question => {
     expect(isClockQuestion(question)).toBe(true);
   });
 
-  it.each(['How long does passport processing take?', 'Opening time of the DFA office'])(
-    'does not match %s',
-    question => {
-      expect(isClockQuestion(question)).toBe(false);
-    },
-  );
+  it.each([
+    'How long does passport processing take?',
+    'Opening time of the DFA office',
+    'What time do you open?',
+    'what day do you deliver',
+    'what date does my warranty end',
+    'Anong oras kayo bukas?',
+    'is the store open today',
+  ])('does not match %s', question => {
+    expect(isClockQuestion(question)).toBe(false);
+  });
 });
 
 describe('date and time questions in the orchestrator', () => {

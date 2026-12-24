@@ -17,8 +17,8 @@ This is an offline customer support app, made with Airgap. It shows approved rec
 
 ## Rules
 
-- Do not write an answer yourself. Import the owner's documents with
-  `npm run kb:import -- FILE --replace`, or ask the owner for them.
+- Do not write an answer yourself. Import the owner's documents with `npm run kb:import -- FILE`, or ask the
+  owner for them. Add `--replace` only to remove all current documents, for example the samples.
 - Copy prices, dates, and rules exactly. The app shows a record word for word.
 - Leave `stateChanging` out, or set it to `true`, on each action that changes something. The app then asks
   for a yes before it sends the request.

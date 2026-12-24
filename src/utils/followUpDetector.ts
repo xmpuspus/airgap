@@ -1,4 +1,6 @@
+import type {KBDocument} from '../types/knowledge';
 import type {ConversationTurn} from './promptBuilder';
+import {SMALL_WORDS} from './smallWords';
 
 // Topic keywords that signal a new standalone query even when short.
 // If a 1-3 word query contains one of these, it's a new topic, not a follow-up.
@@ -76,6 +78,34 @@ const FOLLOW_UP_PATTERNS = [
   // Short queries that likely reference previous context
   /^(how much|what price|how long|when|where|which)\?*$/i,
 ];
+
+// These need the last topic, although they have a word of their own.
+const ASKS_ABOUT_LAST_TOPIC = [
+  /^(?:and )?(?:the |its |any )?(?:monthly |total |exact )?(?:price|cost|fee|rate|requirement|step|detail|duration|deadline)s?\W*$/i,
+  /\b(?:cheaper|faster|better|bigger|smaller|both|either)\b/i,
+];
+
+const topicWords = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(word => word && !SMALL_WORDS.has(word))
+    .map(word => word.replace(/s$/, ''));
+
+/**
+ * The records that a follow-up may show. "gift cards" after a question about refunds is only
+ * short, so a record of the last topic fits only when it has one of these words.
+ */
+export function recordsForFollowUp(query: string, records: KBDocument[]): KBDocument[] {
+  const asked = query.trim();
+  const words = topicWords(asked);
+  const pointsBack = [...FOLLOW_UP_PATTERNS, ...ASKS_ABOUT_LAST_TOPIC];
+  if (words.length === 0 || pointsBack.some(pattern => pattern.test(asked))) return records;
+  return records.filter(({title, content, keywords}) => {
+    const text = topicWords([title, content, ...keywords].join(' '));
+    return words.some(word => text.includes(word));
+  });
+}
 
 /**
  * Detect if the current query is a follow-up to the previous conversation.

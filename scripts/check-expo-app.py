@@ -50,12 +50,16 @@ def main():
         ask("cancel my order")
         expect(page.get_by_text("only if you say yes")).to_be_visible()
         page.get_by_role("button", name="Yes, send it").click()
-        expect(page.get_by_text("1 request waits for a connection.")).to_be_visible()
+        expect(page.get_by_text("Requests that wait: 1")).to_be_visible()
+        expect(page.get_by_text("We received")).to_have_count(0)
         if args.shot:
             page.screenshot(path=args.shot)
 
+        # The reply can come only from the app's own send function.
         context.set_offline(False)
-        expect(page.get_by_text("waits for a connection")).to_have_count(0)
+        expect(page.get_by_text("Back online. We received: cancel my order")).to_be_visible()
+        expect(page.get_by_text("Requests that wait")).to_have_count(0)
+        expect(page.get_by_text("**")).to_have_count(0)
         assert not errors, errors
         browser.close()
     server.shutdown()

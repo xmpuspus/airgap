@@ -29,6 +29,7 @@ export default function App() {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<Answer>();
   const [waiting, setWaiting] = useState(airgap.outbox().length);
+  const [sent, setSent] = useState<string[]>([]);
 
   const ask = async (text: string) => {
     setQuestion('');
@@ -39,7 +40,11 @@ export default function App() {
   const network = Network.useNetworkState();
   useEffect(() => {
     online = network.isInternetReachable !== false;
-    if (online) airgap.sendOutbox().then(() => setWaiting(airgap.outbox().length));
+    if (!online) return;
+    airgap.sendOutbox().then(results => {
+      setSent(results.map(({reply}) => reply));
+      setWaiting(airgap.outbox().length);
+    });
   }, [network.isInternetReachable]);
 
   return (
@@ -58,7 +63,10 @@ export default function App() {
           <Button key={reply} title={reply} onPress={() => ask(reply)} />
         ))}
       </View>
-      {waiting > 0 && <Text>{waiting} request waits for a connection.</Text>}
+      {waiting > 0 && <Text>Requests that wait: {waiting}</Text>}
+      {sent.map(reply => (
+        <Text key={reply}>Back online. {reply}</Text>
+      ))}
     </ScrollView>
   );
 }

@@ -30,7 +30,7 @@ export const nativeModules = {
     export default {
       DocumentDirectoryPath: '',
       exists: async () => Boolean(__airgap.options.meaning),
-      hash: async () => 'provided',
+      hash: async () => __airgap.options.meaning.model,
     };`,
 
   'llama.rn': `
@@ -51,10 +51,14 @@ export const nativeModules = {
     export const clearSecureStore = id => getSecureStore(id).clearAll();
     export const getSecureStore = id => {
       const storage = __airgap.options.storage ?? fallback;
-      const at = key => 'airgap.' + id + '.' + key;
+      const at = key => (__airgap.options.storageKey ?? 'airgap') + '.' + id + '.' + key;
       const read = key => {
         const text = storage.getItem(at(key));
-        return text === null || text === undefined ? undefined : JSON.parse(text);
+        try {
+          return text === null || text === undefined ? undefined : JSON.parse(text);
+        } catch {
+          return undefined;
+        }
       };
       const keys = () => read('keys') ?? [];
       const store = {

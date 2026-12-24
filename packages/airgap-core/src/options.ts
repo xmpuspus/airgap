@@ -26,10 +26,20 @@ export function toDocuments(records: AirgapRecord[]): KBDocument[] {
   });
 }
 
+// The app has actions of its own, such as "createTicket". With this in front, an id of the
+// caller never matches one of them.
+export const OWN = 'own:';
+
 export function toConfig(options: AirgapOptions) {
-  const {company, phone, actions = [], noAnswer, meaning} = options;
+  const {company, phone, actions = [], maxRecords = 1, noAnswer, meaning} = options;
   if (!company?.trim()) throw new Error('airgap-core: company must be a name');
   if (!phone?.trim()) throw new Error('airgap-core: phone must be a number to call');
+  if (maxRecords !== 1 && maxRecords !== 2) {
+    throw new Error('airgap-core: maxRecords must be 1 or 2');
+  }
+  if (meaning && !meaning.model?.trim()) {
+    throw new Error('airgap-core: meaning.model must be the name of your embedding model');
+  }
   return {
     specVersion: '1.0.0',
     brand: {name: company, botName: company, hotline: phone},
@@ -38,13 +48,14 @@ export function toConfig(options: AirgapOptions) {
     knowledge: {
       directory: 'records',
       search: {
-        topK: options.maxRecords ?? 1,
+        topK: maxRecords,
         ...(meaning
           ? {
               model: {
                 url: 'https://localhost/provided',
                 filename: 'provided',
-                sha256: 'provided',
+                // The saved numbers of the records belong to one model.
+                sha256: meaning.model,
                 queryPrompt: meaning.queryPrompt ?? '{text}',
                 recordPrompt: meaning.recordPrompt ?? '{title}. {text}',
                 minScore: meaning.minScore,
@@ -61,7 +72,7 @@ export function toConfig(options: AirgapOptions) {
     onboarding: {},
     quickReplies: [],
     actions: actions.map(({id, label, keywords, changesSomething = true}) => ({
-      id,
+      id: OWN + id,
       label,
       keywords,
       requiresOnline: true,

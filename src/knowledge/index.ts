@@ -17,7 +17,7 @@ function buildIndex(docs: KBDocument[]): MiniSearch<KBDocument> {
         content: searchConfig.boostContent!,
       },
       fuzzy: searchConfig.fuzzy!,
-      prefix: true,
+      prefix: term => term.length > 2,
     },
     extractField: (document, fieldName) => {
       if (fieldName === 'keywords') {
