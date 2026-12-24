@@ -4,7 +4,9 @@
 // Usage: npm run search:measure -- path/to/embeddinggemma-2-q4.gguf
 
 import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -18,7 +20,14 @@ if (!model) {
   console.error('Usage: npm run search:measure -- <search model file>');
   process.exit(1);
 }
-const PORT = 8177;
+const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'airgap-search-'));
+process.on('exit', () => fs.rmSync(directory, {recursive: true, force: true}));
+// A free port, because a server that already runs would answer with another model.
+const probe = net.createServer().listen(0, '127.0.0.1');
+await once(probe, 'listening');
+const PORT = probe.address().port;
+probe.close();
+await once(probe, 'close');
 const server = spawn(
   'llama-server',
   [
@@ -42,10 +51,9 @@ server.on('error', () => {
   console.error('Install llama.cpp first. This script needs its llama-server command.');
   process.exit(1);
 });
-// Another server on this port would answer with another model.
 server.on('exit', () => {
   if (server.killed) return;
-  console.error(`llama-server stopped. Check the model file, and that port ${PORT} is free.`);
+  console.error('llama-server stopped. Check the model file.');
   process.exit(1);
 });
 
@@ -132,7 +140,6 @@ async function loadSearch(template, directory) {
   return import(pathToFileURL(outfile));
 }
 
-const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'airgap-search-'));
 try {
   for (let i = 0; i < 120; i++) {
     const ready = await fetch(`http://127.0.0.1:${PORT}/health`).then(
@@ -189,5 +196,4 @@ try {
   console.table(table);
 } finally {
   server.kill();
-  fs.rmSync(directory, {recursive: true, force: true});
 }

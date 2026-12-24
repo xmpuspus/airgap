@@ -33,10 +33,19 @@ export interface BackendActionResult {
   summary: string;
 }
 
-// The app shows the message as proof, so a reply without one counts as a failure.
-function withMessage(result: {message: string} | null | undefined): BackendActionResult {
-  if (typeof result?.message !== 'string') throw new Error('backend_reply_without_message');
-  return {data: {...result}, summary: result.message};
+// The app shows these texts as proof, so a reply without one counts as a failure.
+function withTexts<T extends object>(reply: T, ...fields: (keyof T & string)[]): T {
+  const missing = fields.find(field => {
+    const text: unknown = reply?.[field];
+    return typeof text !== 'string' || !text.trim();
+  });
+  if (missing) throw new Error(`backend_reply_without_${missing}`);
+  return reply;
+}
+
+function withMessage(reply: {message: string}): BackendActionResult {
+  const {message} = withTexts(reply, 'message');
+  return {data: {...reply}, summary: message};
 }
 
 // The chat, the tool router and the outbox all run actions here, so an action
@@ -52,7 +61,8 @@ export async function runBackendAction(
     case 'balance_check':
     case 'checkBalance':
     case 'lookupBalance': {
-      const r = await backend.checkBalance('current', options);
+      const reply = await backend.checkBalance('current', options);
+      const r = withTexts(reply, 'balance', 'data', 'promos');
       return {
         data: {...r},
         summary: `Your current balance is ${r.balance}. Data remaining: ${r.data}. Active promo: ${r.promos}.`,
