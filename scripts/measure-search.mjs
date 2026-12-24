@@ -42,6 +42,12 @@ server.on('error', () => {
   console.error('Install llama.cpp first. This script needs its llama-server command.');
   process.exit(1);
 });
+// Another server on this port would answer with another model.
+server.on('exit', () => {
+  if (server.killed) return;
+  console.error(`llama-server stopped. Check the model file, and that port ${PORT} is free.`);
+  process.exit(1);
+});
 
 const modules = {
   ...nativeModules,

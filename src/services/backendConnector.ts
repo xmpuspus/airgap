@@ -153,11 +153,19 @@ export class RestBackendConnector implements BackendConnector {
   }
 
   private async authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
-    const token = await getAccessToken(this.audience);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
-    try {
-      return await fetch(url, {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    // The limit covers the access token too, because the outbox waits for each call.
+    const tooLate = new Promise<never>((_resolve, reject) => {
+      timeout = setTimeout(() => {
+        controller.abort();
+        reject(Object.assign(new Error('The service did not answer'), {name: 'TimeoutError'}));
+      }, this.timeoutMs);
+    });
+    const send = async () => {
+      const token = await getAccessToken(this.audience);
+      if (controller.signal.aborted) return tooLate;
+      return fetch(url, {
         ...init,
         headers: {
           'Content-Type': 'application/json',
@@ -166,6 +174,9 @@ export class RestBackendConnector implements BackendConnector {
         },
         signal: controller.signal,
       });
+    };
+    try {
+      return await Promise.race([send(), tooLate]);
     } finally {
       clearTimeout(timeout);
     }
