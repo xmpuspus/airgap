@@ -32,9 +32,11 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => mockBackend,
 }));
 
+import {config} from '../src/config/loader';
 import {connectivityService} from '../src/services/connectivityService';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
+import type {ToolDefinition} from '../src/services/tools';
 
 function setOnline(online: boolean) {
   (connectivityService.isOnline as jest.Mock).mockReturnValue(online);
@@ -66,10 +68,53 @@ describe('a request that changes something', () => {
     expect(mockCalls).toEqual(['changePlan']);
   });
 
-  it.each(['yes', 'Yes!', 'ok', 'oo', 'sige', 'Opo.', 'go ahead'])('accepts %j', async word => {
+  it.each([
+    'yes',
+    'Yes!',
+    'y',
+    'ok',
+    'oo',
+    'sige',
+    'Opo.',
+    'go ahead',
+    'Yes, please send it',
+    'yes do it',
+    'yes, go ahead',
+    'ok send it',
+    'yes po',
+    'sige po',
+    'sure, thank you',
+  ])('accepts %j', async word => {
     await processMessage('file a complaint about slow internet');
     await processMessage(word);
     expect(mockCalls).toEqual(['createTicket']);
+  });
+
+  it.each([
+    'you sure?',
+    'ok?',
+    'yes but change it to 1499',
+    'do not send it',
+    'no, please do not',
+    'send it tomorrow',
+  ])('does not read %j as a yes', async word => {
+    await processMessage('file a complaint about slow internet');
+    await processMessage(word);
+    expect(mockCalls).toEqual([]);
+  });
+
+  it('says that it did not send the request when the reply is something else', async () => {
+    await processMessage('change my plan to 999');
+    const answer = await processMessage('What prepaid plans do you have?');
+    expect(answer.text).toMatch(/^I did not send your earlier request\./);
+    const next = await processMessage('What prepaid plans do you have?');
+    expect(next.text).not.toContain('earlier request');
+  });
+
+  it('says that no request waits when the old button is pressed again', async () => {
+    const response = await processMessage('Yes, send it');
+    expect(mockCalls).toEqual([]);
+    expect(response.text).toContain('I do not have a request to send');
   });
 
   it('sends the words of the request, not the word yes', async () => {
@@ -119,9 +164,50 @@ describe('a request that changes something', () => {
   });
 });
 
+describe('a request that holds a question word or a "not"', () => {
+  it.each([
+    'file a complaint about hidden fees on my bill',
+    'my internet is not working please create a ticket',
+    'my internet is not working create a ticket',
+    'create a ticket about why my bill doubled',
+    'change my plan to the one which costs 999',
+    'I never got a reply please call me back',
+  ])('asks for a yes after %j', async request => {
+    const response = await processMessage(request);
+    expect(mockCalls).toEqual([]);
+    expect(response.audit?.responseReason).toBe('awaiting_confirmation');
+  });
+});
+
+describe('a tool with no stateChanging flag', () => {
+  const tools = (config as unknown as {tools: ToolDefinition[]}).tools;
+  afterEach(() => {
+    tools.pop();
+  });
+
+  it('waits for a yes, and goes to the outbox when the device is offline', async () => {
+    tools.push({
+      name: 'cancelOrder',
+      description: 'Cancel an order',
+      keywords: ['cancel my order'],
+    });
+    const asked = await processMessage('cancel my order 1234');
+    expect(mockCalls).toEqual([]);
+    expect(asked.audit?.responseReason).toBe('awaiting_confirmation');
+
+    setOnline(false);
+    const queued = await processMessage('yes');
+    expect(queued.source).toBe('queue');
+    expect(offlineQueue.getQueue().map(record => record.toolName)).toEqual(['cancelOrder']);
+  });
+});
+
 describe('a message that is not a request', () => {
   // These phrasings reached the backend before this rule.
   it.each([
+    'change my plan requirements',
+    'file a complaint how',
+    "please don't create a ticket",
     'what is the fee to change my plan',
     "don't file a complaint yet, what is the refund rule",
     'don’t file a complaint yet',

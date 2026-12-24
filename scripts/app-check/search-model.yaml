@@ -14,7 +14,7 @@ name: The downloaded search model finds a record that shares no words with the q
 - tapOn: 'Download \(176 MB\)'
 - extendedWaitUntil:
     visible: 'Search model ready'
-    timeout: 400000
+    timeout: 900000
 - takeScreenshot: 12-downloaded
 - scrollUntilVisible:
     element: 'Start Chatting'
@@ -24,19 +24,12 @@ name: The downloaded search model finds a record that shares no words with the q
 - extendedWaitUntil:
     visible: 'Support question'
     timeout: 30000
-# The app reads all records with the model first. Until then it searches by words.
-- repeat:
-    times: 20
-    while:
-      notVisible: '(?s).*block spam.*'
-    commands:
-      - tapOn: 'Support question'
-      - inputText: 'someone keeps texting me shady links, how do I stop them'
-      - hideKeyboard
-      - tapOn: 'Send message'
-      - extendedWaitUntil:
-          visible: '(?s).*block spam.*'
-          timeout: 25000
-          optional: true
-- assertVisible: '(?s).*block spam.*'
+# "Search model ready" means that the model has read all records.
+- tapOn: 'Support question'
+- inputText: 'someone keeps texting me shady links, how do I stop them'
+- hideKeyboard
+- tapOn: 'Send message'
+- extendedWaitUntil:
+    visible: '(?s).*block spam.*'
+    timeout: 60000
 - takeScreenshot: 13-found-by-meaning

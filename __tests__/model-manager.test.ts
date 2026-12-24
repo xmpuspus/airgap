@@ -4,6 +4,7 @@ const mockHash = jest.fn();
 const mockUnlink = jest.fn(async (_path: string) => undefined);
 const mockMoveFile = jest.fn(async (_from: string, _to: string) => undefined);
 const mockDownloadFile = jest.fn();
+const mockStopDownload = jest.fn();
 
 jest.mock('react-native-fs', () => ({
   DocumentDirectoryPath: '/tmp/airgap-model-test',
@@ -14,7 +15,7 @@ jest.mock('react-native-fs', () => ({
   moveFile: (from: string, to: string) => mockMoveFile(from, to),
   mkdir: jest.fn(async () => undefined),
   downloadFile: (...args: unknown[]) => mockDownloadFile(...args),
-  stopDownload: jest.fn(),
+  stopDownload: (id: number) => mockStopDownload(id),
 }));
 jest.mock('react-native-mmkv', () => require('./helpers/rn-mocks').rnMmkv());
 jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
@@ -50,6 +51,48 @@ describe('model manager file checks', () => {
 
     await expect(modelManager.isModelDownloaded()).resolves.toBe(false);
     expect(mockUnlink).toHaveBeenCalledWith('/tmp/airgap-model-test/models/model.gguf');
+  });
+
+  test('a second download request joins the first one', async () => {
+    mockExists.mockResolvedValue(false);
+    let finish: (result: {statusCode: number}) => void = () => undefined;
+    mockDownloadFile.mockImplementation(options => {
+      options.progress({bytesWritten: 40, contentLength: 100});
+      return {jobId: 7, promise: new Promise(resolve => (finish = resolve))};
+    });
+    const first: number[] = [];
+    const second: number[] = [];
+
+    const one = modelManager.downloadModel(value => first.push(value));
+    await new Promise(resolve => setImmediate(resolve));
+    expect(modelManager.isDownloading()).toBe(true);
+    const two = modelManager.downloadModel(value => second.push(value));
+    // The second screen shows how far the download is.
+    expect(second).toEqual([0.4]);
+    finish({statusCode: 200});
+    await Promise.all([one, two]);
+
+    expect(mockDownloadFile).toHaveBeenCalledTimes(1);
+    expect(mockMoveFile).toHaveBeenCalledTimes(1);
+    expect(second[second.length - 1]).toBe(1);
+    expect(modelManager.isDownloading()).toBe(false);
+  });
+
+  test('a delete stops a running download', async () => {
+    mockExists.mockResolvedValue(false);
+    let stop: (error: Error) => void = () => undefined;
+    mockStopDownload.mockImplementation(() => stop(new Error('Download has been aborted')));
+    mockDownloadFile.mockImplementation(() => ({
+      jobId: 7,
+      promise: new Promise((_resolve, reject) => (stop = reject)),
+    }));
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    await modelManager.deleteModel();
+    expect(await failure).toContain('aborted');
+
+    expect(mockStopDownload).toHaveBeenCalledWith(7);
+    expect(mockMoveFile).not.toHaveBeenCalled();
   });
 
   test('restarts a partial download and clamps progress', async () => {

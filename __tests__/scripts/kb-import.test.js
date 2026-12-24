@@ -5,6 +5,7 @@ const {spawnSync} = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const {markdownToDocs, htmlToMarkdown} = require('../../scripts/lib/documents');
 
@@ -61,6 +62,75 @@ describe('kb:import', () => {
     expect(fs.existsSync(path.join(knowledge, 'plans.json'))).toBe(false);
     expect(fs.existsSync(path.join(knowledge, 'index.ts'))).toBe(true);
     expect(manifest()).not.toContain('./plans.json');
+  });
+
+  test('adds to a category and keeps the records that are there', () => {
+    const csv = write('more.csv', `${HEADER}\np2,plans,New plan,Costs 10,new plan,\n`);
+    expect(run(csv).status).toBe(0);
+    expect(load('plans.json').map(doc => doc.id)).toEqual(['sample', 'p2']);
+  });
+
+  test('a record with a known ID replaces the old one, in whichever file it is', () => {
+    const csv = write('hours.csv', `${HEADER}\nsample,hours,Hours,Open 9 to 5,hours,\n`);
+    expect(run(csv).status).toBe(0);
+    expect(load('hours.json').map(doc => doc.content)).toEqual(['Open 9 to 5']);
+    // The only record of this file moved, and an app with two equal IDs does not start.
+    expect(fs.existsSync(path.join(knowledge, 'plans.json'))).toBe(false);
+    expect(manifest()).not.toContain('plans');
+  });
+
+  test('importing a changed document again drops the sections that are gone', () => {
+    const file = write('returns.md', '# Refunds\n\nIn 30 days.\n\n# Gifts\n\nNo refund.\n');
+    expect(run(file).status).toBe(0);
+    write('returns.md', '# Refunds\n\nIn 14 days.\n');
+    expect(run(file).status).toBe(0);
+    expect(load('returns.json').map(doc => doc.content)).toEqual(['In 14 days.']);
+  });
+
+  test('two categories that give one file name share the file', () => {
+    const csv = write(
+      'bills.csv',
+      `${HEADER}\nb1,Billing,Pay,Pay by the 5th,pay,\nb2,billing,Late fee,Costs 50,late,\n`,
+    );
+    const files = [write('配送.md', '# 配送\n\n三天。\n'), write('退货.md', '# 退货\n\n七天。\n')];
+    expect(run(csv, ...files).status).toBe(0);
+    expect(load('billing.json').map(doc => doc.id)).toEqual(['b1', 'b2']);
+    const saved = fs
+      .readdirSync(knowledge)
+      .filter(name => name.endsWith('.json'))
+      .flatMap(load);
+    expect(saved.map(doc => doc.content)).toEqual(expect.arrayContaining(['三天。', '七天。']));
+  });
+
+  test('does not touch a JSON file that holds no records', () => {
+    // A forgotten "/knowledge" points the command at the folder of a template.
+    const settings = path.join(knowledge, 'airgap.config.json');
+    fs.writeFileSync(settings, '{"app": {}}');
+    const file = write('returns.md', '# Refunds\n\nIn 30 days.\n');
+    expect(run(file).status).toBe(0);
+    expect(run(file, '--replace').status).toBe(0);
+    expect(fs.readFileSync(settings, 'utf8')).toBe('{"app": {}}');
+
+    fs.writeFileSync(path.join(knowledge, 'package.json'), '{"name": "x"}');
+    const clash = run(write('package.md', '# Parcels\n\nWe wrap them.\n'));
+    expect(clash.status).toBe(1);
+    expect(clash.stderr).toContain('package.json');
+    expect(load('package.json')).toEqual({name: 'x'});
+  });
+
+  test('a file name that is a JavaScript word still gives a list that parses', () => {
+    // Another tool can add a file whose name gives the same identifier.
+    fs.writeFileSync(path.join(knowledge, 'two_days.json'), '[]');
+    const files = ['return.md', 'default.md', '2-days.md', 'two-days.md'].map(name =>
+      write(name, `# ${name}\n\nText.\n`),
+    );
+    expect(run(...files).status).toBe(0);
+    const imports = [...manifest().matchAll(/^import (\S+) from/gm)].map(([, name]) => name);
+    expect(new Set(imports).size).toBe(imports.length);
+    const code = manifest()
+      .replace(/^import (\S+) from .*$/gm, 'const $1 = 1;')
+      .replace('export const', 'const');
+    expect(() => new vm.Script(code)).not.toThrow();
   });
 
   test('keeps every file when the new document is not valid', () => {
@@ -131,6 +201,14 @@ describe('markdownToDocs', () => {
     expect(docs.map(doc => doc.content).join('\n\n')).toBe(paragraphs.join('\n\n'));
   });
 
+  test('gives each section its own ID, also next to a numbered heading', () => {
+    const docs = markdownToDocs('# Returns\n\na\n\n# Returns\n\nb\n\n# Returns 2\n\nc\n', {
+      name: 'faq',
+      source: 'faq',
+    });
+    expect(new Set(docs.map(doc => doc.id)).size).toBe(3);
+  });
+
   test('does not read a comment in a code block as a heading', () => {
     const docs = markdownToDocs('# Setup\n\n```\n# not a heading\nnpm start\n```\n', {
       name: 'setup',
@@ -147,6 +225,26 @@ describe('markdownToDocs', () => {
 });
 
 describe('htmlToMarkdown', () => {
+  test('keeps each article of a page, with the heading in its header', () => {
+    const text = htmlToMarkdown(
+      '<body><header>Site menu</header><article><header><h2>Fees</h2></header><p>PHP 50</p></article><article><h2>Hours</h2><p>9 to 5</p></article></body>',
+    );
+    expect(text).toBe('## Fees\n\nPHP 50\n\n## Hours\n\n9 to 5');
+  });
+
+  test('keeps a page that is wrapped in one form, and drops a search box', () => {
+    const text = htmlToMarkdown(
+      '<body><form><label>Search</label><input></form><form id="page"><h1>Refunds</h1><p>In 30 days.</p></form></body>',
+    );
+    expect(text).toBe('# Refunds\n\nIn 30 days.');
+  });
+
+  test('reads the common named characters', () => {
+    expect(
+      htmlToMarkdown('<p>Don&rsquo;t pay &euro;5 or &pound;4 at the caf&eacute; &ndash; ever</p>'),
+    ).toBe('Don’t pay €5 or £4 at the café – ever');
+  });
+
   test('keeps table cells apart', () => {
     const text = htmlToMarkdown(
       '<main><h1>Rates</h1><table><tr><th>Plan</th><th>Price</th></tr><tr><td>Basic</td><td>PHP 99</td></tr></table></main>',

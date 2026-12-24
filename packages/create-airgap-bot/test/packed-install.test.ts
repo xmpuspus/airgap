@@ -51,6 +51,26 @@ describe('packaged template', () => {
     }
   });
 
+  test('the published package holds each template file', async () => {
+    const packageRoot = path.resolve(__dirname, '..');
+    const [{files}] = JSON.parse(
+      execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+        cwd: packageRoot,
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+      }),
+    ) as [{files: Array<{path: string}>}];
+    const packed = new Set(files.map(file => file.path));
+    const template = path.join(packageRoot, 'template');
+    const missing = (await fsp.readdir(template, {recursive: true, withFileTypes: true}))
+      .filter(entry => entry.isFile() && entry.name !== '.gitignore')
+      .map(entry => path.relative(packageRoot, path.join(entry.parentPath, entry.name)))
+      .filter(file => !packed.has(file));
+    // npm reads the ignore files inside the template too. An Android build stops
+    // without its debug signing key.
+    expect(missing).toEqual([]);
+  });
+
   test('scaffolds with network access disabled', async () => {
     const targetRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'airgap-packed-test-'));
     const targetDir = path.join(targetRoot, 'field-help');

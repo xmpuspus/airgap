@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const {csvToDocs, splitByCategory, exportToDir, validateDocs, writeManifest} = require('./lib/kb');
+const {csvToDocs, safeFilename, saveRecords, validateDocs, writeManifest} = require('./lib/kb');
 const {readDocument} = require('./lib/documents');
 
 const USAGE = `Usage: npm run kb:import -- <file or https address> [more files] [--replace] [--out <dir>]
@@ -51,20 +51,16 @@ async function run() {
   const errors = validateDocs(docs, 'import');
   if (errors.length > 0) throw new Error(errors.join('\n'));
 
-  const before = fs.existsSync(outDir)
-    ? fs.readdirSync(outDir).filter(name => name.endsWith('.json'))
-    : [];
-  const written = exportToDir(splitByCategory(docs), outDir).map(file => path.basename(file));
-  const left = before.filter(name => !written.includes(name));
-  if (replace) for (const name of left) fs.rmSync(path.join(outDir, name));
+  const {written, removed, updated} = saveRecords(docs, outDir, {replace});
+  const mine = new Set(docs.map(doc => `${safeFilename(doc.category)}.json`));
+  const older = written.filter(name => !mine.has(name));
 
-  console.log(`Imported ${docs.length} records into ${written.length} files in ${outDir}:`);
-  for (const name of written) console.log(`  ${name}`);
-  const overwritten = before.filter(name => written.includes(name));
-  if (overwritten.length > 0) console.log(`Replaced: ${overwritten.join(', ')}`);
-  if (replace && left.length > 0) console.log(`Removed: ${left.join(', ')}`);
-  if (!replace && left.length > 0) {
-    console.log(`\nThese older files are still in the app: ${left.join(', ')}`);
+  console.log(`Imported ${docs.length} records into ${mine.size} files in ${outDir}:`);
+  for (const name of mine) console.log(`  ${name}`);
+  if (updated > 0) console.log(`They took the place of ${updated} older records.`);
+  if (removed.length > 0) console.log(`Removed: ${removed.join(', ')}`);
+  if (older.length > 0) {
+    console.log(`\nThese older files are still in the app: ${older.join(', ')}`);
     console.log('Run the command again with --replace to remove them.');
   }
   // Only the app folder has a loader. A template folder needs no file list.

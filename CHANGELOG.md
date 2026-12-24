@@ -85,6 +85,11 @@ minor releases.
 - Moved to React Native 0.89, React 19.3, and Android SDK 37. iOS now starts through a scene delegate,
   which Xcode 27 needs.
 - Moved the Android system AI bridge from the beta to ML Kit Prompt API 1.0.0.
+- A tool without a `stateChanging` flag now waits for a yes, as an action does. Set the flag to `false`
+  for a lookup.
+- A plan change sends the person's words to the backend in a new `request` field. Before, the backend
+  got only an empty plan ID.
+- "Delete all my data" also drops a request that waits for a yes, and stops a model download.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.
 - "Cheapest" and "fastest" compare every priced record, not only the best search matches.
@@ -162,6 +167,12 @@ minor releases.
 - The support service returns 500 for an unreadable model manifest.
 - The government README runs the template from source, and the readiness table moved to
   `docs/readiness.md`.
+- `npm run kb:import` and KB Studio add records to a file that is there. Before, an import could overwrite
+  it, or save the same record ID twice, and the app then did not start.
+- An Android build after an edit to `airgap.config.json` or a knowledge file holds the new content.
+  Gradle did not watch these files, so a second build kept the old content.
+- An app from `create-airgap-bot` builds for Android and iOS. The package left out the Android debug key,
+  and the iOS project pointed at files with the old name.
 
 ### Removed
 

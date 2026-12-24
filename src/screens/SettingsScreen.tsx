@@ -251,8 +251,8 @@ export function SettingsScreen({navigation}: Props) {
         </View>
       )}
 
-      {/* AI Model */}
-      {usesModel && (
+      {/* AI Model. A version that reworded answers can leave a large file behind. */}
+      {(usesModel || isDownloaded) && (
         <View style={styles.section}>
           <SectionHeader title={t('aiModel', 'AI Model')} />
           <View style={styles.card}>

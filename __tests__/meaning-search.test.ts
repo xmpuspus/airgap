@@ -141,6 +141,55 @@ test('a topic that the question excludes stays out', async () => {
   expect(ids(await findRecords('abroad without roaming'))).not.toContain('roaming');
 });
 
+test('each record in an answer is close enough, not only the first one', async () => {
+  await meaningSearch.prepare();
+  expect(ids(await findRecords('owe money', {topK: 3}))).toEqual(['bill']);
+  expect(ids(await findRecords('sino ka', {topK: 3}))).toEqual(['roaming']);
+});
+
+test('an excluded record does not let a distant record in', async () => {
+  await meaningSearch.prepare();
+  // Only the excluded record is close to "abroad".
+  expect(await findRecords('abroad without roaming')).toEqual([]);
+});
+
+test('a release during the load frees the model and keeps it off', async () => {
+  let finishLoad: () => void = () => undefined;
+  const loading = new Promise<void>(resolve => (finishLoad = resolve));
+  mockInitLlama.mockImplementationOnce(async () => {
+    await loading;
+    return {embedding: mockEmbedding, release: mockRelease};
+  });
+  const prepared = meaningSearch.prepare();
+  await new Promise(resolve => setImmediate(resolve));
+  mockRelease.mockClear();
+  await meaningSearch.release();
+  finishLoad();
+  expect(await prepared).toBe(false);
+  expect(mockRelease).toHaveBeenCalledTimes(1);
+  expect(meaningSearch.isReady()).toBe(false);
+
+  expect(await meaningSearch.prepare()).toBe(true);
+});
+
+test('a record that is too long for the model is compared by its first part', async () => {
+  const readTopics = mockEmbedding.getMockImplementation()!;
+  mockEmbedding.mockImplementation(async (text: string) => {
+    if (text.length > 1500) throw new Error('prompt is longer than the context');
+    return readTopics(text);
+  });
+  try {
+    load([
+      doc('long', 'Long terms', `About roaming. ${'More words follow. '.repeat(200)}`),
+      doc('bill', 'Your bill', 'See the bill in the app.'),
+    ]);
+    expect(await meaningSearch.prepare()).toBe(true);
+    expect(ids(await findRecords('overseas'))).toEqual(['long']);
+  } finally {
+    mockEmbedding.mockImplementation(readTopics);
+  }
+});
+
 test('the app computes each record once, and again only after a change', async () => {
   await meaningSearch.prepare();
   expect(mockEmbedding).toHaveBeenCalledTimes(records.length);

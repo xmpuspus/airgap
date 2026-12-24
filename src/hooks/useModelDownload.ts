@@ -14,8 +14,31 @@ export function useModelDownload(manager: ModelManager | null = modelManager) {
   const [progress, setProgress] = useState(0);
   const [modelSizeMB, setModelSizeMB] = useState<number>(configuredSizeMB);
 
+  const startDownload = useCallback(async () => {
+    if (!model) return;
+    setDownloading(true);
+    setProgress(0);
+
+    try {
+      await model.downloadModel(p => {
+        setProgress(p);
+      });
+      setDownloaded(true);
+
+      const size = await model.getModelSizeMB();
+      setModelSizeMB(Math.round(size));
+    } finally {
+      setDownloading(false);
+    }
+  }, [model]);
+
   useEffect(() => {
     if (!model) return;
+    // Another screen can have started the download. That screen shows its error.
+    if (model.isDownloading()) {
+      startDownload().catch(() => undefined);
+      return;
+    }
 
     let mounted = true;
 
@@ -39,25 +62,7 @@ export function useModelDownload(manager: ModelManager | null = modelManager) {
     return () => {
       mounted = false;
     };
-  }, [model]);
-
-  const startDownload = useCallback(async () => {
-    if (!model) return;
-    setDownloading(true);
-    setProgress(0);
-
-    try {
-      await model.downloadModel(p => {
-        setProgress(p);
-      });
-      setDownloaded(true);
-
-      const size = await model.getModelSizeMB();
-      setModelSizeMB(Math.round(size));
-    } finally {
-      setDownloading(false);
-    }
-  }, [model]);
+  }, [model, startDownload]);
 
   const deleteModel = useCallback(async () => {
     await manager?.deleteModel();

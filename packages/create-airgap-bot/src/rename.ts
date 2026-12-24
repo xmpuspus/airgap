@@ -170,20 +170,16 @@ export async function rename(opts: RenameOptions): Promise<void> {
     [/target ['"]AirgapTests['"] do/g, `target '${pascalName}Tests' do`],
   ]);
 
-  // Rewrite the references inside project.pbxproj and contents.xcworkspacedata
-  // before the directories move, because the paths below use the old names.
-  const xcodeproj = path.join(targetDir, 'ios', 'Airgap.xcodeproj', 'project.pbxproj');
-  if (await fileExists(xcodeproj)) {
-    await replaceInFile(xcodeproj, [[/Airgap/g, pascalName]]);
-  }
-  const workspaceData = path.join(
-    targetDir,
-    'ios',
-    'Airgap.xcworkspace',
-    'contents.xcworkspacedata',
-  );
-  if (await fileExists(workspaceData)) {
-    await replaceInFile(workspaceData, [[/Airgap/g, pascalName]]);
+  // The project, the scheme and the workspace point at files by name, so the
+  // names in them and the names on disk change together.
+  for (const file of await walk(path.join(targetDir, 'ios'))) {
+    if (/\.(?:pbxproj|xcscheme|xcworkspacedata|storyboard)$/.test(file)) {
+      await replaceInFile(file, [[/Airgap/g, pascalName]]);
+    }
+    const name = path.basename(file);
+    if (name.startsWith('Airgap') && pascalName !== 'Airgap') {
+      await moveDir(file, path.join(path.dirname(file), name.replace('Airgap', pascalName)));
+    }
   }
 
   const iosDirs: Array<[string, string]> = [

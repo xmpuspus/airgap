@@ -14,7 +14,7 @@ import {logger} from './logger';
 import {connectivityService} from './connectivityService';
 import {offlineQueue, runBackendAction, unfinishedRequestReply} from './offlineQueue';
 import {isGovernmentDomain} from './actionQueueTypes';
-import {asksForAction} from '../utils/actionIntent';
+import {asksForAction, changesSomething} from '../utils/actionIntent';
 
 export interface ToolDefinition {
   /** Unique identifier. Matches the backend method name by convention. */
@@ -25,7 +25,7 @@ export interface ToolDefinition {
   keywords: string[];
   /** Can this tool be safely queued when offline? */
   offlineQueueEligible?: boolean;
-  /** Does this tool mutate remote state? */
+  /** False for a tool that only reads. A tool without the flag waits for a yes. */
   stateChanging?: boolean;
   /** Which vertical owns this tool (telco/banking/healthcare/etc.). */
   vertical?: string;
@@ -56,7 +56,7 @@ function getTools(): ToolDefinition[] {
 /** The first configured tool that the message asks for, or null. */
 export function findToolForQuery(query: string): ToolDefinition | null {
   const match = getTools().find(tool =>
-    tool.keywords.some(keyword => asksForAction(query, keyword, tool.stateChanging === true)),
+    tool.keywords.some(keyword => asksForAction(query, keyword, changesSomething(tool))),
   );
   return match ?? null;
 }
@@ -89,7 +89,7 @@ export async function executeTool(tool: ToolDefinition, query: string): Promise<
     };
   }
 
-  if (!online && tool.stateChanging) {
+  if (!online && changesSomething(tool)) {
     const action = offlineQueue.enqueue('tool_call', query, '', tool.name);
     logger.info('tools', 'Queued offline tool call', {
       tool: tool.name,

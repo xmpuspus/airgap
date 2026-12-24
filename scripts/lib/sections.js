@@ -99,16 +99,17 @@ function markdownToDocs(markdown, {name, source}) {
   }
   close();
 
-  const used = new Map();
+  const used = new Set();
   return sections.flatMap(({titles, content}) => {
     const title = titles.slice(-2).join(': ') || readableName(name);
     const parts = splitLong(content);
     return parts.map((part, i) => {
       const base = `${category}-${slug(titles[titles.length - 1] || name) || 'section'}`;
-      const count = (used.get(base) || 0) + 1;
-      used.set(base, count);
+      let id = base;
+      for (let count = 2; used.has(id); count++) id = `${base}-${count}`;
+      used.add(id);
       return {
-        id: count === 1 ? base : `${base}-${count}`,
+        id,
         category,
         title: parts.length > 1 ? `${title} (part ${i + 1} of ${parts.length})` : title,
         content: part,
