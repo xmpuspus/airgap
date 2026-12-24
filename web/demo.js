@@ -7,7 +7,11 @@ const OWN_TEXT = 'your-text';
 const engines = new Map();
 let engine = null;
 let suggestions = [];
-let busy = false;
+// A visitor can switch companies before an answer or a file arrives. These
+// numbers tell which chat and which choice are the latest.
+let chat = 0;
+let answering = 0;
+let choice = 0;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -103,26 +107,28 @@ function showOutbox() {
 
 async function ask(text) {
   const question = text.trim();
-  if (!question || !engine || busy) return;
-  busy = true;
-  const asked = engine;
+  if (!question || !engine || answering === chat) return;
+  const asked = chat;
+  answering = asked;
   addMessage('user', [element('p', question)]);
   showReplies([]);
   $('question').value = '';
   try {
-    const answer = await asked.ask(question);
-    if (asked !== engine) return;
+    const answer = await engine.ask(question);
+    if (asked !== chat) return;
     addMessage('bot', [richText(answer.text), sourceCard(answer)]);
     showReplies(answer.replies.length > 0 ? answer.replies : suggestions);
     showOutbox();
   } catch (error) {
+    if (asked !== chat) return;
     addMessage('bot', [element('p', `Something went wrong: ${error.message}`)]);
   } finally {
-    busy = false;
+    if (answering === asked) answering = 0;
   }
 }
 
 function startChat(replies) {
+  chat += 1;
   suggestions = replies;
   $('bot-name').textContent = engine.brand.botName;
   $('brand-name').textContent = engine.brand.name;
@@ -171,13 +177,23 @@ async function loadEngine(name) {
   return loaded;
 }
 
+/** False when the visitor chose something else before the file arrived. */
 async function openTemplate(name) {
+  choice += 1;
+  const mine = choice;
   // One engine for each company, because its outbox is in the memory of the page.
-  if (!engines.has(name)) engines.set(name, await loadEngine(name));
-  engine = engines.get(name);
+  if (!engines.has(name)) {
+    const loading = loadEngine(name);
+    engines.set(name, loading);
+    loading.catch(() => engines.delete(name));
+  }
+  const loaded = await engines.get(name);
+  if (mine !== choice) return false;
+  engine = loaded;
   engine.clear();
   document.body.dataset.template = name;
   startChat(engine.quickReplies);
+  return true;
 }
 
 $('composer').addEventListener('submit', event => {
@@ -204,7 +220,7 @@ $('own-form').addEventListener('submit', async event => {
   try {
     const text = $('own-text').value;
     if (!text.trim()) throw new Error('Paste some text first.');
-    await openTemplate(OWN_TEXT);
+    if (!(await openTemplate(OWN_TEXT))) return;
     const {count, titles} = engine.useOwnText(text);
     startChat(titles.slice(0, 4).map(title => ({title, value: title})));
     $('own-option').hidden = false;
