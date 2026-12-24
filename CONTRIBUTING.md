@@ -72,10 +72,9 @@ npm run recordings:validate
 ```
 
 Run `cd android && ./gradlew assembleDebug` after native Android, dependency, or
-build configuration changes. Run the CI iOS Simulator build command after the
-equivalent iOS changes. When a change touches signing, Keychain, or entitlements,
-run a normally signed Debug build on a booted simulator, reinstall the app, and
-check that it passes startup. An unsigned compile cannot check Keychain access.
+build configuration changes. Run `scripts/app-check/ios.sh` after the equivalent
+iOS changes. It builds the app with the simulator signature, installs it, and uses
+it with Maestro. An unsigned compile cannot check startup or Keychain access.
 
 For README or interface recordings, follow [`docs/recordings.md`](docs/recordings.md).
 Record from a committed application state, inspect the contact sheet and full loop, and update

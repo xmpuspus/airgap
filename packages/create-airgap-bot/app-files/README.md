@@ -5,9 +5,10 @@ An offline-first customer support app, made with [Airgap](https://github.com/xmp
 
 ## Run the app
 
-Install Node.js 22.18 or newer and these tools for the platform that you use.
+Install Node.js 22.18 or newer and these tools for the platform that you use. React Native does not
+support Node 23, 24.0 to 24.2, or 25.
 
-- Android: JDK 17, Android SDK 36, and an emulator or a phone with USB debugging.
+- Android: JDK 17, Android SDK 37 with NDK 28.2.13676358, and an emulator or a phone with USB debugging.
 - iOS: a Mac with Xcode 26 or newer and CocoaPods.
 
 ```bash

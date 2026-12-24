@@ -160,7 +160,7 @@ export function ChatScreen(_props: Props) {
   // The avoiding view calls onLayout after an await, when the event target is
   // already gone, so a wrapper view takes the measurement.
   const [keyboardOffset, setKeyboardOffset] = useState(Platform.OS === 'ios' ? 90 : 0);
-  const screenRef = useRef<View>(null);
+  const screenRef = useRef<React.ComponentRef<typeof View>>(null);
   const handleScreenLayout = useCallback(() => {
     if (Platform.OS === 'ios') return;
     screenRef.current?.measureInWindow((_x, y) => setKeyboardOffset(y));
@@ -379,7 +379,7 @@ export function ChatScreen(_props: Props) {
             </View>
           }
           ListFooterComponent={
-            !hasUserMessage ? <EmptyState onQuickReply={handleQuickReply} /> : null
+            !hasUserMessage ? <EmptyState onQuickReply={handleQuickReply} /> : undefined
           }
         />
 

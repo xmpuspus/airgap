@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/xmpuspus/airgap/actions/workflows/ci.yml"><img src="https://github.com/xmpuspus/airgap/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-  <img src="https://img.shields.io/badge/React_Native-0.84-0E7490" alt="React Native 0.84" />
+  <img src="https://img.shields.io/badge/React_Native-0.89-0E7490" alt="React Native 0.89" />
   <img src="https://img.shields.io/badge/License-MIT-0B1F33" alt="MIT License" />
 </p>
 
@@ -53,9 +53,9 @@ built-in document answers. Capture details are in [`demo/recordings.json`](demo/
 
 Install these tools first.
 
-- Node.js 22.18 or newer
+- Node.js 22.18 or newer. React Native does not support Node 23, 24.0 to 24.2, or 25.
 - JDK 17
-- Android SDK 36, with build tools 36.0.0 and NDK 27.1.12297006
+- Android SDK 37, with build tools 37.0.0 and NDK 28.2.13676358
 - An Android emulator that is running, or a phone with USB debugging
 
 Then run these commands. The short clone skips the recording history.
@@ -155,7 +155,7 @@ model identity, timing, and answer provenance use one result shape.
 | Provider                | Runs where                                  | Data path               | Current state in this repository                            |
 | ----------------------- | ------------------------------------------- | ----------------------- | ----------------------------------------------------------- |
 | Apple on-device model   | iOS 26+, Apple Intelligence eligible device | On device               | Swift bridge, streaming, cancellation, readiness checks     |
-| Android system AI       | Android API 26+, supported AICore device    | On device               | ML Kit Prompt API beta2 bridge, download, warmup, streaming |
+| Android system AI       | Android API 26+, supported AICore device    | On device               | ML Kit Prompt API 1.0.0 bridge, download, warmup, streaming |
 | Downloaded Airgap model | iOS 15.1+ and Android API 24+               | On device               | `llama.rn`, pinned file size and SHA-256                    |
 | Cloud service           | Either platform                             | Operator endpoint       | Off by default, needs policy and a fresh access token       |
 | Document answers        | Either platform                             | Deterministic on device | Default demo provider, no model request                     |
@@ -328,8 +328,8 @@ shows the answer source, publisher, and checked date on the answer card.
 | Joint and iOS GIFs        | Android 15 emulator + iOS 26.4 simulator | Readiness, UI, and cited answers                                       | Physical native providers                          |
 | Fresh Android GIF         | Android 15 emulator                      | Answer, queue, Outbox, and privacy checked                             | Android system AI or physical-device behavior      |
 | Eight industry GIFs       | Android 15 emulator                      | Fixture-specific onboarding, answer, and sources checked               | Production data, actions, approvals, or compliance |
-| iOS native compile        | Generic iOS Simulator                    | Foundation Models bridge compiles                                      | Eligible physical-device runtime                   |
-| Android debug compile     | Android app, min SDK 24                  | ML Kit beta2 bridge compiles                                           | Supported AICore device runtime                    |
+| iOS app check             | iPhone simulator in CI                   | The app starts, answers, and asks before it sends                      | Eligible physical-device runtime                   |
+| Android debug compile     | Android app, min SDK 24                  | ML Kit 1.0.0 bridge compiles                                           | Supported AICore device runtime                    |
 | iOS provider scenario     | iOS 26.4 simulator                       | Native bridge, routing, answer, provenance, and UI                     | Apple model output or physical-device behavior     |
 | Android provider scenario | Android 15 emulator                      | Native bridge, routing, answer, provenance, and UI                     | AICore or Gemini Nano model output                 |
 | Gemma 4 E2B takes         | Android 15 emulator                      | Four takes of ten, seven, six, and five prompts on the on-device model | Phone speed, repeated runs, or production data     |
@@ -353,7 +353,7 @@ host probe, physical-device preflight, and optional downloaded-model placement.
 
 - Physical-device evaluation for Apple Foundation Models and Android system AI
   is still a release gate.
-- Android Prompt API is beta, foreground-only, quota-limited, device-limited,
+- Android Prompt API is foreground-only, quota-limited, device-limited,
   and restricted to inputs under 4,000 tokens.
 - Apple and Android system model output can change after operating-system or
   model updates. Prompt and retrieval evaluation must run against each supported

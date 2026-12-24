@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {View, Text, FlatList, StyleSheet} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {QueueRecord} from '../services/actionQueueTypes';
 import {offlineQueue} from '../services/offlineQueue';
 import {ActionReceipt} from '../components/chat/ActionReceipt';
@@ -13,6 +14,7 @@ export function getOutboxView(records: QueueRecord[]) {
 }
 
 export function OutboxScreen() {
+  const insets = useSafeAreaInsets();
   const [records, setRecords] = useState(() => getOutboxView(offlineQueue.getQueue()).records);
 
   useEffect(() => offlineQueue.subscribe(next => setRecords(getOutboxView(next).records)), []);
@@ -30,7 +32,7 @@ export function OutboxScreen() {
       <FlatList
         data={records}
         keyExtractor={record => record.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, {paddingBottom: SPACING.lg + insets.bottom}]}
         renderItem={({item}) => (
           <ActionReceipt record={item} onRetry={retry} onRemove={id => offlineQueue.remove(id)} />
         )}

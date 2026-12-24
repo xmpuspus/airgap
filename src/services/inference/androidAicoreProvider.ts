@@ -223,7 +223,7 @@ export function createAndroidAicoreProvider(
 
 const androidNativeBridge = NativeModules.AndroidAicoreModule as AndroidNativeBridge | undefined;
 const androidEvents = androidNativeBridge
-  ? (new NativeEventEmitter(androidNativeBridge as never) as AndroidEventSource)
+  ? (new NativeEventEmitter(androidNativeBridge as never) as unknown as AndroidEventSource)
   : undefined;
 
 export const androidAicoreProvider = createAndroidAicoreProvider(

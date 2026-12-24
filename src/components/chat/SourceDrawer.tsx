@@ -76,7 +76,7 @@ export function SourceDrawer() {
           style={[styles.scrim, {opacity: fade}]}
           pointerEvents={visible ? 'auto' : 'none'}>
           <Pressable
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             onPress={close}
             accessibilityLabel="Dismiss source"
             accessibilityRole="button"
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   sheet: {

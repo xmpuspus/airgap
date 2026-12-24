@@ -149,7 +149,8 @@ remove that request.
 
 ### Apple on-device model
 
-The Swift module uses `SystemLanguageModel.default` on iOS 26 or newer. It checks
+The Swift module uses the general `SystemLanguageModel` on iOS 26 or newer, with the
+`permissiveContentTransformations` guardrails. It checks
 Apple Intelligence eligibility, enablement, model readiness, and locale before
 creating a session. A new `LanguageModelSession` receives the system instructions
 for each request. Stream snapshots become text deltas for React Native.
@@ -165,7 +166,7 @@ device, model identity, prompt version, knowledge version, and app commit. See
 
 ### Android system AI
 
-The Kotlin module uses ML Kit GenAI Prompt API `1.0.0-beta2`. The base app keeps
+The Kotlin module uses ML Kit GenAI Prompt API `1.0.0`. The base app keeps
 `minSdk 24`, but the module returns `unsupported_os` before ML Kit initialization
 on API 24 or 25.
 

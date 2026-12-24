@@ -83,6 +83,14 @@ minor releases.
 
 ### Changed
 
+- Moved to React Native 0.89, React 19.3, and Android SDK 37. iOS now starts through a scene delegate,
+  which Xcode 27 needs. To move an app that you made from an older version:
+  - Install Android SDK 37, build tools 37.0.0, and NDK 28.2.13676358. The app still targets SDK 36.
+  - Use Node 22.18 or newer, but not Node 23, 24.0 to 24.2, or 25.
+  - Run `npm install`, and then `bundle exec pod install` in `ios`.
+  - Move your own launch code from `AppDelegate.swift` to `SceneDelegate.swift`.
+  - Check your own Android screens. The app now draws behind the system bars.
+- Moved the Android system AI bridge from the beta to ML Kit Prompt API 1.0.0.
 - A tool without a `stateChanging` flag now waits for a yes, as an action does. Set the flag to `false`
   for a lookup.
 - A plan change sends the person's words to the backend in a new `request` field. Before, the backend
