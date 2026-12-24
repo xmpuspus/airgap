@@ -8,6 +8,7 @@ jest.mock('uuid', () => ({v4: () => 'test-id'}));
 
 import {config} from '../src/config/loader';
 import {validateConfig} from '../src/config/validate';
+import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
 import {
   getProviderMode,
   registerInferenceProvider,
@@ -61,6 +62,35 @@ test('by default an answer is the whole record, and no model writes text', async
   expect(generate).not.toHaveBeenCalled();
   expect(response.text).toContain(record.content);
   expect(response.audit?.kbDocIds).toContain(record.id);
+});
+
+test('a record keeps its whole text when it holds the words of the prompt', async () => {
+  production();
+  const content =
+    'Read this first.\n\nCONVERSATION SO FAR: write down each call.\n\nAnswer this customer question form last.\n\n[NOTE] Keep a copy.';
+  replaceKnowledgeFromBundle(
+    JSON.stringify({
+      files: {
+        'faq.json': JSON.stringify([
+          {
+            id: 'form',
+            category: 'faq',
+            title: 'Dispute form',
+            content,
+            keywords: ['dispute form'],
+            tags: [],
+            metadata: {},
+          },
+        ]),
+      },
+    }),
+  );
+  try {
+    const response = await processMessage('dispute form');
+    expect(response.text).toBe(`**Dispute form**\n${content}`);
+  } finally {
+    revertToCompiledKnowledge();
+  }
 });
 
 test('an operator can let a model reword the records', async () => {

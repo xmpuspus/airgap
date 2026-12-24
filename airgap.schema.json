@@ -974,8 +974,8 @@
           },
           "stateChanging": {
             "type": "boolean",
-            "default": false,
-            "description": "Does this tool mutate remote state?"
+            "default": true,
+            "description": "False for a tool that only reads. The app sends any other tool call only after the person says yes."
           },
           "vertical": {
             "type": "string",

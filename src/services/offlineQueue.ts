@@ -54,7 +54,8 @@ export async function runBackendAction(
     case 'plan_change':
     case 'changePlan':
     case 'activateAddon': {
-      const r = await backend.changePlan('current', '', options);
+      // No code picks a plan ID, so the backend gets the words of the request.
+      const r = await backend.changePlan('current', '', {...options, request: query});
       return {data: {...r}, summary: r.message};
     }
     case 'ticket_create':

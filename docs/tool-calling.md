@@ -25,9 +25,12 @@ separate from answer wording and makes the action path testable without a model.
 | `don't file a complaint yet, what is the refund rule` | Answers from the documents             |
 | `what is my balance`                                  | Runs the lookup, because it only reads |
 | `how do I check my balance`                           | Answers from the documents             |
+| `file a complaint about hidden fees`                  | Asks for a yes, then sends             |
 
-Any reply other than a yes drops the waiting request. So does a cleared conversation or a restart.
-The outbox stores the words of the request, not the word "yes".
+A yes can have polite words with it, such as `yes, please send it` or `sige po`. A reply that adds
+anything else, such as `yes but change it to 1499`, is not a yes. The app then says that it did not send
+the request. A cleared conversation, "Delete all my data", or a restart also drops it. The outbox
+stores the words of the request, not the word "yes".
 
 The rules cover English and common Filipino phrases. They do not understand meaning, so a rare
 phrasing can still ask for a yes when the person did not want the action. It cannot send one.
@@ -52,7 +55,7 @@ phrasing can still ask for a yes when the person did not want the action. It can
 | `description`          | Human label for status and receipts                       |
 | `keywords`             | Whole-word phrases. The first listed match wins           |
 | `offlineQueueEligible` | Allows a state-changing call into the outbox when offline |
-| `stateChanging`        | Marks a call that can change remote state                 |
+| `stateChanging`        | Set `false` for a lookup. Any other tool waits for a yes  |
 | `vertical`             | Optional fixture or diagnostics group                     |
 | `backendMethod`        | Method on `BackendConnector`. The default is `name`       |
 
@@ -73,6 +76,10 @@ The shipped connectors expose these typed methods.
 
 The mock connector returns fictional development data. The REST connector sends requests to an
 operator service and adds an idempotency key when the outbox supplies one.
+
+Airgap does not pick a plan ID from a sentence. So `changePlan` gets an empty `planId`, and the person's
+words in `options.request`, for example `change my plan to 999`. The REST body has both fields. Your
+service must read the plan from the words, or ask the person.
 
 ## Offline behavior
 
