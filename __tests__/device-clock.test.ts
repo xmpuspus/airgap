@@ -46,6 +46,7 @@ describe('isClockQuestion', () => {
     'Date and time?',
     'What time is it, exactly?',
     'What time exactly now?',
+    'What time is it on my phone?',
     "What is today's date exactly?",
   ])('matches %s', question => {
     expect(isClockQuestion(question)).toBe(true);

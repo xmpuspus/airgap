@@ -113,6 +113,7 @@ test('a very long message does not hold up the follow-up check', async () => {
 
 test.each([
   ['are there any monthly fees?', 'monthly'],
+  ['what about monthly fees?', 'monthly'],
   ['how do I apply?', 'apply'],
   ['is there a late fee?', 'late'],
   ['do I need any requirements?', 'needs'],

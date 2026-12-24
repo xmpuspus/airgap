@@ -6,7 +6,7 @@
 const BEFORE =
   /^(?:(?:hi|hey|hello|ok|please|sorry|(?:can|could) you (?:please )?tell me|do you know|tell me) )+/;
 const AFTER =
-  /(?: (?:please|exactly|now|right now|today|currently|at the moment|na|ba|po|ngayon))+$/;
+  /(?: (?:please|exactly|now|right now|today|currently|at the moment|on (?:my|this) (?:phone|device)|na|ba|po|ngayon))+$/;
 // After an answer with opening hours, this asks about the hours.
 const ABOUT_THE_TOPIC = /^(?:what|which) (?:time|date|day) exactly$/;
 // Each pattern covers the whole question, because "what time do you open" is for the records.

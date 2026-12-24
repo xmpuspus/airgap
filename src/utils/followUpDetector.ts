@@ -190,9 +190,8 @@ export async function recordsForFollowUp(
   const stays = onScreen.length > 0 && pointsBack(asked) && !/about/i.test(start);
   if (stays && ABOUT_IT.test(asked)) return onScreen;
   // After a delivery question, "what if it is damaged?" is for a record with the title "Damaged
-  // items". One word in the text of another record is too little, except in "do they repair?",
-  // where "they" can be the company.
-  const needsName = stays && words.length === 1 && !/\b(?:they|them)\b/i.test(asked);
+  // items". One word in the text of another record is too little.
+  const needsName = stays && words.length === 1;
   const replaces = (record: KBDocument) => fits(needsName ? {...record, content: ''} : record);
   const fitting = withTopic.filter(replaces);
   if (fitting.length > 0) return fitting;
@@ -227,6 +226,8 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
     return true;
   }
 
+  if (NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed)) return false;
+
   // Check follow-up patterns
   for (const pattern of FOLLOW_UP_PATTERNS) {
     if (pattern.test(trimmed)) return true;
@@ -236,8 +237,7 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
 
   // "how do I apply?" has no topic of its own.
   const words = bigWords(trimmed);
-  const hasTopic = NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed);
-  return words.length > 0 && !hasTopic && words.every(isAboutATopic);
+  return words.length > 0 && words.every(isAboutATopic);
 }
 
 /**

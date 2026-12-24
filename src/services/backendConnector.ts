@@ -192,7 +192,10 @@ export class RestBackendConnector implements BackendConnector {
     const url = `${this.baseUrl}${path}`;
     return this.authorizedFetch(url, init, async res => {
       if (!res.ok) {
-        throw new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
+        const refused = new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
+        // A gateway that stops waiting does not know if the service did the work.
+        if (res.status === 504) refused.name = 'TimeoutError';
+        throw refused;
       }
       const contentType = res.headers.get('content-type') ?? '';
       if (!contentType.includes('application/json')) {

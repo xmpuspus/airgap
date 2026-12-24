@@ -572,9 +572,7 @@ test('"it" keeps the last record only if no other record fits the question', asy
   assert.deepEqual(await second('is it online?'), ['delivery']);
   assert.deepEqual(await second('can I do it online?'), ['delivery']);
   assert.deepEqual(await second('is it damaged?'), ['delivery']);
-  // "they" is the shop here.
-  assert.deepEqual(await second('do they repair?'), ['repair']);
-  assert.deepEqual(await second('are they online?'), ['phone']);
+  assert.deepEqual(await second('are they online?'), ['delivery']);
 });
 
 test('shows up to two records, and your own text when none fits', async () => {

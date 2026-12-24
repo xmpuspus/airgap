@@ -100,6 +100,8 @@ describe('validateConfig', () => {
     const change = {...lookup, label: 'Change my plan', keywords: ['change my plan']};
     const cfg = makeValidConfig({actions: [{...lookup, stateChanging: false}, change]});
     expect(validateConfig(cfg).errors).toEqual(['actions has two entries with the id "plan"']);
+    const empty = [null] as unknown as AirgapConfig['actions'];
+    expect(() => validateConfig(makeValidConfig({actions: empty}))).not.toThrow();
   });
 
   test('government can explicitly have no actions or agency backend', () => {
