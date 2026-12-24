@@ -74,14 +74,38 @@ describe('REST backend connector', () => {
   it('counts an empty reply as a failure of the service, and a lost call as no answer', async () => {
     installAccessTokenProvider({getAccessToken: jest.fn().mockResolvedValue('one')});
     setBackendConnector(new RestBackendConnector('https://bff.example'));
-    const name = () => runBackendAction('createTicket', 'My line is down').catch(e => e.name);
+    const actions = ['checkBalance', 'changePlan', 'createTicket', 'checkOutage', 'report_fraud'];
 
-    for (const body of [null, {}, [], {message: 7}]) {
-      (global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse(body));
-      expect(await name()).toBe('Error');
+    for (const action of actions) {
+      const name = () => runBackendAction(action, 'My line is down').catch(e => e.name);
+      const balance = {balance: 'PHP 10', data: '1GB', promos: 'none'};
+      const parts = [
+        {...balance, balance: null},
+        {...balance, data: ' '},
+        {...balance, promos: 7},
+      ];
+      for (const body of [null, {}, [], {message: 7}, {message: ' '}, ...parts]) {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse(body));
+        expect([action, body, await name()]).toEqual([action, body, 'Error']);
+      }
+      (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError('Network request failed'));
+      expect(await name()).toBe('TypeError');
     }
-    (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError('Network request failed'));
-    expect(await name()).toBe('TypeError');
+  });
+
+  it('stops waiting for a reply that starts and never ends', async () => {
+    installAccessTokenProvider({getAccessToken: jest.fn().mockResolvedValue('one')});
+    const connector = new RestBackendConnector('https://bff.example', {timeoutMs: 5});
+    const never = () => new Promise(() => undefined);
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ...jsonResponse({}),
+      json: never,
+      arrayBuffer: never,
+    });
+
+    const manifest = {url: 'https://bff.example/api/v1/sync/kb/download'} as KbManifest;
+    await expect(connector.createTicket('My line is down')).rejects.toThrow('did not answer');
+    await expect(connector.fetchKbBytes(manifest)).rejects.toThrow('did not answer');
   });
 
   it('stops waiting for an access token that never comes, and sends nothing later', async () => {

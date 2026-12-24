@@ -93,8 +93,9 @@ service must read the plan from the words, or ask the person.
 The app sends its saved requests when it starts online, when the connection is back, and when the person
 returns to the app. It adds the reply of your service to the chat.
 
-- Each action reply needs a text in `message`. A reply without it counts as a refusal, because the app
-  shows that text as the proof.
+- Each action reply needs a text in `message`. A reply without it, or with a blank one, counts as a
+  refusal, because the app shows that text as the proof. A balance reply needs a text in `balance`,
+  `data`, and `promos`.
 - If your service refuses a request, it stays in the outbox with a Retry button.
 - If your service does not answer, the request waits, and the app sends it again with the same request ID.
   A custom connector must then throw the error of `fetch`: a `TypeError`, an `AbortError`, or a
