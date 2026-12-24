@@ -1,0 +1,35 @@
+appId: org.reactjs.native.example.Airgap
+name: The iOS app starts, answers, and asks before it sends
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: 'How this works'
+    timeout: 180000
+- takeScreenshot: 01-first-screen
+- scrollUntilVisible:
+    element:
+      text: 'Try Offline Demo'
+      index: 1
+    direction: DOWN
+    visibilityPercentage: 80
+- tapOn:
+    text: 'Try Offline Demo'
+    index: 1
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'DEMO'
+    timeout: 20000
+- tapOn: 'Check plans'
+- extendedWaitUntil:
+    visible: 'Document answer'
+    timeout: 60000
+- takeScreenshot: 02-answer
+- tapOn: 'Support question'
+- inputText: 'Create a ticket'
+- tapOn: 'Send message'
+- extendedWaitUntil:
+    visible: '(?s).*I will send it only if you say yes.*'
+    timeout: 20000
+- takeScreenshot: 03-asks-first

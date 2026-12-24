@@ -9,9 +9,9 @@ ownership, monitoring, legal review, and target-device testing.
 
 | Tool or target     | Needed version                         | Reason                                                 |
 | ------------------ | -------------------------------------- | ------------------------------------------------------ |
-| Node.js            | 22.11 or newer                         | Repository and CLI scripts                             |
+| Node.js            | 22.18+, 24.3+, or 26+                  | Repository and CLI scripts                             |
 | JDK                | 17                                     | Android Gradle build                                   |
-| Android SDK        | 36 installed                           | Current compile and target SDK                         |
+| Android SDK        | 37, build tools 37.0.0, NDK 28.2       | Compile SDK 37, target SDK 36                          |
 | Android runtime    | API 24 or newer                        | Base app (system AI needs API 26 or newer)             |
 | Xcode              | 26 or newer                            | Compiles the Foundation Models bridge                  |
 | iOS runtime        | 15.1 or newer                          | Base app (Apple on-device model needs iOS 26 or newer) |
@@ -153,8 +153,9 @@ resolver always removes cloud even when an operator enables an entry.
 
 ## Enable Apple Foundation Models
 
-The Swift bridge uses `SystemLanguageModel.default` and creates a new
-`LanguageModelSession` for each request. It checks these conditions before it
+The Swift bridge uses the general `SystemLanguageModel` with the guardrails that
+Apple gives for changing supplied text. It creates a new `LanguageModelSession`
+for each request. It checks these conditions before it
 sends a prompt.
 
 - iOS 26 or newer
@@ -197,9 +198,11 @@ inference.
 
 The bridge counts the joint instructions and retrieved document prompt. It
 rejects input at 4,000 tokens or above and keeps enough capacity for output.
-Google documents the same under-4,000-token input bound, per-app quotas,
-foreground-only inference, and lack of support for unlocked bootloaders in the
-[Prompt API setup guide](https://developers.google.com/ml-kit/genai/prompt/android/get-started).
+Google's [Prompt API setup guide](https://developers.google.com/ml-kit/genai/prompt/android/get-started)
+says that input and output together must fit the limit of the device, typically
+4,000 tokens. It also says that phones with an unlocked bootloader are not supported.
+Google's [overview](https://developers.google.com/ml-kit/genai) gives the quota for
+each app, and says that Android can block a request from the background.
 
 Complete these checks before production use.
 

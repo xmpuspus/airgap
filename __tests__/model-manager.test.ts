@@ -271,6 +271,7 @@ describe('model manager file checks', () => {
     answer(true);
     expect(await failure).toContain('stopped');
     await new Promise(resolve => setImmediate(resolve));
+    expect(mockStat).not.toHaveBeenCalled();
     expect(mockHash).not.toHaveBeenCalled();
     removed();
     await deleted;

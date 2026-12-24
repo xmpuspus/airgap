@@ -149,7 +149,8 @@ remove that request.
 
 ### Apple on-device model
 
-The Swift module uses `SystemLanguageModel.default` on iOS 26 or newer. It checks
+The Swift module uses the general `SystemLanguageModel` on iOS 26 or newer, with the
+`permissiveContentTransformations` guardrails. It checks
 Apple Intelligence eligibility, enablement, model readiness, and locale before
 creating a session. A new `LanguageModelSession` receives the system instructions
 for each request. Stream snapshots become text deltas for React Native.
