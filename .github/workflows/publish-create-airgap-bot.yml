@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22.11'
+          node-version: '22.18'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies

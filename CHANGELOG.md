@@ -6,6 +6,8 @@ minor releases.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - `airgap-core`, a package with the app's answer code for an existing React Native, Expo, or web app.

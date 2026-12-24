@@ -1,6 +1,6 @@
 {
   "name": "create-airgap-bot",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Scaffold a config-driven, on-device customer support bot from one of the Airgap industry templates.",
   "author": "Xavier Puspus (https://github.com/xmpuspus)",
   "license": "MIT",
