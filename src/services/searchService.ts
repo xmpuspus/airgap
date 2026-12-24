@@ -115,8 +115,8 @@ export function comparesValues(query: string): boolean {
 const WORD_WEIGHT = 0.05;
 
 /**
- * Orders the records by closeness in meaning, and then by shared words. An
- * empty list means that no record is close enough to the question.
+ * The records that are close enough in meaning, the best one first. Shared
+ * words move a record up a little. An empty list means that none is close enough.
  */
 export function rankByMeaning(
   query: string,
@@ -130,23 +130,25 @@ export function rankByMeaning(
       .map(result => [result.id as string, result.score]),
   );
   const bestWords = Math.max(...words.values(), Number.EPSILON);
-  const ranked = getAllDocuments()
+  const limit = config.knowledge.search?.model?.minScore ?? 0;
+  const asked = normalizeKeyword(query);
+  return applyNegationFilter(getAllDocuments(), excluded)
     .map(doc => {
       const closeness = meaning.get(doc.id) ?? 0;
       const wordScore = words.get(doc.id) ?? 0;
       return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
     })
-    .sort((a, b) => b.total - a.total);
-
-  const limit = config.knowledge.search?.model?.minScore ?? 0;
-  const closest = Math.max(...ranked.map(({closeness}) => closeness));
-  if (closest < limit && !matchesKnowledgeKeyword(query)) return [];
-
-  const records = ranked.map(({doc, closeness, wordScore}) => ({
-    ...doc,
-    metadata: {...doc.metadata, score: wordScore, closeness},
-  }));
-  return applyNegationFilter(records, excluded).slice(0, options?.topK ?? defaultTopK());
+    .filter(
+      // A question that equals a keyword of a record always gets that record.
+      ({doc, closeness}) =>
+        closeness >= limit || doc.keywords.some(keyword => normalizeKeyword(keyword) === asked),
+    )
+    .sort((a, b) => b.total - a.total)
+    .slice(0, options?.topK ?? defaultTopK())
+    .map(({doc, closeness, wordScore}) => ({
+      ...doc,
+      metadata: {...doc.metadata, score: wordScore, closeness},
+    }));
 }
 
 // Category intent detection — map query keywords to expected categories

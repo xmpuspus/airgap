@@ -88,10 +88,11 @@ one run on a Mac, with 192 questions that an AI agent wrote for three templates.
 | ---------------------------------------- | ---------- | --------------------- |
 | Right record first, all 150 questions    | 114        | 131                   |
 | Right record first, 40 in other words    | 17         | 30                    |
-| Right record in the first three, all 150 | 133        | 141                   |
+| Right record in the first three, all 150 | 133        | 139                   |
 | Refused, 42 questions about other topics | 0          | 32                    |
 
-Below `minScore`, the app says that it did not find a record. The right value depends on the model.
+An answer shows only records at or above `minScore`. If each record is below it, the app says that it did
+not find one. The right value depends on the model.
 Raise it to refuse more questions about other topics. Then check that good questions still find their
 record, because 5 of the 150 good questions fell below 0.68.
 
@@ -228,7 +229,7 @@ npm run kb:studio
 ```
 
 The importer reads CSV, Markdown, text, HTML, PDF, and `https` pages. `--replace` removes the sample
-documents. See [`docs/kb-studio.md`](docs/kb-studio.md).
+documents. Without it, the importer adds your records to them. See [`docs/kb-studio.md`](docs/kb-studio.md).
 
 ## Prompts and safety
 

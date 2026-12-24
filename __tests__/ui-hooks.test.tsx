@@ -7,6 +7,7 @@ jest.mock('../src/services/modelManager', () => ({
   modelManager: {
     file: {sizeMB: 1},
     isModelDownloaded: jest.fn(async () => true),
+    isDownloading: () => false,
     getModelSizeMB: jest.fn(async () => 1),
   },
 }));
