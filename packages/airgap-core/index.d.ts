@@ -120,7 +120,10 @@ export interface Airgap {
   prepare(): Promise<boolean>;
   /** Forgets the conversation. The outbox stays. */
   clear(): void;
-  /** Deletes the conversation and the outbox, for example when the person signs out. */
+  /**
+   * Deletes the conversation and the outbox, for example when the person signs out. An `ask()` that is
+   * still running then still gives its answer, so do not show it to the next person.
+   */
   forget(): void;
 }
 

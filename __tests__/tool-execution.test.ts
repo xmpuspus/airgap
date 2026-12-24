@@ -118,6 +118,18 @@ describe('tool execution', () => {
     );
   });
 
+  it('asks for a second try after no answer only when the tool reads', async () => {
+    const noAnswer = Object.assign(new Error('late'), {name: 'TimeoutError'});
+    mockBackend.executeAction.mockRejectedValue(noAnswer);
+
+    const change = await executeTool(tool({}), QUERY);
+    const lookup = await executeTool(tool({stateChanging: false}), QUERY);
+
+    expect(change.summary).toContain('I do not know if your request went through');
+    expect(change.summary).not.toContain('try again');
+    expect(lookup.summary).toContain('Please try again later');
+  });
+
   it('saves no request when the operator turned the outbox off', async () => {
     config.features.offlineQueue = false;
     setOnline(false);

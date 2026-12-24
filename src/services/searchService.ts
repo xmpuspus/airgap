@@ -147,14 +147,12 @@ export function rankByMeaning(
     .map(doc => {
       const closeness = meaning.get(doc.id) ?? 0;
       const wordScore = words.get(doc.id) ?? 0;
-      return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
-    })
-    .filter(
       // A question that equals the title or a keyword of a record always gets that record.
-      ({doc, closeness}) =>
-        closeness >= limit ||
-        [doc.title, ...doc.keywords].some(name => normalizeKeyword(name) === asked),
-    )
+      const named = [doc.title, ...doc.keywords].some(name => normalizeKeyword(name) === asked);
+      const total = (named ? 2 : 0) + closeness + (WORD_WEIGHT * wordScore) / bestWords;
+      return {doc, closeness, wordScore, named, total};
+    })
+    .filter(({closeness, named}) => named || closeness >= limit)
     .sort((a, b) => b.total - a.total)
     .slice(0, options?.topK ?? defaultTopK())
     .map(({doc, closeness, wordScore}) => ({

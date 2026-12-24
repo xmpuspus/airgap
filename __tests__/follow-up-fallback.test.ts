@@ -25,10 +25,11 @@ test('a follow-up that finds nothing with its topic is searched on its own', asy
 
   mockFindRecords.mockReset();
   mockFindRecords.mockResolvedValueOnce([]).mockResolvedValueOnce([second]);
-  const response = await processMessage('and the price?');
+  // "and the price?" has no topic of its own, so it stays on the record of the last answer.
+  const response = await processMessage('and gift cards?');
 
   const [[withTopic], [alone]] = mockFindRecords.mock.calls;
-  expect(withTopic).not.toBe('and the price?');
-  expect(alone).toBe('and the price?');
+  expect(withTopic).not.toBe('and gift cards?');
+  expect(alone).toBe('and gift cards?');
   expect(response.audit?.kbDocIds).toEqual([second.id]);
 });

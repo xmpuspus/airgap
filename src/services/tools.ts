@@ -12,7 +12,7 @@
 import {config} from '../config/loader';
 import {logger} from './logger';
 import {connectivityService} from './connectivityService';
-import {offlineQueue, runBackendAction, unfinishedRequestReply} from './offlineQueue';
+import {failedRequestReply, offlineQueue, runBackendAction} from './offlineQueue';
 import {isGovernmentDomain} from './actionQueueTypes';
 import {asksForAction, changesSomething} from '../utils/actionIntent';
 import {showsOutbox} from '../utils/appChrome';
@@ -117,7 +117,7 @@ export async function executeTool(tool: ToolDefinition, query: string): Promise<
       toolName: tool.name,
       ok: false,
       error: message ?? 'unknown_error',
-      summary: unfinishedRequestReply(),
+      summary: failedRequestReply(err, isChange),
     };
   }
 }

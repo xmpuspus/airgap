@@ -43,6 +43,8 @@ describe('isClockQuestion', () => {
     'whats the date today',
     'anong oras na po?',
     'Anong petsa na po ngayon',
+    'Date and time?',
+    'What time is it, exactly?',
   ])('matches %s', question => {
     expect(isClockQuestion(question)).toBe(true);
   });
@@ -51,6 +53,8 @@ describe('isClockQuestion', () => {
     const start = Date.now();
     expect(isClockQuestion(`what time ${'?'.repeat(200_000)}x`)).toBe(false);
     expect(Date.now() - start).toBeLessThan(500);
+    // It does not read a long message at all, also one that starts like a clock question.
+    expect(isClockQuestion(`what time is it${'?'.repeat(200)}`)).toBe(false);
   });
 
   it.each([

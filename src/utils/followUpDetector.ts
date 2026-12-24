@@ -92,9 +92,11 @@ const WORDS_ABOUT_A_TOPIC = new Set(
     'early free available include included need needed required qualify eligible apply work happen ' +
     'both either any other else more again mean understand clarify explain elaborate really sure ' +
     'yes yeah yep ok okay no nope nah not huh next anything something mentioned above get got ' +
-    'take whats hows dont cant wont isnt arent doesnt didnt'
+    'take time limit whats hows dont cant wont isnt arent doesnt didnt'
   ).split(' '),
 );
+// "are there any monthly fees?" has a topic, although each word can also ask about the last one.
+const CAN_BE_THE_TOPIC = new Set(['fee', 'rate', 'price', 'cost', 'requirement']);
 // "is there a cheaper one?" is about the last topic and not about the record on the screen.
 const ASKS_FOR_ANOTHER =
   /\b(?:more|else|other|another|next|alternatives?|options?|cheap\w*|fast\w*|better|best|big\w*|small\w*|first|second|third|last|versus|vs)\b/i;
@@ -103,17 +105,36 @@ const stem = (word: string) => word.toLowerCase().replace(/ies$/, 'y').replace(/
 const isAboutATopic = (word: string) =>
   WORDS_ABOUT_A_TOPIC.has(word.toLowerCase()) || WORDS_ABOUT_A_TOPIC.has(stem(word));
 
+const SHORT_FORMS = new Set(['s', 're', 've', 'll', 'd', 'm']);
+
+/** "don't" says nothing about a topic, and "what's" is the word "what". */
+function withoutShortForm(token: string): string[] {
+  const parts = token.split(/['’]/).filter(Boolean);
+  const end = parts.length === 2 ? parts[1].toLowerCase() : '';
+  if (end === 't') return [];
+  return SHORT_FORMS.has(end) ? [parts[0]] : parts;
+}
+
 const bigWords = (text: string) =>
   markCountry(text)
-    // "don't" says nothing about a topic, and "what's" is the word "what".
-    .replace(/\b\p{L}+n['’]t\b|['’]\p{L}+/gu, ' ')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(word => word !== '' && !isSmallWord(word));
+    .split(/[^\p{L}\p{N}'’]+/u)
+    .flatMap(withoutShortForm)
+    .filter(word => !isSmallWord(word));
 
 const topicWords = (text: string) =>
   bigWords(text)
     .filter(word => !isAboutATopic(word))
     .map(stem);
+
+/** True for "how do I apply?" if a record has the title "How to apply". It is then the topic. */
+export function asksForTitle(query: string, records: KBDocument[]): boolean {
+  if (POINTS_BACK.test(query)) return false;
+  const asked = new Set(bigWords(query).map(stem));
+  return records.some(({title}) => {
+    const words = bigWords(title).map(stem);
+    return words.length > 0 && words.every(word => asked.has(word));
+  });
+}
 
 /**
  * The records that a follow-up may show. "gift cards" after a question about refunds only
@@ -125,17 +146,22 @@ export function recordsForFollowUp(
   records: KBDocument[],
   shown: KBDocument[] = [],
 ): KBDocument[] {
-  const asked = query.trim().replace(START, '');
+  const [start = ''] = START.exec(query.trim()) ?? [];
+  const asked = query.trim().slice(start.length);
   const words = topicWords(asked);
+  const onScreen = shown.length > 0 ? shown : records;
   if (words.length === 0) {
-    const sameRecords = shown.length > 0 && records.length > 0 && !ASKS_FOR_ANOTHER.test(asked);
-    return sameRecords ? shown : records;
+    return ASKS_FOR_ANOTHER.test(asked) && records.length > 0 ? records : onScreen;
   }
   const fitting = records.filter(({title, content, keywords}) => {
     const text = topicWords([title, content, ...keywords].join(' '));
     return words.some(word => text.includes(word));
   });
-  return fitting.length === 0 && POINTS_BACK.test(asked) ? records : fitting;
+  if (fitting.length > 0) return fitting;
+  // In "can it break?", "it" is the last topic. In "what about gift cards, are they free?" and in
+  // "what is the wifi password for this store", it is not.
+  const sameTopic = words.length === 1 && POINTS_BACK.test(asked) && !/about/i.test(start);
+  return sameTopic ? onScreen : [];
 }
 
 /**
@@ -170,7 +196,9 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
 
   // "how do I apply?" has no topic of its own.
   const words = bigWords(trimmed);
-  return words.length > 0 && words.every(isAboutATopic);
+  const hasTopic =
+    !POINTS_BACK.test(trimmed) && words.some(word => CAN_BE_THE_TOPIC.has(stem(word)));
+  return words.length > 0 && !hasTopic && words.every(isAboutATopic);
 }
 
 /**

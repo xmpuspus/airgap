@@ -7,6 +7,7 @@ import {InferenceProviderError} from './inference/providerResolver';
 import type {MessageAudit} from '../types/chat';
 import {
   accountActionReply,
+  failedRequestReply,
   offlineQueue,
   runBackendAction,
   unfinishedRequestReply,
@@ -21,7 +22,7 @@ import {
   ConversationTurn,
   MODEL_CONTEXT_CHARS,
 } from '../utils/promptBuilder';
-import {isFollowUp, expandQuery, recordsForFollowUp} from '../utils/followUpDetector';
+import {asksForTitle, expandQuery, isFollowUp, recordsForFollowUp} from '../utils/followUpDetector';
 import {formatDeviceClock, isClockQuestion} from '../utils/deviceClock';
 import {isDoubtCheck} from '../utils/doubtCheck';
 import {getAllDocuments, getDocumentById} from '../knowledge';
@@ -172,6 +173,19 @@ export function clearConversationHistory(): void {
   conversationStore.clear();
 }
 
+/**
+ * Removes an answer that arrived after the person cleared the conversation. What the
+ * person asked in the meantime stays, also a request that waits for a yes.
+ */
+export function dropLateAnswer(question: string, answer: string): void {
+  ensureHistoryLoaded();
+  conversationHistory = conversationHistory.filter(({role, text}) =>
+    role === 'user' ? text !== question.trim() : !answer.endsWith(text),
+  );
+  lastRecordAnswer = null;
+  saveHistory();
+}
+
 export interface ProcessMessageHooks {
   onToken?: (token: string) => void;
   onToolStart?: (toolName: string) => void;
@@ -303,7 +317,8 @@ async function runActionRequest(
     return answer({text: summary, source: 'system'});
   } catch (err) {
     logger.warn('orchestrator', 'Online action failed', {actionType, err: String(err)});
-    return answer({text: unfinishedRequestReply(), source: 'system'});
+    const isChange = needsConfirmation({query, label, actionType});
+    return answer({text: failedRequestReply(err, isChange), source: 'system'});
   }
 }
 
@@ -536,7 +551,10 @@ async function processMessageInner(
   // A question that equals a record keyword is a new topic even when short,
   // so "sino ka" after another topic still gets the identity record.
   let searchQuery = text;
-  const followUp = !matchesKnowledgeKeyword(text) && isFollowUp(text, conversationHistory);
+  const followUp =
+    !matchesKnowledgeKeyword(text) &&
+    !asksForTitle(text, getAllDocuments()) &&
+    isFollowUp(text, conversationHistory);
   if (followUp) {
     searchQuery = expandQuery(text, conversationHistory);
   }

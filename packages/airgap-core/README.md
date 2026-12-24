@@ -87,8 +87,9 @@ const airgap = createAirgap({
 - `send` must return a text to show. The package counts a blank text as a refusal.
 - With a connection, a request goes out at once and does not have a `requestId`. If it fails, `answer.kind` is
   `failed` and the outbox does not keep it.
-- If `send` runs past the time limit, your backend can still get the request later. Tell the person to check
-  it before they ask again.
+- If `send` runs past the time limit, your backend can still get the request later. After a change,
+  `answer.text` then tells the person to call and check before they ask again.
+- Give each action its own `id`. `createAirgap` throws an error for two actions with one `id`.
 - Show `answer.replies` as buttons only under the last answer. "Yes" always belongs to the last question.
 - Without a connection, the request goes to the outbox. Call `airgap.sendOutbox()` when the connection is back.
 
@@ -112,7 +113,8 @@ repeat.
 outbox and the last messages in the storage without encryption.
 
 - If people sign in, give each of them a `storageKey`, for example `` `airgap.${userId}` ``.
-- Call `airgap.forget()` to delete the conversation and the outbox, for example when a person signs out.
+- Call `airgap.forget()` to delete the conversation and the outbox, for example when a person signs out. If
+  `ask()` is still running then, do not show its answer to the next person.
 - Use one instance for each `storageKey`. Two instances can send the same request twice.
 
 To encrypt the data, pass a storage that does it. This one uses `react-native-mmkv` 4.

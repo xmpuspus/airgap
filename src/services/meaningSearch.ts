@@ -152,6 +152,8 @@ class MeaningSearch {
     if (!model) return null;
     try {
       const wanted = await this.embed(model.queryPrompt.replace('{text}', () => question));
+      // The numbers belong to the old records if a sync came in between.
+      if (!this.isReady()) return null;
       return new Map(
         [...this.vectors].map(([id, vector]) => [
           id,

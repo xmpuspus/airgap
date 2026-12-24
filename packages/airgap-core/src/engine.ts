@@ -9,9 +9,14 @@ import {
 } from '../../../src/services/backendConnector';
 import {connectivityService} from '../../../src/services/connectivityService';
 import {meaningSearch} from '../../../src/services/meaningSearch';
-import {offlineQueue, unfinishedRequestReply} from '../../../src/services/offlineQueue';
+import {
+  offlineQueue,
+  unfinishedRequestReply,
+  unsureRequestReply,
+} from '../../../src/services/offlineQueue';
 import {
   clearConversationHistory,
+  dropLateAnswer,
   processMessage,
   type OrchestratorResponse,
 } from '../../../src/services/orchestrator';
@@ -73,7 +78,7 @@ function kindOf({audit, source, text}: OrchestratorResponse): Answer['kind'] {
     replies.splice(place, 1);
     return 'sent';
   }
-  if (says(unfinishedRequestReply())) return 'failed';
+  if (says(unfinishedRequestReply()) || says(unsureRequestReply())) return 'failed';
   return audit?.confidence === 0 ? 'none' : 'message';
 }
 
@@ -100,7 +105,7 @@ async function ask(text: string): Promise<Answer> {
   const before = timesForgotten;
   const response = await processMessage(text);
   // An answer that was on its way must not bring the conversation back.
-  if (timesForgotten !== before) clearConversationHistory();
+  if (timesForgotten !== before) dropLateAnswer(text, response.text);
   const records = (response.audit?.kbDocIds ?? []).flatMap(recordOf);
   const kind = kindOf(response);
   return {

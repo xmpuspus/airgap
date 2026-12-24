@@ -449,10 +449,42 @@ test('broken data in the storage does not stop the app', async () => {
   const airgap = createAirgap({...base, storage, isOnline: () => false});
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
-  for (const key of storage.saved.keys()) storage.saved.set(key, 'not json');
-  const next = createAirgap({...base, storage});
-  assert.deepEqual(next.outbox(), []);
-  assert.equal((await next.ask('delivery')).kind, 'record');
+  for (const broken of ['not json', '"text"', '{}', 'null', '7']) {
+    for (const key of storage.saved.keys()) storage.saved.set(key, broken);
+    const next = createAirgap({...base, storage});
+    assert.deepEqual(next.outbox(), []);
+    assert.equal((await next.ask('delivery')).kind, 'record');
+  }
+});
+
+test('an answer that arrives after clear() leaves the new conversation alone', async () => {
+  let reply;
+  const sent = [];
+  const airgap = createAirgap({
+    ...base,
+    send: ({action}) => {
+      if (action === 'cancel-order') return Promise.resolve(`Cancelled ${sent.push(action)}`);
+      return new Promise(resolve => (reply = resolve));
+    },
+  });
+  const old = airgap.ask('where is my order');
+  await new Promise(resolve => setImmediate(resolve));
+  airgap.clear();
+  assert.equal((await airgap.ask('cancel my order')).kind, 'confirm');
+  reply('Order 7 arrives today.');
+  await old;
+  assert.equal((await airgap.ask('yes')).text, 'Cancelled 1');
+});
+
+test('after the time limit, the answer does not ask for a second try of a change', async () => {
+  const airgap = createAirgap({...base, sendTimeoutMs: 5, send: () => new Promise(() => {})});
+  await airgap.ask('cancel my order');
+  const change = await airgap.ask('yes');
+  assert.equal(change.kind, 'failed');
+  assert.match(change.text, /do not know if your request went through/);
+  const lookup = await airgap.ask('where is my order');
+  assert.equal(lookup.kind, 'failed');
+  assert.match(lookup.text, /try again later/);
 });
 
 test('the text is ready for a plain text field', async () => {
@@ -470,6 +502,18 @@ test('a record can come from a file with line ends around its text', async () =>
   const airgap = createAirgap({...base, records: [hours]});
   assert.equal((await airgap.ask('hours')).text, 'Hours\nOpen from 9 to 5.');
   assert.throws(() => createAirgap({...base, records: [{...hours, content: '\n'}]}), /content/);
+  // A data model often has getters, which a copy of the object loses.
+  class Hours {
+    id = 'hours';
+    get title() {
+      return 'Hours';
+    }
+    get content() {
+      return 'Open from 9 to 5.';
+    }
+  }
+  const model = createAirgap({...base, records: [new Hours()]});
+  assert.equal((await model.ask('hours')).text, 'Hours\nOpen from 9 to 5.');
 });
 
 test('stars inside a record stay as written', async () => {
@@ -518,6 +562,12 @@ test('a wrong setup fails at once with a clear message', async () => {
     () => createAirgap({...base, records: [records[0], records[0]]}),
     /two records with the id "returns"/,
   );
+  // With one id for a lookup and a change, the change could go out without a yes.
+  const twice = [
+    {id: 'order', label: 'Order status', keywords: ['where'], changesSomething: false},
+    {id: 'order', label: 'Cancel my order', keywords: ['cancel']},
+  ];
+  assert.throws(() => createAirgap({...base, actions: twice}), /two actions with the id "order"/);
   for (const sendTimeoutMs of [0, 2 ** 31, Infinity]) {
     assert.throws(() => createAirgap({...base, sendTimeoutMs}), /sendTimeoutMs/);
   }

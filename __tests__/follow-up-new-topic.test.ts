@@ -9,8 +9,13 @@ jest.mock('../src/services/connectivityService', () =>
 jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
 jest.mock('uuid', () => ({v4: () => 'test-id'}));
 
-import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
+import {
+  getAllDocuments,
+  replaceKnowledgeFromBundle,
+  revertToCompiledKnowledge,
+} from '../src/knowledge';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
+import {recordsForFollowUp} from '../src/utils/followUpDetector';
 
 const record = (id: string, title: string, content: string, keywords: string[]) => ({
   id,
@@ -46,6 +51,9 @@ test.each([
   ['how long is the warranty', 'actually, when do you open?', []],
   ['can I get a refund', 'what is the wifi password', []],
   ['can I get a refund', 'but do you sell pizza', []],
+  ['can I get a refund', 'what about gift cards, do they expire?', []],
+  ['can I get a refund', 'what is the wifi password for this store', []],
+  ['how does shipping work', "what about 'warranty'?", ['warranty']],
 ])('after "%s", "%s" is a new topic', async (first, next, records) => {
   expect(await second(first, next)).toEqual(records);
 });
@@ -76,11 +84,51 @@ test.each([
   'anything else?',
   'the one you mentioned',
   'how do I apply?',
+  'what is the time limit?',
   'ok',
   'what days does it come?',
   'can it break?',
 ])('after a question about shipping, "%s" stays on that topic', async next => {
   expect((await second('how does shipping work', next))?.[0]).toBe('delivery');
+});
+
+test.each([
+  ['is it free?', 'how do I apply?'],
+  ["what's included?", 'yes'],
+])('"%s" and then "%s" stay on the record', async (next, last) => {
+  await second('can I get a refund', next);
+  expect((await processMessage(last)).audit?.kbDocIds).toEqual(['returns']);
+});
+
+test('a very long message does not hold up the follow-up check', () => {
+  const start = Date.now();
+  recordsForFollowUp('aé'.repeat(25_000), getAllDocuments());
+  expect(Date.now() - start).toBeLessThan(500);
+});
+
+test.each([
+  ['are there any monthly fees?', 'monthly'],
+  ['how do I apply?', 'apply'],
+  ['is there a late fee?', 'late'],
+  ['do I need any requirements?', 'needs'],
+  ['what are your rates?', 'rates'],
+  ['is there a late fee for it?', 'delivery'],
+  ['how much is it?', 'delivery'],
+])('"%s" gets the general record of that name', async (next, id) => {
+  const general = [
+    record('apply', 'How to apply', 'Fill in the form at the desk.', []),
+    record('late', 'Late fees', 'A late item costs 1 dollar for each day.', []),
+    record('monthly', 'Monthly maintenance fees', 'An account costs 2 dollars.', []),
+    record('needs', 'Requirements', 'Bring an identity card.', []),
+    record('rates', 'Rates', 'A desk costs 9 dollars for each day.', []),
+  ];
+  const files = {'all.json': JSON.stringify([...RECORDS, ...general])};
+  replaceKnowledgeFromBundle(JSON.stringify({files}));
+  try {
+    expect((await second('how long does delivery take', next))?.[0]).toBe(id);
+  } finally {
+    load();
+  }
 });
 
 test('"how much is it?" is about the record on the screen', async () => {
@@ -119,8 +167,8 @@ test('a follow-up can ask for another record', async () => {
   try {
     clearConversationHistory();
     await processMessage('show me postpaid plans');
-    const {text} = await processMessage('the cheapest one');
-    expect(text).toMatch(/PHP/);
+    const cheapest = await processMessage('the cheapest one');
+    expect(cheapest.audit?.kbDocIds).toEqual(['plan-postpaid-599']);
     await processMessage('roaming in Japan');
     const next = await processMessage('what about the US?');
     expect(next.text).toContain('USA');

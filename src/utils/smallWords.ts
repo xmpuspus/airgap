@@ -11,7 +11,16 @@ const SMALL_WORDS = new Set(
   ).split(' '),
 );
 
-/** Writes the country in "roaming in the us" as "US", so that it differs from "help us". */
-export const markCountry = (text: string) => text.replace(/\bthe us\b/gi, 'the US');
+// After these words, "us" is the company or the people, as in "help us".
+const NOT_A_COUNTRY =
+  /\b(?:about|with|of|for|by|let|help|helps|tell|give|gives|show|send|contact|call|calls|email|text|message|reach|visit|join|follow|ask|meet|find|charge|between|like|than|remind|notify|update)\s+$/i;
+const LONGEST_BEFORE = 12;
+
+/** Writes the country in "roaming in us" as "US", so that it differs from "help us". */
+export const markCountry = (text: string) =>
+  text.replace(/\bus\b/gi, (us, at: number) => {
+    const before = text.slice(Math.max(0, at - LONGEST_BEFORE), at);
+    return us !== 'US' && NOT_A_COUNTRY.test(before) ? 'us' : 'US';
+  });
 
 export const isSmallWord = (word: string) => word !== 'US' && SMALL_WORDS.has(word.toLowerCase());

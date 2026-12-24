@@ -18,6 +18,25 @@ export function unfinishedRequestReply(): string {
   );
 }
 
+// The errors after a time limit. The server can still have the request.
+const TOO_LATE = ['AbortError', 'TimeoutError'];
+// With the TypeError of fetch() without a connection. The outbox sends such a request
+// again, and the request ID lets the server drop the repeat.
+const NO_ANSWER = new Set([...TOO_LATE, 'TypeError']);
+
+export function unsureRequestReply(): string {
+  return interpolate(
+    'I got no answer, so I do not know if your request went through. Call {{hotline}} to check it before you ask again.',
+    config,
+  );
+}
+
+/** A second try of a change that is already with the service can do it twice. */
+export function failedRequestReply(error: unknown, isChange: boolean): string {
+  const unsure = isChange && error instanceof Error && TOO_LATE.includes(error.name);
+  return unsure ? unsureRequestReply() : unfinishedRequestReply();
+}
+
 export function accountActionReply(): string {
   // hotlineLabel is optional, and an empty one would leave "()" in the text.
   const hotline = brand.hotlineLabel ? '{{hotline}} ({{hotlineLabel}})' : '{{hotline}}';
@@ -98,10 +117,6 @@ async function executeQueuedAction(action: QueueRecord): Promise<string> {
   return result.summary;
 }
 
-// The errors of fetch() when no server answers in time. The server can still have
-// the request, and the request ID lets it drop the repeat.
-const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError']);
-
 export interface SentRequest {
   action: QueueRecord;
   /** The reply of the service. Empty when it refused the request. */
@@ -123,6 +138,7 @@ class OfflineQueueService {
     } catch {
       return [];
     }
+    if (!Array.isArray(queue)) return [];
     if (!this.loaded) {
       // A record still marked processing at the first load lost its call when
       // the app stopped, so it runs again on the next cycle. Older versions saved

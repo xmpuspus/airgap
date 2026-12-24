@@ -15,7 +15,7 @@ jest.mock('../src/utils/onlineCheck', () => ({
   getOnlineActionType: () => mockActionType,
 }));
 
-const mockBackend = {checkBalance: jest.fn()};
+const mockBackend = {checkBalance: jest.fn(), changePlan: jest.fn()};
 jest.mock('../src/services/backendConnector', () => ({
   ...jest.requireActual('../src/services/backendConnector'),
   getBackendConnector: () => mockBackend,
@@ -83,6 +83,27 @@ describe('online actions', () => {
     expect(response.text).toContain('I could not complete that request');
     expect(response.text).toContain(brand.hotline);
     expect(response.text).not.toContain('Let me look into that');
+  });
+
+  it('does not ask for a second try of a change that can still go through', async () => {
+    mockActionType = 'plan_change';
+    const noAnswer = Object.assign(new Error('The service did not answer'), {name: 'TimeoutError'});
+    mockBackend.changePlan.mockRejectedValue(noAnswer);
+
+    await processMessage(PROMPT);
+    const response = await processMessage('yes');
+
+    expect(response.text).toContain('I do not know if your request went through');
+    expect(response.text).toContain(brand.hotline);
+    expect(response.text).not.toContain('try again');
+  });
+
+  it('asks for a second try of a lookup that got no answer', async () => {
+    mockActionType = 'balance_check';
+    const noAnswer = Object.assign(new Error('The service did not answer'), {name: 'TimeoutError'});
+    mockBackend.checkBalance.mockRejectedValue(noAnswer);
+
+    expect((await processMessage(PROMPT)).text).toContain('Please try again later');
   });
 
   it('says the request did not complete for an action it has no handler for', async () => {

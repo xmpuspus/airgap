@@ -12,6 +12,8 @@ name: The downloaded search model finds a record that shares no words with the q
     visibilityPercentage: 80
 - takeScreenshot: 11-offer
 - tapOn: 'Download \(176 MB\)'
+# The button can be at the edge of the screen, and "Search model ready" then appears below it.
+- scroll
 - extendedWaitUntil:
     visible: 'Search model ready'
     timeout: 900000

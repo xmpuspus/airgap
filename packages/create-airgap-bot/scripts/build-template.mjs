@@ -136,7 +136,7 @@ const lock = JSON.parse(await readFile(lockPath, 'utf8'));
 delete lock.packages[''].workspaces;
 delete lock.packages[''].devDependencies.esbuild;
 const notInApp =
-  /^(?:node_modules\/(?:create-airgap-bot|esbuild|@esbuild\/[^/]+)$|packages\/create-airgap-bot)/;
+  /^(?:node_modules\/(?:airgap-core|create-airgap-bot|esbuild|@esbuild\/[^/]+)$|packages\/)/;
 for (const key of Object.keys(lock.packages)) {
   if (notInApp.test(key)) delete lock.packages[key];
 }

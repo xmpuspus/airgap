@@ -53,6 +53,14 @@ describe('packaged template', () => {
       ]) {
         await expect(fsp.access(path.join(templateRoot, relativePath))).rejects.toThrow();
       }
+      // The new app does not have the folders of our own packages, so npm cannot link them.
+      const lock = JSON.parse(
+        await fsp.readFile(path.join(templateRoot, 'package-lock.json'), 'utf8'),
+      ) as {packages: Record<string, {link?: boolean}>};
+      const own = Object.keys(lock.packages).filter(
+        key => lock.packages[key].link || key.startsWith('packages/'),
+      );
+      expect(own).toEqual([]);
     } finally {
       await fsp.rm(sentinel, {force: true});
     }
