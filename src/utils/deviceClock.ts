@@ -5,10 +5,13 @@
 // The polite words around a question, such as "hi" and "please".
 const BEFORE =
   /^(?:(?:hi|hey|hello|ok|please|sorry|(?:can|could) you (?:please )?tell me|do you know|tell me) )+/;
-const AFTER = /(?: (?:please|now|right now|today|currently|at the moment|na|ba|po|ngayon))+$/;
+const AFTER =
+  /(?: (?:please|exactly|now|right now|today|currently|at the moment|na|ba|po|ngayon))+$/;
+// After an answer with opening hours, this asks about the hours.
+const ABOUT_THE_TOPIC = /^(?:what|which) (?:time|date|day) exactly$/;
 // Each pattern covers the whole question, because "what time do you open" is for the records.
 const CLOCK_PATTERNS = [
-  /^(?:what|which)(?:'?s| is)?(?: the)?(?: current| exact)? (?:time|date|day)(?: and (?:time|date))?(?: of the week)?(?:(?: is it| it is)(?: exactly)?| is| it)?$/,
+  /^(?:what|which)(?:'?s| is)?(?: the)?(?: current| exact)? (?:time|date|day)(?: and (?:time|date))?(?: of the week)?(?: is it| it is| is| it)?$/,
   /^what(?:'?s| is) today'?s date$/,
   /^(?:the )?(?:current )?(?:date and time|time and date)$/,
   /^(?:anong|ano ang|ano'ng) (?:oras|petsa|araw)$/,
@@ -24,6 +27,7 @@ export function isClockQuestion(text: string): boolean {
     .replace(/’/g, "'")
     .replace(/[?.!,\s]+/g, ' ')
     .trim();
+  if (ABOUT_THE_TOPIC.test(asked)) return false;
   const question = asked.replace(BEFORE, '').replace(AFTER, '');
   return (
     CLOCK_PATTERNS.some(pattern => pattern.test(question)) ||

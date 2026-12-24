@@ -72,7 +72,7 @@ function searchWords(query: string) {
   const results = getSearchIndex().search(question, {
     processTerm: term => (isSmallWord(term) ? null : term.toLowerCase()),
   });
-  if (!/\bus\b/.test(question)) return results;
+  if (!/\bus\b/i.test(question)) return results;
   // "us" can be the country in "roaming rates for us" or the people in "can you help us".
   // So it moves a record up, but it does not find a record alone.
   const withUs = new Set(

@@ -450,7 +450,7 @@ test('broken data in the storage does not stop the app', async () => {
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
   // The package saves each value as a JSON text, so the inner value can be broken too.
-  const inner = ['not json', '{}', 'null', '7', '[null]'];
+  const inner = ['not json', '{}', 'null', '7', '[null]', '[{}]'];
   for (const broken of [...inner, ...inner.map(value => JSON.stringify(value))]) {
     for (const key of storage.saved.keys()) storage.saved.set(key, broken);
     const next = createAirgap({...base, storage});
@@ -554,7 +554,8 @@ test('"it" keeps the last record only if no other record fits the question', asy
   const more = [
     {id: 'damaged', title: 'Damaged items', content: 'Send us a photo and we replace the item.'},
     {id: 'pets', title: 'Pets', content: 'You can bring one into the store.', keywords: ['dog']},
-    {id: 'phone', title: 'Phone line', content: 'Our mail and phone lines open at 9.'},
+    {id: 'phone', title: 'Phone line', content: 'Call our online desk if a card is lost.'},
+    {id: 'repair', title: 'Workshop', content: 'We repair a scratched screen on Mondays.'},
   ];
   const airgap = createAirgap({...base, records: [...records, ...more]});
   const second = async next => {
@@ -565,7 +566,12 @@ test('"it" keeps the last record only if no other record fits the question', asy
   assert.deepEqual(await second('what if it arrives broken or damaged?'), ['damaged']);
   assert.deepEqual(await second('what if it is damaged?'), ['damaged']);
   assert.deepEqual(await second('actually, can it come with my dog?'), ['pets']);
-  assert.deepEqual(await second('what if it gets lost in the mail?'), ['delivery']);
+  assert.deepEqual(await second('but it arrived scratched, what now?'), ['repair']);
+  // One word in the text of another record is too little.
+  assert.deepEqual(await second('what if it is lost?'), ['delivery']);
+  assert.deepEqual(await second('is it online?'), ['delivery']);
+  assert.deepEqual(await second('can I do it online?'), ['delivery']);
+  assert.deepEqual(await second('is it damaged?'), ['delivery']);
 });
 
 test('shows up to two records, and your own text when none fits', async () => {

@@ -38,6 +38,7 @@ jest.mock('../../src/screens/OutboxScreen', () => () => null);
 jest.mock('../../src/components/common/StalenessChip', () => ({StalenessChip: () => null}));
 
 import App from '../../src/App';
+import {StalenessChip} from '../../src/components/common/StalenessChip';
 import {brand} from '../../src/config/loader';
 import {getSecureStore, initializeSecureStorage} from '../../src/services/secureStorage';
 
@@ -83,6 +84,8 @@ test.each([
   const texts = header!.root.findAllByType(Text).map(node => node.props.children);
   expect(texts).toContain(brand.botName);
   expect(texts.includes(brand.name)).toBe(shown);
+  // The status can warn about old records, so it shows at each width.
+  expect(header!.root.findAllByType(StalenessChip)).toHaveLength(1);
   act(() => {
     header.unmount();
     app.unmount();

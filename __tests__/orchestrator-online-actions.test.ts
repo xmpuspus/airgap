@@ -91,9 +91,11 @@ describe('online actions', () => {
     expect(response.text).not.toContain('Let me look into that');
   });
 
-  it('does not ask for a second try of a change that can still go through', async () => {
+  it.each([
+    ['the time limit', Object.assign(new Error('No answer'), {name: 'TimeoutError'})],
+    ['a lost connection', new TypeError('Network request failed')],
+  ])('after %s, does not ask for a second try of a change', async (_name, noAnswer) => {
     mockActionType = 'plan_change';
-    const noAnswer = Object.assign(new Error('The service did not answer'), {name: 'TimeoutError'});
     mockBackend.changePlan.mockRejectedValue(noAnswer);
 
     await processMessage(PROMPT);

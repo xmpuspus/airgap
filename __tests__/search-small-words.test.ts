@@ -68,6 +68,7 @@ it('finds the right plan, balance and country in the telecom records', () => {
       'roaming in us how much',
       'is roaming available in us?',
       'us roaming price',
+      'Us roaming',
       'what are the roaming rates for us?',
       'how much is data roaming when I visit us?',
       'US roaming',

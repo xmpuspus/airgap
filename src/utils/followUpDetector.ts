@@ -82,6 +82,9 @@ const FOLLOW_UP_PATTERNS = [
 
 // The start of a follow-up, which says nothing about its topic.
 const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
+// "is it online?", "can I do it online?" and "does it expire?"
+const ABOUT_IT =
+  /^(?:is|are|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that|they|them) [\p{L}-]+[\s?!.]*$/iu;
 const LAST_TOPIC = new Set(['it', 'its', 'they', 'them']);
 const THIS = new Set(['this', 'that', 'these', 'those']);
 // Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
@@ -182,15 +185,20 @@ export async function recordsForFollowUp(
     const text = topicWords([title, content, ...keywords].join(' '));
     return words.some(word => text.includes(word));
   };
-  const fitting = withTopic.filter(fits);
+  // In "is it online?", "it" is the last topic. In "what about gift cards, do they expire?",
+  // "they" is the new one.
+  const stays = onScreen.length > 0 && pointsBack(asked) && !/about/i.test(start);
+  if (stays && ABOUT_IT.test(asked)) return onScreen;
+  // After a delivery question, "what if it is damaged?" is for a record with the title "Damaged
+  // items". One word in the text of another record is too little.
+  const replaces = (record: KBDocument) =>
+    fits(stays && words.length === 1 ? {...record, content: ''} : record);
+  const fitting = withTopic.filter(replaces);
   if (fitting.length > 0) return fitting;
   const alone = await findAlone();
-  // In "what about gift cards, do they expire?", "they" is the new topic.
-  if (!pointsBack(asked) || /about/i.test(start) || onScreen.length === 0) return alone;
-  // In "can it break?", "it" is the last topic. After a delivery question, "what if it arrives
-  // damaged?" is for a record with the title "Damaged items".
-  const named = alone.filter(record => fits({...record, content: ''}));
-  return named.length > 0 ? named : onScreen;
+  if (!stays) return alone;
+  const better = alone.filter(replaces);
+  return better.length > 0 ? better : onScreen;
 }
 
 /**
@@ -222,6 +230,8 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
   for (const pattern of FOLLOW_UP_PATTERNS) {
     if (pattern.test(trimmed)) return true;
   }
+
+  if (ABOUT_IT.test(trimmed)) return true;
 
   // "how do I apply?" has no topic of its own.
   const words = bigWords(trimmed);

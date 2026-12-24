@@ -95,6 +95,13 @@ describe('validateConfig', () => {
     expect(result.errors).toContain('actions must be a non-empty array');
   });
 
+  test('two actions with one id, because the change could go out without a yes', () => {
+    const lookup = {id: 'plan', label: 'My plan', keywords: ['my plan'], requiresOnline: true};
+    const change = {...lookup, label: 'Change my plan', keywords: ['change my plan']};
+    const cfg = makeValidConfig({actions: [{...lookup, stateChanging: false}, change]});
+    expect(validateConfig(cfg).errors).toEqual(['actions has two entries with the id "plan"']);
+  });
+
   test('government can explicitly have no actions or agency backend', () => {
     const cfg = makeValidConfig({
       actions: [],

@@ -234,9 +234,7 @@ function needsConfirmation({tool, actionType}: ActionRequest): boolean {
   if (tool) return changesSomething(tool);
   // An account action only names the hotline and sends nothing.
   if (actionType === 'account_action') return false;
-  // A config can give a lookup and a change the same id by mistake.
-  const sameId = actions.filter(a => a.id === actionType);
-  return sameId.length === 0 || sameId.some(changesSomething);
+  return changesSomething(actions.find(a => a.id === actionType));
 }
 
 interface Question {

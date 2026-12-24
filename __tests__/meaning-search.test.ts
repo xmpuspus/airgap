@@ -226,6 +226,13 @@ test('a sync during a question does not rank the new records with the old number
   compare.mockRestore();
 });
 
+test('a model that stops during a question leaves the search by words', async () => {
+  await meaningSearch.prepare();
+  const question = findRecords('see the bill');
+  await meaningSearch.release();
+  expect(ids(await question)).toEqual(['bill']);
+});
+
 test('the app computes each record once, and again only after a change', async () => {
   await meaningSearch.prepare();
   expect(mockEmbedding).toHaveBeenCalledTimes(records.length);

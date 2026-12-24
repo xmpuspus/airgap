@@ -136,7 +136,9 @@ class OfflineQueueService {
     } catch {
       return [];
     }
-    const queue: QueueRecord[] = Array.isArray(saved) ? saved.filter(Boolean) : [];
+    const queue: QueueRecord[] = Array.isArray(saved)
+      ? saved.filter(record => typeof record?.type === 'string')
+      : [];
     if (!this.loaded) {
       // A record still marked processing at the first load lost its call when
       // the app stopped, so it runs again on the next cycle. Older versions saved
