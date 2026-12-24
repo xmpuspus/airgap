@@ -54,7 +54,8 @@ import {
   refusalFor,
 } from './safetyLayer';
 import {changesSomething, isNo, isYes} from '../utils/actionIntent';
-import {findToolForQuery, executeTool, type ToolDefinition} from './tools';
+import {showsOutbox} from '../utils/appChrome';
+import {executeTool, findToolForQuery, NEEDS_CONNECTION_REPLY, type ToolDefinition} from './tools';
 import {getDegradedModePrefix, getStalenessInfo} from './syncService';
 import {recordTurn} from './telemetry';
 import {
@@ -208,8 +209,24 @@ function needsConfirmation({tool, actionType}: ActionRequest): boolean {
   return changesSomething(actions.find(a => a.id === actionType));
 }
 
-function confirmationPrompt({label, query}: ActionRequest): string {
-  return `Do you want me to send this request?\n\n**${label}**\n"${query}"\n\nI will send it only if you say yes.`;
+interface Question {
+  text: string;
+  suggestedReplies: QuickReply[];
+}
+
+function confirmationQuestion({label, query}: ActionRequest): Question {
+  return {
+    text: `Do you want me to send this request?\n\n**${label}**\n"${query}"\n\nI will send it only if you say yes.`,
+    suggestedReplies: [
+      {title: 'Yes, send it', value: 'Yes, send it'},
+      {title: 'No', value: 'No, do not send it'},
+    ],
+  };
+}
+
+/** The question that still waits for a yes. A message from elsewhere must repeat it. */
+export function waitingQuestion(): Question | null {
+  return pendingRequest && confirmationQuestion(pendingRequest);
 }
 
 // Runs a lookup, or a request that the person confirmed. The backend writes
@@ -266,6 +283,9 @@ async function runActionRequest(
     return answer({text: accountActionReply(), source: 'system'});
   }
   if (!connectivityService.isOnline()) {
+    if (!showsOutbox(config.features)) {
+      return answer({text: NEEDS_CONNECTION_REPLY, source: 'system'});
+    }
     const action = offlineQueue.enqueue(actionType!, query, '');
     return answer({text: queuedReply(label), source: 'queue', queuedActionId: action.id});
   }
@@ -487,16 +507,12 @@ async function processMessageInner(
   if (request) {
     if (!needsConfirmation(request)) return runActionRequest(request, text, hooks);
     pendingRequest = request;
-    const response = confirmationPrompt(request);
+    const question = confirmationQuestion(request);
     addToHistory('user', text);
-    addToHistory('bot', response);
+    addToHistory('bot', question.text);
     return {
-      text: response,
+      ...question,
       source: 'system',
-      suggestedReplies: [
-        {title: 'Yes, send it', value: 'Yes, send it'},
-        {title: 'No', value: 'No, do not send it'},
-      ],
       audit: {
         kbDocIds: [],
         confidence: 1,

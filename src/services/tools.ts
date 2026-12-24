@@ -15,6 +15,7 @@ import {connectivityService} from './connectivityService';
 import {offlineQueue, runBackendAction, unfinishedRequestReply} from './offlineQueue';
 import {isGovernmentDomain} from './actionQueueTypes';
 import {asksForAction, changesSomething} from '../utils/actionIntent';
+import {showsOutbox} from '../utils/appChrome';
 
 export interface ToolDefinition {
   /** Unique identifier. Matches the backend method name by convention. */
@@ -61,6 +62,9 @@ export function findToolForQuery(query: string): ToolDefinition | null {
   return match ?? null;
 }
 
+export const NEEDS_CONNECTION_REPLY =
+  'This action requires an internet connection. Please try again when you are back online.';
+
 /**
  * Execute a tool against the currently-registered backend connector.
  * If the tool is state-changing and the device is offline, queue the action
@@ -76,20 +80,21 @@ export async function executeTool(tool: ToolDefinition, query: string): Promise<
     };
   }
   const online = connectivityService.isOnline();
+  const isChange = changesSomething(tool);
   // The config schema makes a tool queue eligible unless it opts out.
-  const queueEligible = tool.offlineQueueEligible !== false;
+  const queueEligible =
+    tool.offlineQueueEligible !== false && (!isChange || showsOutbox(config.features));
 
   if (!online && !queueEligible) {
     return {
       toolName: tool.name,
       ok: false,
       error: 'offline_not_eligible',
-      summary:
-        'This action requires an internet connection. Please try again when you are back online.',
+      summary: NEEDS_CONNECTION_REPLY,
     };
   }
 
-  if (!online && changesSomething(tool)) {
+  if (!online && isChange) {
     const action = offlineQueue.enqueue('tool_call', query, '', tool.name, tool.backendMethod);
     logger.info('tools', 'Queued offline tool call', {
       tool: tool.name,

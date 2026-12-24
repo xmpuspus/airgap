@@ -136,6 +136,13 @@ test('cheapest compares the prices, not the meaning', async () => {
   expect(ids(await findRecords('cheapest plan'))).toEqual(['basic']);
 });
 
+test('"premium" does not turn the model off when the records hold no prices', async () => {
+  load(records.slice(0, 2));
+  await meaningSearch.prepare();
+  // The word "app" is in the bill record, so a search by words returns it.
+  expect(await findRecords('premium adobo recipe app')).toEqual([]);
+});
+
 test('a topic that the question excludes stays out', async () => {
   await meaningSearch.prepare();
   expect(ids(await findRecords('abroad without roaming'))).not.toContain('roaming');

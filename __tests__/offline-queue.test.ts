@@ -189,27 +189,49 @@ describe('offline action queue', () => {
     expect(offlineQueue.getQueue()[0].status).toBe('completed');
   });
 
-  test('returns a record left in processing to pending when the queue loads', () => {
+  // The queue as it is on the phone when the app starts.
+  function loadSaved(record: object): typeof offlineQueue {
+    let loaded: typeof offlineQueue;
     jest.isolateModules(() => {
       const {getSecureStore} = require('../src/services/secureStorage');
       getSecureStore('offline-queue').set(
         'queued_actions',
         JSON.stringify([
           {
-            id: 'stranded',
+            id: 'saved',
             type: 'tool_call',
             toolName: 'create_ticket',
             query: 'Create a ticket',
             createdAt: 1,
-            status: 'processing',
+            status: 'pending',
             retryCount: 0,
             chatMessageId: 'chat-1',
+            ...record,
           },
         ]),
       );
-      const {offlineQueue: loaded} = require('../src/services/offlineQueue');
-
-      expect(loaded.getQueue()[0].status).toBe('pending');
+      loaded = require('../src/services/offlineQueue').offlineQueue;
     });
+    return loaded!;
+  }
+
+  test('returns a record left in processing to pending when the queue loads', () => {
+    const loaded = loadSaved({status: 'processing', confirmed: true});
+    expect(loaded.getQueue()[0].status).toBe('pending');
   });
+
+  test.each(['pending', 'processing'])(
+    'a %s request of an older version, which did not ask for a yes, waits for a tap on Retry',
+    async status => {
+      mockExecuteAction.mockResolvedValue({message: 'Ticket created'});
+      const loaded = loadSaved({status});
+      expect(await loaded.processQueue()).toEqual([]);
+      expect(mockExecuteAction).not.toHaveBeenCalled();
+      expect(loaded.getQueue()[0].status).toBe('failed');
+
+      loaded.retry('saved');
+      expect(await loaded.processQueue()).toHaveLength(1);
+      expect(mockExecuteAction).toHaveBeenCalledTimes(1);
+    },
+  );
 });

@@ -43,6 +43,7 @@
     "web:build": "node web/data/build.mjs && node web/demo/build.mjs",
     "web:check": "python3 scripts/check-web-demo.py",
     "web:serve": "npm run web:build && python3 -m http.server -d web 8080",
+    "search:measure": "node scripts/measure-search.mjs",
     "server:test": "node --test __tests__/server.test.mjs",
     "signing:test": "node --test __tests__/android-signing.test.mjs __tests__/ios-keychain-entitlements.test.mjs",
     "journeys": "node __tests__/run-journeys.mjs && node __tests__/run-multi-turn.mjs && node __tests__/run-industry-tests.mjs",

@@ -22,6 +22,7 @@ Provider state and answer identity must stay visible to the user.
 - `airgap.config.json` and `airgap.schema.json` define the public configuration contract.
 - `src/services/inference/` holds the provider contract, policy, adapters, and status copy.
 - `src/services/backendConnector.ts` defines the mock and REST action boundary.
+- `src/services/offlineQueue.ts` keeps the outbox, and `src/services/outboxSender.ts` sends it.
 - `src/services/syncService.ts` handles signed knowledge updates.
 - `src/services/secureStorage.ts` holds encrypted user-data stores.
 - `packages/create-airgap-bot` creates a new app. `packages/airgap-core` is the answer code as a package.

@@ -51,10 +51,14 @@ An answer shows your approved record as written. `llm.answerStyle` is `"records"
 the app does not run a text model.
 
 Set `llm.answerStyle` to `"reworded"` to let a model phrase the records. The app then checks each
-amount, date, and sentence against the record, and shows the record if the check fails.
+amount, date, and sentence against the record, and shows the record if the check fails. The check reads
+words and numbers. It does not understand meaning, so a wrong sentence can still pass.
 
 Test a model on your own documents before you use this setting. In one test, Gemma 3 1B got the right
-record for 24 telecom questions. The check rejected all 24 replies, and many of them were wrong.
+record for 24 telecom questions. At least five of its 24 replies were wrong. One told a parent to text
+SAFE OFF to block adult content, and that command turns the filter off. The check rejected all 24, also
+the right ones, because the model added sentences of its own. You can
+[read the replies](https://github.com/xmpuspus/airgap/blob/main/validation/reworded-answers.json).
 
 ## Search by meaning
 
@@ -82,13 +86,16 @@ screen or from Settings, and it runs on the phone.
 ```
 
 The templates use EmbeddingGemma 2 in a 176 MB file, under the Apache 2.0 license. These counts are from
-one run on a Mac, with 192 questions that an AI agent wrote for three templates.
+one run of the app's search code on a Mac.
+[The 192 questions](https://github.com/xmpuspus/airgap/blob/main/validation/search-questions.json) cover
+three templates, and an AI agent wrote them. In a clone of the Airgap repository,
+`npm run search:measure -- <model file>` repeats the run.
 
 | Questions                                | Words only | With the search model |
 | ---------------------------------------- | ---------- | --------------------- |
-| Right record first, all 150 questions    | 114        | 131                   |
-| Right record first, 40 in other words    | 17         | 30                    |
-| Right record in the first three, all 150 | 133        | 139                   |
+| Right record first, all 150 questions    | 108        | 131                   |
+| Right record first, 40 in other words    | 12         | 30                    |
+| Right record in the first three, all 150 | 130        | 140                   |
 | Refused, 42 questions about other topics | 0          | 32                    |
 
 An answer shows only records at or above `minScore`. If each record is below it, the app says that it did
@@ -98,7 +105,7 @@ record, because 5 of the 150 good questions fell below 0.68.
 
 - Until the model is ready, the app searches by words.
 - Demo mode does not use the model. Leave out the `model` object to search by words only.
-- "Cheapest" and "fastest" always compare the values in your records.
+- "Cheapest" and "fastest" compare the values in your records, if a record has a price or a speed.
 
 ## Answer providers
 

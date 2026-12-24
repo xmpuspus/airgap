@@ -24,6 +24,9 @@ jest.mock('../src/services/backendConnector', () => ({
   }),
 }));
 
+let mockQuestion: object | null = null;
+jest.mock('../src/services/orchestrator', () => ({waitingQuestion: () => mockQuestion}));
+
 import {AppState} from 'react-native';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {startOutboxSender} from '../src/services/outboxSender';
@@ -65,6 +68,20 @@ test('sends a saved request when the connection is back, and says so', async () 
   await connect(false);
   await connect(true);
   expect(mockCreateTicket).toHaveBeenCalledTimes(1);
+});
+
+test('asks an open question again, so "ok" to this message cannot send that request', async () => {
+  const suggestedReplies = [{title: 'Yes, send it', value: 'Yes, send it'}];
+  mockQuestion = {text: 'Do you want me to send this request?', suggestedReplies};
+  const told: unknown[][] = [];
+  save('My router is dead');
+  stop = startOutboxSender((...args) => told.push(args));
+  await connect(true);
+  mockQuestion = null;
+  expect(told).toEqual([
+    ['I sent your saved request: Ticket 42 is open.'],
+    ['Do you want me to send this request?', suggestedReplies],
+  ]);
 });
 
 test('sends a request from an earlier session when the app starts online', async () => {

@@ -105,9 +105,10 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
   return mapped.slice(0, topK);
 }
 
-/** True for "cheapest" or "fastest", which compare values and not meaning. */
+/** True for "cheapest" or "fastest", which compare values, if a record has such a value. */
 export function comparesValues(query: string): boolean {
-  return valueOrder(query) !== null;
+  const order = valueOrder(query);
+  return order !== null && getAllDocuments().some(doc => order.getValue(doc) !== null);
 }
 
 // How much an exact word match adds to the closeness in meaning. Measured on 150
