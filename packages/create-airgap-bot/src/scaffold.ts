@@ -131,6 +131,9 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
   process.stdout.write(pc.dim(`Applying template: ${template}\n`));
   await applyTemplate(targetDir, template);
 
+  const gitignore = path.join(targetDir, 'gitignore');
+  if (fs.existsSync(gitignore)) await fsp.rename(gitignore, path.join(targetDir, '.gitignore'));
+
   const readme = path.join(targetDir, 'README.md');
   if (fs.existsSync(readme)) {
     const text = await fsp.readFile(readme, 'utf8');

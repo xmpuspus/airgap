@@ -74,7 +74,7 @@ const trackedPaths = await trackedSourcePaths();
 
 // These build the project website and its recordings. A new app has neither.
 const repositoryOnly =
-  /^scripts\/(?:public[-_]|build-|verify-public|record-|rebuild-recording|validate-recordings|check-|recording-flows\/(?!provider-))/;
+  /^scripts\/(?:public[-_]|build-|verify-public|record-|rebuild-recording|validate-recordings|check-|app-check|recording-flows\/(?!provider-))/;
 
 function shouldCopy(source) {
   const pathFromRoot = relative(repositoryRoot, source).split(sep).join('/');
@@ -143,6 +143,8 @@ await writeFile(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
 
 const appFiles = join(packageRoot, 'app-files');
 await cp(join(appFiles, 'README.md'), join(templateRoot, 'README.md'));
+// npm leaves .gitignore out of a package, so the scaffolder adds the dot.
+await cp(join(appFiles, 'gitignore'), join(templateRoot, 'gitignore'));
 await cp(join(appFiles, 'tests'), join(templateRoot, '__tests__'), {recursive: true});
 
 // A guide can link to a page that the app does not have. Point it at GitHub.
