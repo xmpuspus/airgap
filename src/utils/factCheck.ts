@@ -17,6 +17,11 @@ const CURRENCIES: Array<[string, RegExp]> = [
 const BROKEN_PRICE = new RegExp(`(${CURRENCY})[ \\t]*\\n[ \\t]*(?=\\d)`, 'gi');
 const AMOUNT = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?';
 const PERIOD = '(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|kwh|gb|mb|text|call|sms)';
+// Small letters only: "Per month, the other plan..." starts a new sentence.
+const BROKEN_RATE = new RegExp(
+  `[ \\t]*\\n[ \\t]*(?=(?:\\/|(?:per|a|an|each|every)[ \\t])[ \\t]*${PERIOD}\\b)`,
+  'g',
+);
 
 const UNITS: Array<[string, RegExp]> = [
   ['gbps', /^gbps$/],
@@ -189,14 +194,14 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     index.byKind.set(fact.kind, known.add(fact.key));
     index.numbers.add(fact.key.split(' ')[0]);
   }
-  // A line can break inside a price, as in "USD" and then "50".
-  const text = recordText.replace(BROKEN_PRICE, '$1 ');
+  // A line can break inside a price, as in "USD", "50" and "per month".
+  const text = recordText.replace(BROKEN_PRICE, '$1 ').replace(BROKEN_RATE, ' ');
   // sentencesOf() reads "50." as a list number, and a price often ends that way.
   for (const part of text.split(/(?<=[.!?;])\s+|\n+/)) {
     const prices = factsOf(part).filter(fact => fact.kind === 'money');
     // "Monthly fee: PHP 999" gives a period in other words. In a part with two
     // plans, the period can belong to the other one.
-    const ownPeriod = prices.every(price => !price.rate);
+    const ownPeriod = prices.length === 1 && !prices[0].rate;
     for (const {key, currency, rate} of prices) {
       const price = {currency, rate, sentence: ownPeriod ? part.toLowerCase() : ''};
       index.prices.set(key, [...(index.prices.get(key) ?? []), price]);

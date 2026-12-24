@@ -42,9 +42,11 @@ function rnMmkv() {
 }
 
 function connectivity() {
+  const isOnline = jest.fn(() => false);
   return {
     connectivityService: {
-      isOnline: jest.fn(() => false),
+      isOnline,
+      checkOnline: async () => isOnline(),
       addListener: jest.fn(() => () => {}),
     },
   };

@@ -2,10 +2,12 @@
 
 const mockListeners = new Set<(online: boolean) => void>();
 let mockOnline = false;
+// The phone knows about a lost connection before it sends the event.
+let mockPhoneSays: boolean | undefined;
 jest.mock('../src/services/connectivityService', () => ({
   connectivityService: {
     isOnline: () => mockOnline,
-    checkOnline: async () => mockOnline,
+    checkOnline: async () => mockPhoneSays ?? mockOnline,
     addListener: (listener: (online: boolean) => void) => {
       mockListeners.add(listener);
       return () => mockListeners.delete(listener);
@@ -44,6 +46,7 @@ beforeEach(() => {
   mockCreateTicket.mockResolvedValue({message: 'Ticket 42 is open.'});
   messages = [];
   mockOnline = false;
+  mockPhoneSays = undefined;
 });
 afterEach(() => stop());
 
@@ -122,6 +125,30 @@ describe('two requests, with the first one on its way', () => {
     // The service can drop the repeat, because both have the same ID.
     const [[, before], [, after]] = mockCreateTicket.mock.calls;
     expect(after).toEqual(before);
+  });
+
+  test('a connection that is back before the error arrives does not fail the request', async () => {
+    await connect(false);
+    await connect(true);
+    refuse(new Error('Network request failed'));
+    await settle();
+    expect(sent()).toEqual(['First', 'First', 'Second']);
+    expect(states()).toEqual(['completed', 'completed']);
+    expect(messages).toHaveLength(2);
+  });
+
+  test('an error that arrives before the news of the lost connection does not fail it', async () => {
+    mockPhoneSays = false;
+    refuse(new Error('Network request failed'));
+    await settle();
+    expect(sent()).toEqual(['First']);
+    expect(states()).toEqual(['pending', 'pending']);
+    expect(messages).toEqual([]);
+    mockPhoneSays = undefined;
+    await connect(false);
+    await connect(true);
+    expect(sent()).toEqual(['First', 'First', 'Second']);
+    expect(states()).toEqual(['completed', 'completed']);
   });
 
   test('a person who deletes all data gets no reply afterwards', async () => {
