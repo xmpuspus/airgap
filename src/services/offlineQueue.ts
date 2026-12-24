@@ -115,7 +115,6 @@ class OfflineQueueService {
       return [];
     }
     if (!this.loaded) {
-      this.loaded = true;
       // A record still marked processing at the first load lost its call when
       // the app stopped, so it runs again on the next cycle. Older versions saved
       // a request without asking, so theirs waits for a tap on Retry.
@@ -123,7 +122,9 @@ class OfflineQueueService {
         if (record.status !== 'processing' && record.status !== 'pending') continue;
         record.status = record.confirmed ? 'pending' : 'failed';
       }
-      this.saveQueue(queue);
+      // If this write fails, the next call does all of it again.
+      queueStorage().set(QUEUE_KEY, JSON.stringify(queue));
+      this.loaded = true;
     }
     return queue;
   }

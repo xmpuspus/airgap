@@ -325,6 +325,20 @@ describe('a wrong fact in a form that models like', () => {
     expect(passes('Plan 999 costs PHP 999 per month.')).toBe(true);
     expect(passes('Plan 1499 costs PHP 1,499 per month.')).toBe(true);
   });
+
+  it('fails when a sentence takes the date of another record', () => {
+    const ends = (id: string, date: string) => ({
+      ...record('plan-postpaid-999'),
+      id,
+      title: `Plan ${id}`,
+      content: `Plan ${id} ends on ${date}.`,
+    });
+    const plans = [ends('999', 'June 15, 2026'), ends('1499', '2026-06-30')];
+    const passes = (answer: string) => checkGrounding(answer, plans).grounded;
+    expect(passes('Plan 999 ends on June 30th.')).toBe(false);
+    expect(passes('Plan 999 ends on June 15th.')).toBe(true);
+    expect(passes('Plan 1499 ends on June 30th.')).toBe(true);
+  });
 });
 
 // Real answers from Gemma 3 1B (Q4_K_M, CPU, seed 42) that had the right record.
