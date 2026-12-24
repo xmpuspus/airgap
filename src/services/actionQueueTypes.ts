@@ -22,7 +22,7 @@ export interface QueueRecord {
   /** The person said yes, or tapped Retry. */
   confirmed?: boolean;
   retryCount: number;
-  errorCode?: 'backend_error' | 'no_agency_integration';
+  errorCode?: 'backend_error' | 'no_agency_integration' | 'not_confirmed';
   errorMessage?: string;
   chatMessageId: string;
 }

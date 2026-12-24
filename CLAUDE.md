@@ -10,11 +10,11 @@ The default ACME Telecom app and seven of the eight industry templates are ficti
    changes something waits for a yes.
 2. `src/services/searchService.ts` retrieves approved local documents by words.
    `src/services/meaningSearch.ts` ranks them by meaning if the search model is on the device.
-3. By default the app shows the retrieved record as written, and steps 4 and 5 do not run.
-4. If `llm.answerStyle` is `"reworded"`, `src/services/inference/providerResolver.ts` applies operator
-   policy to the provider chain. The active provider phrases the retrieved facts. It does not choose
-   tools or approve actions.
-5. `src/services/safetyLayer.ts` checks each value and sentence of model text before display.
+3. `src/services/inference/providerResolver.ts` picks the provider. By default this is the document
+   provider, which gives the retrieved record as written and does not run a model.
+4. If `llm.answerStyle` is `"reworded"`, operator policy sets the provider chain, and a model phrases the
+   retrieved facts. It does not choose tools or approve actions.
+5. `src/services/safetyLayer.ts` checks each value and sentence of the answer before display.
 
 Demo mode uses deterministic document answers and makes no model request. Production modes can
 use a downloaded `llama.rn` model, Android ML Kit Prompt API, an authenticated cloud service, or

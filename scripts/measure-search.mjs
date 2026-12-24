@@ -46,16 +46,21 @@ server.on('error', () => {
 const modules = {
   ...nativeModules,
   'llama.rn': `
+    async function embedding(text) {
+      const response = await fetch('http://127.0.0.1:${PORT}/v1/embeddings', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({input: text}),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return {embedding: (await response.json()).data[0].embedding};
+    }
     export const initLlama = async () => ({
-      embedding: async text => {
-        const response = await fetch('http://127.0.0.1:${PORT}/v1/embeddings', {
-          method: 'POST',
-          headers: {'content-type': 'application/json'},
-          body: JSON.stringify({input: text}),
-        });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return {embedding: (await response.json()).data[0].embedding};
-      },
+      // The app falls back to words after a fault. The table must not count that.
+      embedding: text => embedding(text).catch(error => {
+        globalThis.modelFault = error;
+        throw error;
+      }),
       release: async () => {},
     });`,
   './modelManager': `
@@ -139,12 +144,9 @@ try {
     if (!(await search.meaningSearch.prepare())) throw new Error('The search model did not start');
     for (const {kind, question, records} of questions.filter(q => q.template === template)) {
       const place = found => found.findIndex(record => records.includes(record.id));
-      // The app falls back to words if the model fails. That must not count here.
-      if (!(await search.meaningSearch.scores(question))) {
-        throw new Error(`The search model did not read: ${question}`);
-      }
       const words = search.searchKB(question, {topK: 3});
       const meaning = await search.findRecords(question, {topK: 3});
+      if (globalThis.modelFault) throw globalThis.modelFault;
       rows.push({
         kind,
         words: [words.length, place(words)],

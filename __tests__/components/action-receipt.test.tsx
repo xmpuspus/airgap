@@ -59,6 +59,16 @@ test('shows a failed action with retry and remove controls', () => {
   });
 });
 
+test('says that an unconfirmed request of an older version was not sent', () => {
+  const record: QueueRecord = {...waiting, status: 'failed', errorCode: 'not_confirmed'};
+  expect(getActionReceiptView(record)).toEqual({
+    title: 'Open a support ticket',
+    statusLabel: 'Not sent',
+    detail: 'An earlier version of the app saved this request. Tap Retry to send it.',
+    actions: ['Retry', 'Remove'],
+  });
+});
+
 test('titles a configured tool with its label', () => {
   expect(
     getActionReceiptView({

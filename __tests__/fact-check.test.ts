@@ -15,6 +15,7 @@ import {
 } from '../src/services/safetyLayer';
 import {getAllDocuments} from '../src/knowledge';
 import type {KBDocument} from '../src/types/knowledge';
+import {renderDocs} from '../src/services/demoLlmService';
 
 function record(id: string) {
   const found = getAllDocuments().find(doc => doc.id === id);
@@ -124,6 +125,20 @@ describe.each(templates)('the %s records', template => {
     const rejected = records
       .map(doc => ({id: doc.id, ...checkGrounding(doc.content, [doc])}))
       .filter(result => !result.grounded);
+    expect(rejected).toEqual([]);
+  });
+
+  it('pass as the default answer, also when it shows two records', () => {
+    // "The fee is PHP 10." must not run on into the title of the next record.
+    const endsInNumber = records.filter(({content}) => /\b\d{1,2}\.\s*$/.test(content));
+    const rejected = [records[0], ...endsInNumber].flatMap(first =>
+      records.flatMap(second => {
+        if (first === second) return [];
+        const found = [first, second];
+        const {issues} = checkGrounding(renderDocs(found), found);
+        return issues.length > 0 ? [`${first.id} and ${second.id}: ${issues}`] : [];
+      }),
+    );
     expect(rejected).toEqual([]);
   });
 
@@ -338,6 +353,24 @@ describe('a wrong fact in a form that models like', () => {
     expect(passes('Plan 999 ends on June 30th.')).toBe(false);
     expect(passes('Plan 999 ends on June 15th.')).toBe(true);
     expect(passes('Plan 1499 ends on June 30th.')).toBe(true);
+    expect(passes('Plan 999 ends on June\n30th.')).toBe(false);
+    // The chat gives the question too, and its plan number is no proof.
+    const asked = {question: 'When does Plan 999 end?'};
+    const answer = (text: string) => checkGrounding(text, plans, asked).grounded;
+    expect(answer('Plan 999 ends on June 30th.')).toBe(false);
+    expect(answer('Plan 999 ends on June 15th.')).toBe(true);
+  });
+
+  it('still compares the prices of two records when the date check is off', () => {
+    const safety = config as unknown as {safety?: SafetyConfig};
+    const before = safety.safety;
+    safety.safety = {...before, groundingRules: {forbidUnsourcedDates: false}};
+    const plans = [record('plan-postpaid-999'), record('plan-postpaid-1499')];
+    const wrong = checkGrounding('From June 30, Plan 999 costs PHP 1,499 per month.', plans);
+    const right = checkGrounding('From June 30, Plan 999 costs PHP 999 per month.', plans);
+    safety.safety = before;
+    expect(wrong.issues).toContain('No single record has all values of a sentence');
+    expect(right.issues).toEqual([]);
   });
 });
 

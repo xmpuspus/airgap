@@ -64,7 +64,7 @@
     "question": "my handset got snatched yesterday, what now",
     "record": "faq-007",
     "answer": "Okay, here’s a response to the customer question, incorporating the information provided and aiming for helpfulness:\n\n“Okay, that’s really frustrating! It sounds like your handset was snatched yesterday. Let’s get you sorted out. Here’s what you need to do:\n\n1.  **Immediately call 211:** This is the quickest way to request a temporary line block – it’s a temporary line to help protect your mobile number.\n2.  **Visit an ACME store:** Go to any ACME store with one valid government-issued ID.",
-    "wrong": "Calls the line block \"a temporary line\"."
+    "wrong": "Says that the call gives you \"a temporary line\". The record says that it blocks your line."
   },
   {
     "question": "can I keep my old digits when I move over to you",

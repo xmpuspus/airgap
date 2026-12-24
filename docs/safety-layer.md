@@ -63,8 +63,8 @@ names.
 
 Fourth, the value check reads each quantity, dial code, phone number, time, and link. The record
 must have the same value with the same unit, so `PHP 30` does not pass because the record says
-`30GB`. Two values in the opposite order to the record also fail. So does a sentence that takes the
-values of two records, or that says "free" or a weekday that the record does not have.
+`30GB`. Two values in the opposite order to the record also fail. So does a sentence whose values are
+not all in one record, and the word "free" or a weekday if none of the retrieved records has it.
 
 Fifth, the statement check compares each sentence with the record sentence that it restates. It
 fails a sentence that adds or drops "not", swaps "before" and "after", or leaves out an item that
@@ -76,8 +76,11 @@ does every changed amount and duration in the eight templates. Exact copies of e
 pass.
 
 These rules read words and do not understand meaning. A wrong claim that uses only words from the
-record can still pass. They are also strict: a correct answer in new words often fails, and the app
-then shows the record. Set a rule in `safety.groundingRules` to `false` only after a domain review.
+records can still pass. For example, "We are open on Sundays" passes when the record says "Closed
+Sundays". So keep `llm.answerStyle` at `"records"` for prices, opening hours, and instructions.
+
+The rules are also strict: a correct answer in new words often fails, and the app then shows the record.
+Set a rule in `safety.groundingRules` to `false` only after a domain review.
 
 When the grounding check fails, the orchestrator shows the retrieved records instead of the model
 text. The answer card shows only the record source. The message audit keeps the reason and the
