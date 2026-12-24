@@ -92,7 +92,7 @@ export interface Answer {
   /** Plain text to show. */
   text: string;
   records: AirgapRecord[];
-  /** Replies to offer as buttons. */
+  /** Replies to offer as buttons under this answer. Remove them when the next answer comes. */
   replies: string[];
 }
 

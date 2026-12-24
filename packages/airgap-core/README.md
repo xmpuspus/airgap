@@ -1,8 +1,8 @@
 # airgap-core
 
 Offline support answers for an app that you already have. It is plain JavaScript without native modules, for
-React Native, Expo, and the web. The project tests it in Node.js and in an Expo app in a browser. It also
-builds that app for Android, but it has not run the package on a phone.
+React Native, Expo, and the web. The project tests it in Node.js and in an Expo app in a browser. It has not
+run the package on a phone.
 
 - An answer is your approved record, as written. The package does not run a text model.
 - A request that changes something goes out only after the person says yes.
@@ -85,8 +85,11 @@ const airgap = createAirgap({
 - Keywords pick the action. Set `changesSomething: false` only for a lookup, because a lookup goes out at once.
 - Your backend must check who the person is. The package does not sign anyone in.
 - `send` must return a text to show. The package counts a blank text as a refusal.
-- With a connection, a request goes out at once. If it fails, `answer.kind` is `failed` and the outbox does
-  not keep it. The person can ask again.
+- With a connection, a request goes out at once and does not have a `requestId`. If it fails, `answer.kind` is
+  `failed` and the outbox does not keep it.
+- If `send` runs past the time limit, your backend can still get the request later. Tell the person to check
+  it before they ask again.
+- Show `answer.replies` as buttons only under the last answer. "Yes" always belongs to the last question.
 - Without a connection, the request goes to the outbox. Call `airgap.sendOutbox()` when the connection is back.
 
 `sendOutbox()` sends one request after the other. What `send` does decides what happens to each request.
@@ -105,7 +108,8 @@ repeat.
 ## Keep the requests of each person apart
 
 `storage` can be any storage that answers at once, such as `expo-sqlite/localStorage` or the browser's
-`localStorage`. The package keeps the outbox and the last messages there without encryption.
+`localStorage`. `AsyncStorage` gives promises, so `createAirgap` throws an error for it. The package keeps the
+outbox and the last messages in the storage without encryption.
 
 - If people sign in, give each of them a `storageKey`, for example `` `airgap.${userId}` ``.
 - Call `airgap.forget()` to delete the conversation and the outbox, for example when a person signs out.

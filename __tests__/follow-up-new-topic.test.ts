@@ -41,6 +41,11 @@ test.each([
   ['can I get a refund', 'gift cards', []],
   ['how long is the warranty', 'delivery', ['delivery']],
   ['how long is the warranty', 'returns policy', ['returns']],
+  ['how long is the warranty', 'what about delivery?', ['delivery']],
+  ['can I get a refund', 'and what about gift cards?', []],
+  ['how long is the warranty', 'actually, when do you open?', []],
+  ['can I get a refund', 'what is the wifi password', []],
+  ['can I get a refund', 'but do you sell pizza', []],
 ])('after "%s", "%s" is a new topic', async (first, next, records) => {
   expect(await second(first, next)).toEqual(records);
 });
@@ -52,7 +57,17 @@ test.each([
   'are both free?',
   'why?',
   'how much is it?',
+  'how many?',
+  'how long?',
   'days?',
+  'is it free?',
+  'who qualifies?',
+  'tell me more',
+  'what about the price?',
+  'what do you mean?',
+  'ok',
+  'what days does it come?',
+  'can it break?',
 ])('after a question about shipping, "%s" stays on that topic', async next => {
   expect((await second('how does shipping work', next))?.[0]).toBe('delivery');
 });

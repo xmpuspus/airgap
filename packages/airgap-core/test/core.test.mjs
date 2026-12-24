@@ -219,6 +219,27 @@ test('an embedding function finds a record that shares no words with the questio
   assert.equal(await createAirgap(base).prepare(), false);
 });
 
+test('the embedding function gets the text that its model needs', async () => {
+  const seen = [];
+  const airgap = createAirgap({
+    ...base,
+    meaning: {
+      model: 'prompts',
+      embed: async text => {
+        seen.push(text);
+        return [1, 0];
+      },
+      minScore: 0.5,
+      queryPrompt: 'query: {text}',
+      recordPrompt: 'title: {title} | text: {text}',
+    },
+  });
+  await airgap.prepare();
+  await airgap.ask('money back');
+  assert.ok(seen.includes(`title: Returns | text: ${records[0].content}`));
+  assert.ok(seen.includes('query: money back'));
+});
+
 test('a question below the lowest closeness gets no record', async () => {
   const airgap = createAirgap({
     ...base,
@@ -346,6 +367,35 @@ test('a question during a send keeps its own kind', async () => {
   await sending;
 });
 
+test('a lookup that replaces an open question keeps its kind', async () => {
+  for (const [send, kind] of [
+    [async () => 'It arrives today.', 'sent'],
+    [async () => '', 'failed'],
+  ]) {
+    const airgap = createAirgap({...base, send});
+    await airgap.ask('cancel my order');
+    const answer = await airgap.ask('where is my order');
+    assert.equal(answer.kind, kind);
+    assert.match(answer.text, /^I did not send your earlier request/);
+  }
+});
+
+test('an answer that arrives after forget() does not come back into the storage', async () => {
+  const storage = memoryStorage();
+  let reply;
+  const airgap = createAirgap({
+    ...base,
+    storage,
+    send: () => new Promise(resolve => (reply = resolve)),
+  });
+  const answer = airgap.ask('where is my order');
+  await new Promise(resolve => setImmediate(resolve));
+  airgap.forget();
+  reply('Order 7 arrives today.');
+  await answer;
+  assert.doesNotMatch(JSON.stringify([...storage.saved]), /my order|Order 7/);
+});
+
 test('the storage keeps no request that the backend has', async () => {
   let online = false;
   const storage = memoryStorage();
@@ -366,13 +416,19 @@ test('the storage keeps no request that the backend has', async () => {
 test('forget() deletes the conversation and the outbox, and clear() keeps the outbox', async () => {
   const storage = memoryStorage();
   const airgap = createAirgap({...base, storage, isOnline: () => false});
+  const saved = () => JSON.stringify([...storage.saved]);
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
+  await airgap.ask('delivery to Springfield');
+  assert.match(saved(), /Springfield/);
   airgap.clear();
+  assert.doesNotMatch(saved(), /Springfield/);
   assert.equal(airgap.outbox().length, 1);
+
+  await airgap.ask('delivery to Springfield');
   airgap.forget();
   assert.deepEqual(airgap.outbox(), []);
-  assert.doesNotMatch(JSON.stringify([...storage.saved]), /cancel my order/);
+  assert.doesNotMatch(saved(), /cancel my order|Springfield/);
 });
 
 test('two people on one device each have their own outbox', async () => {
@@ -404,6 +460,12 @@ test('the text is ready for a plain text field', async () => {
   assert.doesNotMatch(question.text, /\*\*/);
   assert.equal(question.replies.length, 2);
   assert.doesNotMatch((await airgap.ask(question.replies[0])).text, /\*\*/);
+});
+
+test('stars inside a record stay as written', async () => {
+  const content = 'Choose **Cancel an order** in the menu.';
+  const airgap = createAirgap({...base, records: [{id: 'menu', title: 'Menu', content}]});
+  assert.equal((await airgap.ask('menu')).text, `Menu\n${content}`);
 });
 
 test('shows up to two records, and your own text when none fits', async () => {
@@ -446,6 +508,12 @@ test('a wrong setup fails at once with a clear message', () => {
     () => createAirgap({...base, records: [records[0], records[0]]}),
     /two records with the id "returns"/,
   );
+  for (const sendTimeoutMs of [0, Infinity]) {
+    assert.throws(() => createAirgap({...base, sendTimeoutMs}), /sendTimeoutMs/);
+  }
+  // AsyncStorage gives a promise, so the outbox would be lost.
+  const storage = {getItem: async () => null, setItem: async () => {}, removeItem: async () => {}};
+  assert.throws(() => createAirgap({...base, storage}), /storage must answer at once/);
 });
 
 test('the package has each file that it gives to an app', () => {

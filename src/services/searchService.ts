@@ -327,15 +327,17 @@ let keywordDocs: KBDocument[] | null = null;
 let keywordSet = new Set<string>();
 
 /**
- * True when the whole query equals a keyword of some record. The follow-up
- * detector treats every short question as a follow-up, so a template-defined
- * keyword such as "sino ka" is the one signal that a short question is a new topic.
+ * True when the whole query equals a title or a keyword of some record. The
+ * follow-up detector treats every short question as a follow-up, so a keyword such
+ * as "sino ka" or a title such as "About us" shows that it is a new topic.
  */
 export function matchesKnowledgeKeyword(query: string): boolean {
   const docs = getAllDocuments();
   if (docs !== keywordDocs) {
     keywordDocs = docs;
-    keywordSet = new Set(docs.flatMap(doc => doc.keywords.map(normalizeKeyword)));
+    keywordSet = new Set(
+      docs.flatMap(({title, keywords}) => [title, ...keywords].map(normalizeKeyword)),
+    );
   }
   const normalized = normalizeKeyword(query);
   return normalized.length > 0 && keywordSet.has(normalized);

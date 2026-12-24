@@ -1,7 +1,7 @@
 // Small words such as "I" and "my" must not find a record on their own.
 
 import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
-import {searchKB} from '../src/services/searchService';
+import {rankByMeaning, searchKB} from '../src/services/searchService';
 
 const record = (id: string, title: string, content: string, keywords: string[] = []) => ({
   id,
@@ -15,6 +15,8 @@ const RECORDS = [
   record('returns', 'Returns', 'Return an item to the store within 30 days with the receipt.'),
   record('hours', 'Opening hours', 'We are open from 9 to 5. Our staff can help you.'),
   record('about', 'About this assistant', 'An automated assistant.', ['who are you']),
+  record('us', 'About us', 'A family shop since 1990.'),
+  record('account', 'My account', 'Sign in with your email address.'),
 ];
 
 const load = () =>
@@ -36,9 +38,25 @@ it('finds a record by the words that matter', () => {
   expect(found('what are your opening hours')).toEqual(['hours']);
 });
 
-it('does not put a plan before a record that fits much better', () => {
+it('keeps the small words of a question that is the title of a record', () => {
+  expect(found('about us')[0]).toBe('us');
+});
+
+it('does not let a small word decide between two records that are as close in meaning', () => {
+  const closeness = new Map([
+    ['returns', 0.81],
+    ['account', 0.8],
+  ]);
+  expect(rankByMeaning('can I do my thing', closeness).map(({id}) => id)).toEqual([
+    'returns',
+    'account',
+  ]);
+});
+
+it('finds the right plan, balance and country in the telecom records', () => {
   revertToCompiledKnowledge();
   try {
+    expect(searchKB('do you have roaming in the US')[0].title).toContain('USA');
     expect(searchKB('How do I check my prepaid balance?')[0].title).toBe(
       'How to check prepaid balance',
     );

@@ -69,8 +69,9 @@ const FOLLOW_UP_PATTERNS = [
   /\b(any alternatives|other options|something else|another plan)\b/i,
 
   // Clarification
-  /^(what do you mean|i don't understand|can you clarify|huh\??|what\??)/i,
-  /^(sorry|wait|actually|but)/i,
+  /^(what do you mean|i don't understand|can you clarify)/i,
+  /^(huh|what)\b/i,
+  /^(sorry|wait|actually|but)\b/i,
 
   // Yes/no responses (following a question from the bot)
   /^(yes|yeah|yep|sure|ok|okay|no|nope|nah|not really)$/i,
@@ -79,32 +80,42 @@ const FOLLOW_UP_PATTERNS = [
   /^(how much|what price|how long|when|where|which)\?*$/i,
 ];
 
-// These need the last topic, although they have a word of their own.
-const ASKS_ABOUT_LAST_TOPIC = [
-  /^(?:and )?(?:the |its |any )?(?:monthly |total |exact )?(?:price|cost|fee|rate|requirement|step|detail|duration|deadline)s?\W*$/i,
-  /\b(?:cheaper|faster|better|bigger|smaller|both|either)\b/i,
-];
+// The start of a follow-up, which says nothing about its topic.
+const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
+const POINTS_BACK = /\b(?:it|its|that|this|they|them|those|these)\b/i;
+// Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
+const WORDS_ABOUT_A_TOPIC = new Set(
+  (
+    'price cost fee rate requirement step detail info information duration deadline option ' +
+    'alternative cheap cheaper cheapest fast faster fastest good better best big bigger small ' +
+    'smaller first second third last one monthly total exact many much long often far soon late ' +
+    'early free available include included need needed required qualify eligible apply work happen ' +
+    'both either any other else more again mean understand clarify explain elaborate really sure ' +
+    'yes yeah yep ok okay no nope nah not'
+  ).split(' '),
+);
 
 const topicWords = (text: string) =>
   text
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(word => word && !SMALL_WORDS.has(word))
-    .map(word => word.replace(/s$/, ''));
+    .map(word => word.replace(/ies$/, 'y').replace(/s$/, ''));
 
 /**
- * The records that a follow-up may show. "gift cards" after a question about refunds is only
- * short, so a record of the last topic fits only when it has one of these words.
+ * The records that a follow-up may show. "gift cards" after a question about refunds only
+ * looks like a follow-up, so a record must have one of its words. "Is it free?" has no topic
+ * of its own, so it keeps the records of the last one.
  */
 export function recordsForFollowUp(query: string, records: KBDocument[]): KBDocument[] {
-  const asked = query.trim();
-  const words = topicWords(asked);
-  const pointsBack = [...FOLLOW_UP_PATTERNS, ...ASKS_ABOUT_LAST_TOPIC];
-  if (words.length === 0 || pointsBack.some(pattern => pattern.test(asked))) return records;
-  return records.filter(({title, content, keywords}) => {
+  const asked = query.trim().replace(START, '');
+  const words = topicWords(asked).filter(word => !WORDS_ABOUT_A_TOPIC.has(word));
+  if (words.length === 0) return records;
+  const fitting = records.filter(({title, content, keywords}) => {
     const text = topicWords([title, content, ...keywords].join(' '));
     return words.some(word => text.includes(word));
   });
+  return fitting.length === 0 && POINTS_BACK.test(asked) ? records : fitting;
 }
 
 /**

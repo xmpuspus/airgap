@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bundles the app's request code into one function. Each call of createAirgap()
-// runs the bundle again, so two instances never share records or requests.
+// runs the bundle again, so two instances share only the storage that both get.
 
 import fs from 'node:fs';
 import path from 'node:path';

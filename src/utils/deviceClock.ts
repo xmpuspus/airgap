@@ -2,22 +2,32 @@
 // device clock is the one honest source for "what time is it", so the
 // orchestrator answers that question here, before retrieval and before any model.
 
+// The polite words around a question, such as "hi" and "please".
+const BEFORE =
+  /^(?:(?:hi|hey|hello|ok|please|sorry|(?:can|could) you (?:please )?tell me|do you know|tell me) )+/;
+const AFTER = /(?: (?:please|now|right now|today|currently|at the moment|na|ba|po|ngayon))+$/;
 // Each pattern covers the whole question, because "what time do you open" is for the records.
-const NOW = '(?: (?:it|is it|is it now|now|today|is today|is it today|right now))?';
 const CLOCK_PATTERNS = [
-  `(?:what|which)(?:'s| is)?(?: the)?(?: current)? (?:time|date|day)(?: and (?:time|date))?${NOW}`,
-  "what(?:'s| is) today's date",
-  `(?:the )?(?:time|date)(?: and (?:time|date))?${NOW}`,
-  "(?:anong|ano ang|ano'ng) (?:oras|petsa|araw)(?: na)?(?: ba)?(?: ngayon)?",
-].map(pattern => new RegExp(`^${pattern}$`, 'i'));
+  /^(?:what|which)(?:'?s| is)?(?: the)?(?: current| exact)? (?:time|date|day)(?: and (?:time|date))?(?: of the week)?(?: is it| it is| is| it)?$/,
+  /^what(?:'?s| is) today'?s date$/,
+  /^(?:anong|ano ang|ano'ng) (?:oras|petsa|araw)$/,
+];
+// "time now" and "tell me the date". The word alone can belong to the topic before it.
+const CLOCK_WORDS = /^(?:the )?(?:current )?(?:time|date)(?: and (?:time|date))?$/;
+const LONGEST = 100;
 
 export function isClockQuestion(text: string): boolean {
-  const question = text
+  if (text.length > LONGEST) return false;
+  const asked = text
+    .toLowerCase()
     .replace(/’/g, "'")
-    .replace(/[?.!]+\s*$/, '')
-    .replace(/\s+/g, ' ')
+    .replace(/[?.!,\s]+/g, ' ')
     .trim();
-  return CLOCK_PATTERNS.some(pattern => pattern.test(question));
+  const question = asked.replace(BEFORE, '').replace(AFTER, '');
+  return (
+    CLOCK_PATTERNS.some(pattern => pattern.test(question)) ||
+    (question !== asked && CLOCK_WORDS.test(question))
+  );
 }
 
 export function deviceTimeZone(): string {

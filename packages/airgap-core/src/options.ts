@@ -30,12 +30,24 @@ export function toDocuments(records: AirgapRecord[]): KBDocument[] {
 // caller never matches one of them.
 export const OWN = 'own:';
 
+// setTimeout() uses 1 ms for a longer time.
+const LONGEST_TIMER = 2 ** 31 - 1;
+
 export function toConfig(options: AirgapOptions) {
-  const {company, phone, actions = [], maxRecords = 1, noAnswer, meaning} = options;
+  const {company, phone, actions = [], maxRecords = 1, noAnswer, meaning, storage} = options;
+  const {sendTimeoutMs = 15_000} = options;
   if (!company?.trim()) throw new Error('airgap-core: company must be a name');
   if (!phone?.trim()) throw new Error('airgap-core: phone must be a number to call');
   if (maxRecords !== 1 && maxRecords !== 2) {
     throw new Error('airgap-core: maxRecords must be 1 or 2');
+  }
+  if (!(sendTimeoutMs > 0 && sendTimeoutMs <= LONGEST_TIMER)) {
+    throw new Error('airgap-core: sendTimeoutMs must be a number of milliseconds above 0');
+  }
+  // AsyncStorage gives promises, and the outbox would be lost without an error.
+  const value: unknown = storage?.getItem('airgap');
+  if (value instanceof Promise) {
+    throw new Error('airgap-core: storage must answer at once, and this one gives a promise');
   }
   if (meaning && !meaning.model?.trim()) {
     throw new Error('airgap-core: meaning.model must be the name of your embedding model');

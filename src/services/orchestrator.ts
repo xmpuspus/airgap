@@ -78,13 +78,22 @@ function queuedReply(actionLabel: string): string {
   return interpolate(template, config).replaceAll('{{actionLabel}}', () => actionLabel);
 }
 
+const THANKS = ['thanks', 'thank you', 'salamat', 'maraming salamat'];
+
+/** The short form of small talk, so "ok, thank you so much!" is "thank you" and "hi there" is "hi". */
+function smallTalk(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[!.,?\s]+/g, ' ')
+    .trim()
+    .replace(/^(?:ok|okay|great|perfect|cool|nice|alright) (?=thank|salamat|maraming|bye)/, '')
+    .replace(/ (?:so much|very much|a lot|again|po|there)$/, '');
+}
+
 // Thanks and goodbye count as greetings, but each gets its own reply.
 function farewellReply(text: string): string | null {
-  const word = text
-    .replace(/[!.,?]/g, '')
-    .trim()
-    .toLowerCase();
-  if (['thanks', 'thank you'].includes(word)) {
+  const word = smallTalk(text);
+  if (THANKS.includes(word)) {
     return 'You are welcome. Ask another question any time.';
   }
   if (['bye', 'goodbye'].includes(word)) return 'Goodbye. Ask again any time.';
@@ -446,6 +455,7 @@ async function processMessageInner(
     const response =
       farewellReply(text) ??
       `Hi there! I'm your ${brand.name} support assistant. How can I help you today?`;
+    lastRecordAnswer = null;
     addToHistory('user', text);
     addToHistory('bot', response);
     return {
@@ -722,12 +732,7 @@ function isGreeting(text: string): boolean {
     'musta',
     'bye',
     'goodbye',
-    'thanks',
-    'thank you',
+    ...THANKS,
   ];
-  const lower = text
-    .toLowerCase()
-    .replace(/[!.,?]/g, '')
-    .trim();
-  return greetings.includes(lower);
+  return greetings.includes(smallTalk(text));
 }

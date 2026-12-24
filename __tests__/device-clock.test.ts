@@ -34,8 +34,23 @@ describe('isClockQuestion', () => {
     'what time is it now',
     'time now',
     "what's today's date?",
+    'What day of the week is it?',
+    'What time is it, please?',
+    'What time is it right now?',
+    'hi, what time is it?',
+    'can you tell me the time',
+    'do you know what time it is?',
+    'whats the date today',
+    'anong oras na po?',
+    'Anong petsa na po ngayon',
   ])('matches %s', question => {
     expect(isClockQuestion(question)).toBe(true);
+  });
+
+  it('reads a very long message at once', () => {
+    const start = Date.now();
+    expect(isClockQuestion(`what time ${'?'.repeat(200_000)}x`)).toBe(false);
+    expect(Date.now() - start).toBeLessThan(500);
   });
 
   it.each([

@@ -24,7 +24,8 @@ const {options} = __airgap;
 const {actions = [], sendTimeoutMs = 15_000} = options;
 const callerId = (type: string) => type.slice(OWN.length);
 // What the backend said to a question. Its replies to the outbox do not go in here.
-const replies = new Set<string>();
+const replies: string[] = [];
+let timesForgotten = 0;
 
 // The outbox waits for each request, so a send without an end would block the next one.
 async function inTime<T>(work: Promise<T>): Promise<T> {
@@ -48,7 +49,7 @@ async function send(type: string, text: string, request?: BackendRequestOptions)
   try {
     // The app counts a reply without a text as a failure.
     const message = await inTime(options.send({action: callerId(type), text, requestId}));
-    if (!requestId) replies.add(message);
+    if (!requestId) replies.push(message);
     return {message};
   } finally {
     // The connection can drop between two requests of the outbox.
@@ -65,9 +66,25 @@ function kindOf({audit, source, text}: OrchestratorResponse): Answer['kind'] {
   if (source === 'queue') return 'queued';
   if (source === 'refusal') return 'refused';
   if (audit?.kbDocIds.length) return 'record';
-  if (replies.delete(text)) return 'sent';
-  if (text === unfinishedRequestReply()) return 'failed';
+  // The app can put "I did not send your earlier request" before the reply.
+  const says = (reply: string) => text === reply || text.endsWith(`\n\n${reply}`);
+  const place = replies.findIndex(says);
+  if (place >= 0) {
+    replies.splice(place, 1);
+    return 'sent';
+  }
+  if (says(unfinishedRequestReply())) return 'failed';
   return audit?.confidence === 0 ? 'none' : 'message';
+}
+
+/** The app writes titles and labels as **bold**, and a plain text field would show the stars. */
+function plainText(text: string, kind: Answer['kind'], records: AirgapRecord[]): string {
+  let plain = text;
+  for (const {title, content} of records) {
+    plain = plain.replace(`**${title}**\n${content}`, () => `${title}\n${content}`);
+  }
+  if (kind !== 'confirm' && kind !== 'queued') return plain;
+  return actions.reduce((all, {label}) => all.replace(`**${label}**`, () => label), plain);
 }
 
 function recordOf(id: string): AirgapRecord[] {
@@ -80,13 +97,15 @@ function recordOf(id: string): AirgapRecord[] {
 
 async function ask(text: string): Promise<Answer> {
   __airgap.tellConnection();
+  const before = timesForgotten;
   const response = await processMessage(text);
+  // An answer that was on its way must not bring the conversation back.
+  if (timesForgotten !== before) clearConversationHistory();
   const records = (response.audit?.kbDocIds ?? []).flatMap(recordOf);
-  // The app marks these names as **bold**, and a plain text field would show the stars.
-  const names = [...records.map(({title}) => title), ...actions.map(({label}) => label)];
+  const kind = kindOf(response);
   return {
-    kind: kindOf(response),
-    text: names.reduce((all, name) => all.replace(`**${name}**`, () => name), response.text),
+    kind,
+    text: plainText(response.text, kind, records),
     records,
     replies: (response.suggestedReplies ?? []).map(({value}) => value),
   };
@@ -143,6 +162,7 @@ const airgap: Airgap = {
   prepare: () => meaningSearch.prepare(),
   clear: clearConversationHistory,
   forget() {
+    timesForgotten += 1;
     clearConversationHistory();
     offlineQueue.clear();
   },
