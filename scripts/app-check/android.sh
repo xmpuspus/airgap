@@ -6,7 +6,15 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="${APP_CHECK_OUT:-$root/tmp/app-check}"
-trap 'adb logcat -d -t 3000 > "$out/logcat.txt" 2>/dev/null || true' EXIT
+finish() {
+  adb logcat -d -t 3000 > "$out/logcat.txt" 2>/dev/null || true
+  adb shell settings delete global hide_error_dialogs > /dev/null || true
+}
+trap finish EXIT
+
+# A slow emulator shows "Pixel Launcher isn't responding" on top of the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 
 for check in "${@:-demo}"; do
   adb install -r "$out/$check.apk"
