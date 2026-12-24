@@ -23,7 +23,8 @@ test('validates provider evidence and both native scenario parsers in CI', () =>
 
   expect(workflow).toContain('npm run providers:validate');
   expect(workflow).toContain('npm run providers:swift:test');
-  expect(workflow).toContain("./gradlew testDebugUnitTest --tests '*ProviderHarnessTest'");
+  // Without :app:, the filter fails on a library that has other tests.
+  expect(workflow).toContain("./gradlew :app:testDebugUnitTest --tests '*ProviderHarnessTest'");
 });
 
 test('declares the Ruby nkf compatibility gem that provides kconv', () => {
