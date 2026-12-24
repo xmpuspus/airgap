@@ -53,10 +53,13 @@ class ConnectivityService {
     };
   }
 
-  /** Asks the phone now. isOnline() says yes until the first event arrives. */
+  /**
+   * Asks the phone now. isOnline() knows only the last event, and says yes until
+   * the first one. NetInfo.fetch() returns that same last state.
+   */
   async checkOnline(): Promise<boolean> {
     try {
-      const state = await NetInfo.fetch();
+      const state = await NetInfo.refresh();
       return !!state.isConnected && !!state.isInternetReachable;
     } catch (err) {
       logger.warn('Connectivity', 'checkOnline failed', {err: String(err)});
