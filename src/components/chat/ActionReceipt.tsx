@@ -19,6 +19,14 @@ export function getActionReceiptView(record: QueueRecord) {
       actions: ['Remove'],
     };
   }
+  if (record.status === 'failed' && record.errorCode === 'not_confirmed') {
+    return {
+      title,
+      statusLabel: 'Not sent',
+      detail: 'An earlier version of the app saved this request. Tap Retry to send it.',
+      actions: ['Retry', 'Remove'],
+    };
+  }
   const status = {
     pending: ['Pending', 'This action will run when the service is available.'],
     processing: ['Retrying', 'The service is processing this action.'],

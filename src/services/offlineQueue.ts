@@ -121,6 +121,7 @@ class OfflineQueueService {
       for (const record of queue) {
         if (record.status !== 'processing' && record.status !== 'pending') continue;
         record.status = record.confirmed ? 'pending' : 'failed';
+        if (!record.confirmed) record.errorCode = 'not_confirmed';
       }
       // If this write fails, the next call does all of it again.
       queueStorage().set(QUEUE_KEY, JSON.stringify(queue));
