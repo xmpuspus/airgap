@@ -92,11 +92,12 @@ def check_size(browser, base, width, height, shots):
     page.get_by_role("button", name="Yes, send it").click()
     expect(page.locator("#outbox li em")).to_have_text("Waiting")
     # An open question comes again after that, so "ok" to the reply cannot answer it.
-    ask(page, "I lost my card")
+    question = ask(page, "I lost my card").inner_text()
     context.set_offline(False)
     expect(page.locator("#outbox li em")).to_have_text("Sent")
     expect(page.locator(".message.bot").nth(-2)).to_contain_text("Back online")
-    expect(page.locator(".message.bot").last).to_contain_text("Do you want me to send")
+    expect(page.locator(".message.bot").last).to_have_text(question)
+    expect(page.get_by_role("button", name="Yes, send it")).to_have_count(1)
 
     # It also goes out when the visitor looks at another company by then.
     context.set_offline(True)

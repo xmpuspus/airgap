@@ -60,6 +60,10 @@ decision again.
 Every protected call asks the installed token provider for a fresh token. REST endpoints need
 HTTPS. State-changing calls include an `Idempotency-Key` header when the outbox supplies one.
 
+The balance reply needs a text in `balance`, `data`, and `promos`. The plan, ticket, outage, and action
+replies need a text in `message`. If one of these texts is missing or blank, the app counts the reply as
+a failure. It waits 15 seconds for each call, from the access token to the end of the reply.
+
 The reference server in [`server/`](../server/) handles only the sync, model, telemetry, and
 health routes. Add account and action routes in an operator-owned service or replace
 `BackendConnector` with a domain adapter.

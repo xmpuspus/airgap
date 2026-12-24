@@ -87,6 +87,8 @@ minor releases.
   for a lookup.
 - A plan change sends the person's words to the backend in a new `request` field. Before, the backend
   got only an empty plan ID.
+- A backend reply without the text that the app shows now counts as a failure. The REST connector waits
+  15 seconds for each call, from the access token to the end of the reply.
 - "Delete all my data" also drops a request that waits for a yes, and stops a model download.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.
