@@ -137,6 +137,19 @@ def check_home_link(browser, base):
     page.close()
 
 
+def check_lab_date(browser, base):
+    """The lab says which date it uses for its answers."""
+    page = browser.new_page()
+    page.goto(f"{base}/lab.html", wait_until="networkidle")
+    note = page.locator("#records-date")
+    expect(note).to_contain_text("the day these records were saved")
+    page.locator("#use-today").check()
+    expect(note).to_contain_text("Answering as of today")
+    page.locator("#use-today").uncheck()
+    expect(note).to_contain_text("the day these records were saved")
+    page.close()
+
+
 def check_fast_switching(browser, base):
     """A late answer or a late file must not change the chat that is on the page."""
     # The service worker would answer before the page route can hold a file.
@@ -214,6 +227,7 @@ def main():
         ]
         check_fast_switching(browser, base)
         check_home_link(browser, base)
+        check_lab_date(browser, base)
         browser.close()
     if server:
         server.shutdown()
