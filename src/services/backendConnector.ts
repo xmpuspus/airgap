@@ -181,7 +181,10 @@ export class RestBackendConnector implements BackendConnector {
     if (!contentType.includes('application/json')) {
       throw new Error(`${path} returned non-JSON content-type: ${contentType}`);
     }
-    return (await res.json()) as T;
+    const body: unknown = await res.json();
+    // Code that reads null throws a TypeError, which the outbox takes for a lost call.
+    if (!body || typeof body !== 'object') throw new Error(`${path} returned no JSON object`);
+    return body as T;
   }
 
   async checkBalance(accountId: string, options?: BackendRequestOptions): Promise<BalanceResponse> {
