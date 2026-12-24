@@ -71,6 +71,17 @@ describe('REST backend connector', () => {
     expect(init.headers['Idempotency-Key']).toBe('key-1');
   });
 
+  it('counts an empty reply as a failure of the service, and a lost call as no answer', async () => {
+    installAccessTokenProvider({getAccessToken: jest.fn().mockResolvedValue('one')});
+    setBackendConnector(new RestBackendConnector('https://bff.example'));
+    const name = () => runBackendAction('createTicket', 'My line is down').catch(e => e.name);
+
+    (global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse(null));
+    expect(await name()).toBe('Error');
+    (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError('Network request failed'));
+    expect(await name()).toBe('TypeError');
+  });
+
   it('does not call the network without an installed token provider', async () => {
     const connector = new RestBackendConnector('https://bff.example');
 
