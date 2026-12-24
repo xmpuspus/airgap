@@ -167,12 +167,18 @@ async function loadEngine(name) {
   // Each company sends its own requests, also while another one is on the page.
   loaded.onConnection(async online => {
     if (!online) return;
-    for (const {response} of await loaded.sendOutbox()) {
-      if (response && engine === loaded) {
-        addMessage('bot', [element('p', `Back online. I sent your request: ${response}`)]);
-      }
+    const replies = (await loaded.sendOutbox()).filter(({response}) => response);
+    if (engine !== loaded) return;
+    for (const {response} of replies) {
+      addMessage('bot', [element('p', `Back online. I sent your request: ${response}`)]);
     }
-    if (engine === loaded) showOutbox();
+    // An "ok" to that message must not count as the yes to another request.
+    const question = loaded.waitingQuestion();
+    if (question && replies.length > 0) {
+      addMessage('bot', [richText(question.text)]);
+      showReplies(question.suggestedReplies);
+    }
+    showOutbox();
   });
   return loaded;
 }
