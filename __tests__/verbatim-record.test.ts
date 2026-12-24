@@ -20,7 +20,8 @@ import {searchKB} from '../src/services/searchService';
 import type {InferenceProvider} from '../src/services/inference/types';
 import type {KBDocument} from '../src/types/knowledge';
 
-const MODEL_TEXT = 'I am Bot, your friendly guide.';
+// The identity record supports this wording, so the fact check lets it through.
+const MODEL_TEXT = 'I am Bot, a sample assistant on the Airgap kit.';
 
 const identity: KBDocument = {
   id: 'faq-identity',

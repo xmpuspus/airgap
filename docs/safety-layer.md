@@ -40,11 +40,13 @@ tests cover these boundaries.
 
 ## Grounding checks run after a provider replies
 
-`validateAnswer(text, retrievedDocs)` runs three checks before an answer reaches chat.
+`validateAnswer(text, retrievedDocs)` runs five checks before an answer reaches chat. A streamed
+answer appears one whole sentence at a time, after that sentence passes.
 
-First, an empty retrieval returns `low_confidence`. The current `confidenceThreshold` value appears
-in the audit record but does not reject a non-empty retrieval. Do not treat that setting as a
-quality threshold.
+First, an empty retrieval returns `low_confidence`. A `confidenceThreshold` above 0 also refuses a
+weak keyword match. The default is 0, because the keyword score does not separate a wrong topic from
+a right one. In a test with 42 off-topic questions, a threshold that kept 95% of correct answers
+refused 4 of them.
 
 Second, `checkGrounding(answer, retrievedDocs)` looks for unsourced currency amounts and dates.
 Each currency-tagged number and each recognized date in the answer must appear in the retrieved
@@ -59,9 +61,22 @@ scope record names nobody. A five-letter prefix matches word forms such as "Phil
 "Philippines". A word at the start of a sentence or a line is skipped, as are month and weekday
 names.
 
-Set `safety.groundingRules.forbidUnsourcedAmounts`, `forbidUnsourcedDates`, or
-`forbidUnsourcedNames` to `false` only after a domain review. These checks do not catch
-unsupported procedures, eligibility rules, lowercase names, or ordinary numbers.
+Fourth, the value check reads each quantity, dial code, phone number, time, and link. The record
+must have the same value with the same unit, so `PHP 30` does not pass because the record says
+`30GB`. Two values in the opposite order to the record also fail.
+
+Fifth, the statement check compares each sentence with the record sentence that it restates. It
+fails a sentence that adds or drops "not", swaps "before" and "after", or leaves out an item that
+the person needs. It also fails a sentence whose words are not in the record. The rules are in
+[`src/utils/factCheck.ts`](../src/utils/factCheck.ts).
+
+The tests change one fact at a time in shipped records. All 29 altered telecom answers fail, and so
+does every changed amount and duration in the eight templates. Exact copies of every shipped record
+pass.
+
+These rules read words and do not understand meaning. A wrong claim that uses only words from the
+record can still pass. They are also strict: a correct answer in new words often fails, and the app
+then shows the record. Set a rule in `safety.groundingRules` to `false` only after a domain review.
 
 When the grounding check fails, the orchestrator shows the retrieved records instead of the model
 text. The answer card shows only the record source. The message audit keeps the reason and the

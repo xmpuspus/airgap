@@ -1,0 +1,219 @@
+// One wrong value or one flipped word in an otherwise exact answer must fail the
+// check. The records are the shipped telecom records, so the cases match what a
+// model would see.
+
+jest.mock('react-native-fs', () => require('./helpers/rn-mocks').rnFs());
+jest.mock('react-native-mmkv', () => require('./helpers/rn-mocks').rnMmkv());
+
+import {existsSync, readFileSync, readdirSync} from 'fs';
+import {join} from 'path';
+import {checkGrounding, createGroundedTokenGate} from '../src/services/safetyLayer';
+import {getAllDocuments} from '../src/knowledge';
+import type {KBDocument} from '../src/types/knowledge';
+
+function record(id: string) {
+  const found = getAllDocuments().find(doc => doc.id === id);
+  if (!found) throw new Error(`no record ${id}`);
+  return found;
+}
+
+// [what changed, record, original words, changed words]
+const ALTERED: Array<[string, string, string, string]> = [
+  ['a new amount', 'plan-postpaid-999', 'PHP 999/month', 'PHP 899.50/month'],
+  [
+    'two amounts swapped',
+    'faq-007',
+    'PHP 50 for a standard SIM or PHP 75',
+    'PHP 75 for a standard SIM or PHP 50',
+  ],
+  ['an amount from another number', 'plan-postpaid-999', 'PHP 999/month', 'PHP 30/month'],
+  [
+    'an amount without a currency',
+    'faq-007',
+    'PHP 50 for a standard SIM',
+    'a fee of 5,000 for a standard SIM',
+  ],
+  ['a digit after the comma', 'faq-005', 'PHP 50,000 wallet limit', 'PHP 50,900 wallet limit'],
+  [
+    'a currency after the amount',
+    'faq-007',
+    'PHP 50 for a standard SIM',
+    '950 PHP for a standard SIM',
+  ],
+  [
+    'an amount in words',
+    'faq-007',
+    'PHP 50 for a standard SIM',
+    'five hundred pesos for a standard SIM',
+  ],
+  ['a data unit', 'plan-postpaid-999', '30GB monthly data', '30MB monthly data'],
+  ['a time unit', 'faq-007', 'within 2 hours', 'within 2 weeks'],
+  ['a rate', 'faq-013', 'PHP 13/minute', 'PHP 13/second'],
+  ['a quantity', 'plan-postpaid-999', '30GB monthly data', '300GB monthly data'],
+  ['a duration', 'plan-postpaid-999', '24-month lock-in', '48-month lock-in'],
+  ['a phone number', 'faq-007', 'call 211', 'call 999'],
+  ['a landline number', 'faq-007', '(02) 8888-1234', '(02) 8888-9999'],
+  ['a dial code', 'faq-001', 'dial *123#', 'dial *888#'],
+  ['a website', 'faq-004', 'airgap.dev/esim', 'airgap-rewards.example/esim'],
+  ['an added not', 'plan-postpaid-999', 'Excess data throttled', 'Excess data is not throttled'],
+  ['a removed no', 'faq-046', 'No cancellation needed', 'Cancellation needed'],
+  ['an age limit', 'faq-043', 'at least 18 years old', 'at least 13 years old'],
+  ['a missing requirement', 'faq-043', 'one valid government-issued ID, ', ''],
+  [
+    'before for after',
+    'faq-008',
+    'after the minimum lock-in period',
+    'at any time, even before the minimum lock-in period',
+  ],
+  ['a new duty', 'faq-035', 'you do not need to report it', 'you must report it'],
+  ['a place', 'faq-014', 'in select areas of Metro Manila', 'in select areas of Zamboanga'],
+  ['a company in capitals', 'faq-007', 'any ACME store', 'any PLDT store'],
+  ['a company in lower case', 'payment-gcash', 'Open the GCash app', 'Open the paypal app'],
+  ['a new date', 'promo-summer-data-fest', 'June 30, 2026', 'December 31, 2027'],
+  ['swapped dates', 'promo-summer-data-fest', 'From April 1 to June 30', 'From June 30 to April 1'],
+  ['a new month', 'promo-summer-data-fest', 'June 30, 2026', 'the end of December'],
+  [
+    'a false sentence',
+    'faq-007',
+    '4) Your old number',
+    'The replacement is free for everyone and needs no ID. 4) Your old number',
+  ],
+];
+
+describe('an answer with one wrong fact', () => {
+  it.each(ALTERED)('fails on %s', (_change, id, from, to) => {
+    const source = record(id);
+    expect(source.content).toContain(from);
+    const result = checkGrounding(source.content.replace(from, to), [source]);
+    expect(result.grounded).toBe(false);
+    expect(result.issues.length).toBeGreaterThan(0);
+  });
+});
+
+// Every shipped record, so the rules cannot fit the telecom wording only.
+const EXAMPLES = join(__dirname, '..', 'examples');
+const templates = readdirSync(EXAMPLES).filter(name =>
+  existsSync(join(EXAMPLES, name, 'knowledge')),
+);
+
+function templateRecords(template: string): KBDocument[] {
+  const directory = join(EXAMPLES, template, 'knowledge');
+  return readdirSync(directory)
+    .filter(file => file.endsWith('.json'))
+    .flatMap(file => JSON.parse(readFileSync(join(directory, file), 'utf8')));
+}
+
+describe.each(templates)('the %s records', template => {
+  const records = templateRecords(template);
+
+  it('pass as exact copies', () => {
+    const rejected = records
+      .map(doc => ({id: doc.id, ...checkGrounding(doc.content, [doc])}))
+      .filter(result => !result.grounded);
+    expect(rejected).toEqual([]);
+  });
+
+  it('fail when any one number changes', () => {
+    const missed: string[] = [];
+    let changed = 0;
+    for (const doc of records) {
+      // A number inside a list marker, a link or a name is not a value.
+      for (const match of doc.content.matchAll(/(?<=(?:PHP |\$|₱))\d[\d,]*(?:\.\d+)?/g)) {
+        const at = match.index ?? 0;
+        const wrong = `${doc.content.slice(0, at)}987654${doc.content.slice(at + match[0].length)}`;
+        changed += 1;
+        if (checkGrounding(wrong, [doc]).grounded) missed.push(`${doc.id}: ${match[0]}`);
+      }
+      for (const match of doc.content.matchAll(
+        /\b\d[\d,.]*(?=[ -]?(?:GB|MB|Mbps|hours?|minutes?|days?|weeks?|months?|years?|%|kWh)\b)/g,
+      )) {
+        const at = match.index ?? 0;
+        const wrong = `${doc.content.slice(0, at)}87${doc.content.slice(at + match[0].length)}`;
+        changed += 1;
+        if (checkGrounding(wrong, [doc]).grounded) missed.push(`${doc.id}: ${match[0]}`);
+      }
+    }
+    expect(missed).toEqual([]);
+    if (template !== 'government-services') expect(changed).toBeGreaterThan(20);
+  });
+});
+
+describe('a correct answer', () => {
+  // Rewordings that a small model writes for these records.
+  it.each([
+    ['plan-postpaid-999', 'Plan 999 costs PHP 999 per month and has a 24-month lock-in period.'],
+    ['plan-postpaid-999', 'You get 30 GB of data each month and unlimited calls and texts.'],
+    ['plan-postpaid-999', 'ACME Plan 999 is ₱999/month with 30GB of monthly data.'],
+    [
+      'faq-007',
+      'Call 211 right away to block your line. Then visit any ACME store with one valid ID.',
+    ],
+    ['faq-007', 'A standard SIM costs PHP 50. An eSIM replacement costs PHP 75.'],
+    ['faq-007', 'Your number moves to the new SIM within 2 hours.'],
+    ['faq-013', 'Calls to ASEAN countries are PHP 13 per minute.'],
+    ['faq-001', 'Dial *123# and press Call to see your balance.'],
+    [
+      'faq-004',
+      'You can request an eSIM online at airgap.dev/esim. It activates within 5 minutes.',
+    ],
+    ['faq-008', 'You can change your plan after the 24-month lock-in period.'],
+    ['faq-035', "You don't need to report a confirmed outage."],
+    ['faq-043', 'You must be at least 18 years old.'],
+    ['payment-gcash', 'Payments through GCash are credited within 1 hour.'],
+    ['promo-summer-data-fest', 'The promo runs from April 1 to June 30.'],
+    ['promo-summer-data-fest', 'Super Surf 99 becomes 10GB during the promo.'],
+  ])('passes a rewording of %s: %s', (id, answer) => {
+    expect(checkGrounding(answer, [record(id)])).toEqual({grounded: true, issues: []});
+  });
+
+  it('accepts a number that the person gave in the question', () => {
+    const result = checkGrounding(
+      'I do not have a record for Plan 4321.',
+      [record('plan-postpaid-999')],
+      {question: 'Do you have plan 4321?'},
+    );
+    expect(result.issues.filter(issue => issue.includes('4321'))).toEqual([]);
+  });
+
+  it('reads bullets and bold text as layout', () => {
+    const answer =
+      '* **Call 211** from another phone.\n* Visit any ACME store.\n- **Request a SIM replacement.**';
+    expect(checkGrounding(answer, [record('faq-007')])).toEqual({grounded: true, issues: []});
+  });
+
+  it('reads a list number as a list number', () => {
+    const answer = '1. Call 211.\n2. Visit any ACME store.\n8) Request a SIM replacement.';
+    expect(checkGrounding(answer, [record('faq-007')]).grounded).toBe(true);
+  });
+});
+
+// Real answers from Gemma 3 1B (Q4_K_M, CPU, seed 42) that had the right record.
+describe('a wrong answer that a small model wrote', () => {
+  it.each([
+    ['faq-010', 'If you don’t pick up on another line, you’ll be charged for call forwarding.'],
+    [
+      'faq-026',
+      'To stop your child from seeing adult content, you can text ‘SAFE OFF’ to 2123 from your registered number. This will remove all restrictions.',
+    ],
+    [
+      'faq-007',
+      'Immediately call 211 – This is a free service that can block your SIM to prevent unauthorized use.',
+    ],
+  ])('fails for %s', (id, answer) => {
+    expect(checkGrounding(answer, [record(id)]).grounded).toBe(false);
+  });
+});
+
+describe('streamed text', () => {
+  it('shows a sentence only after the whole sentence passes', () => {
+    const shown: string[] = [];
+    const gate = createGroundedTokenGate([record('plan-postpaid-999')], text => shown.push(text));
+    for (const token of 'Plan 999 is PHP 999 per month. Excess data is not throttled. '.split(
+      /(?<= )/,
+    )) {
+      gate.onToken?.(token);
+    }
+    expect(shown.join('')).toBe('Plan 999 is PHP 999 per month. ');
+    expect(gate.halted).toBe(true);
+  });
+});

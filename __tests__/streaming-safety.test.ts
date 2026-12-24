@@ -99,7 +99,7 @@ describe('createGroundedTokenGate', () => {
     },
   ];
 
-  it('forwards sourced words as they complete and stops at the first unsourced value', () => {
+  it('forwards sourced sentences as they complete and stops at the first unsourced value', () => {
     const out: string[] = [];
     const gate = createGroundedTokenGate(docs, token => out.push(token));
     for (const chunk of [
@@ -108,26 +108,33 @@ describe('createGroundedTokenGate', () => {
       'is ',
       'PHP ',
       '95',
-      '0 ',
-      'or ',
+      '0. ',
+      'Later ',
+      'it ',
+      'is ',
       'PHP ',
       '12',
-      '00 ',
-      'later.',
+      '00. ',
+      'The ',
+      'fee ',
+      'is ',
+      'PHP 950. ',
     ]) {
       gate.onToken?.(chunk);
     }
-    expect(out.join('')).toBe('The fee is PHP 950 or PHP ');
+    expect(out.join('')).toBe('The fee is PHP 950. ');
     expect(gate.halted).toBe(true);
   });
 
-  it('does not forward a partial number that is still streaming', () => {
+  it('does not forward a sentence that is still streaming', () => {
     const out: string[] = [];
     const gate = createGroundedTokenGate(docs, token => out.push(token));
-    gate.onToken?.('PHP 9');
-    expect(out.join('')).toBe('PHP ');
-    gate.onToken?.('50 today');
-    expect(out.join('')).toBe('PHP 950 ');
+    gate.onToken?.('The fee is PHP 9');
+    gate.onToken?.('50.');
+    // The next token can still make this "950.50".
+    expect(out.join('')).toBe('');
+    gate.onToken?.(' Bring');
+    expect(out.join('')).toBe('The fee is PHP 950. ');
     expect(gate.halted).toBe(false);
   });
 

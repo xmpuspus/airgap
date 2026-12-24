@@ -848,12 +848,17 @@
             "requireCitations": {
               "type": "boolean",
               "default": false,
-              "description": "Require the LLM answer to cite retrieved doc IDs. Advisory — warns if missing."
+              "description": "Has no effect. It stays so that an older config still validates. The app adds the source line of the record itself."
             },
             "forbidUnsourcedAmounts": {
               "type": "boolean",
               "default": true,
-              "description": "Reject answers with currency amounts not present in the retrieved KB"
+              "description": "Reject answers with an amount, quantity, code, phone number or link that the retrieved KB does not contain with the same unit"
+            },
+            "forbidUnsupportedStatements": {
+              "type": "boolean",
+              "default": true,
+              "description": "Reject answers with a sentence that the retrieved KB does not support, or that changes 'not', 'before', 'after' or part of a requirement"
             },
             "forbidUnsourcedDates": {
               "type": "boolean",
