@@ -7,7 +7,11 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => ({executeAction: mockExecuteAction}),
 }));
 jest.mock('../src/services/connectivityService', () => ({
-  connectivityService: {isOnline: () => true, addListener: () => () => undefined},
+  connectivityService: {
+    isOnline: () => true,
+    checkOnline: async () => true,
+    addListener: () => () => undefined,
+  },
 }));
 jest.mock('../src/config/loader', () => ({
   config: {queue: {maxRetries: 3}},

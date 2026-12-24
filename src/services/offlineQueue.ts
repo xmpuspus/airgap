@@ -196,9 +196,12 @@ class OfflineQueueService {
           errorMessage: undefined,
         };
       } catch (error) {
-        if (dropped || !connectivityService.isOnline()) {
+        // It can also arrive before the event of the lost connection, so ask the phone.
+        const online = await connectivityService.checkOnline();
+        if (dropped || !online) {
           // Not an answer of the service. The request ID lets the server drop a repeat.
           this.update(action.id, {status: 'pending'});
+          if (!online) break;
           continue;
         }
         const errorMessage = error instanceof Error ? error.message : String(error);
