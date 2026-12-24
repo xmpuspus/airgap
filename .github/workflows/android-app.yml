@@ -34,7 +34,6 @@ jobs:
       MAESTRO_VERSION: 2.14.0
       MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
       MAESTRO_CLI_NO_ANALYTICS: '1'
-      APP_CHECK_SHOTS: ${{ github.workspace }}/tmp/app-check
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -47,8 +46,7 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
-      - run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64
-        working-directory: android
+      - run: scripts/app-check/build-android.sh demo search-model
       - name: Install Maestro
         run: |
           curl -fsSLo maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
@@ -77,4 +75,7 @@ jobs:
         if: always()
         with:
           name: android-app
-          path: tmp/app-check
+          path: |
+            tmp/app-check
+            !tmp/app-check/*.apk
+          include-hidden-files: true
