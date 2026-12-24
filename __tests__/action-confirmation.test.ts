@@ -212,6 +212,7 @@ it('asks first when a lookup has the same id as the change', async () => {
   try {
     const asked = await processMessage('change my plan to 999');
     expect(asked.audit?.responseReason).toBe('awaiting_confirmation');
+    expect(asked.text).not.toContain('My plan');
     expect(mockCalls).toEqual([]);
   } finally {
     withTools.tools = tools;

@@ -110,7 +110,8 @@ minor releases.
 - "Delete all my data" also drops a request that waits for a yes, and stops a model download.
 - Search by words ignores small words such as "I" and "my". Before, "I forgot my password" could find a
   record about an "item". The right record is now first for 115 of 150 test questions, up from 108.
-- "What time do you open?" gets the record with the hours. Before, it got the clock of the phone.
+- "What time do you open?" now searches the records. Before, it got the clock of the phone.
+- If the search model returns unusable numbers for a question, the app searches by words.
 - A short new question such as "gift cards" no longer gets the record of the question before it.
 - "Is it free?" and "How do I apply?" stay on the record that the app showed last. Before, a new search
   could change to another record.

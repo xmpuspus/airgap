@@ -31,10 +31,19 @@ export default function App() {
   const [waiting, setWaiting] = useState(airgap.outbox().length);
   const [sent, setSent] = useState<string[]>([]);
 
+  const [busy, setBusy] = useState(false);
+
   const ask = async (text: string) => {
+    // One question at a time, so a late answer cannot hide a request that waits for a yes.
+    if (busy) return;
+    setBusy(true);
     setQuestion('');
-    setAnswer(await airgap.ask(text));
-    setWaiting(airgap.outbox().length);
+    try {
+      setAnswer(await airgap.ask(text));
+      setWaiting(airgap.outbox().length);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const network = Network.useNetworkState();
@@ -56,11 +65,11 @@ export default function App() {
         onSubmitEditing={() => ask(question)}
         placeholder="Ask a question"
       />
-      <Button title="Ask" onPress={() => ask(question)} />
+      <Button title="Ask" disabled={busy} onPress={() => ask(question)} />
       {answer && <Text style={styles.answer}>{answer.text}</Text>}
       <View style={styles.replies}>
         {answer?.replies.map(reply => (
-          <Button key={reply} title={reply} onPress={() => ask(reply)} />
+          <Button key={reply} title={reply} disabled={busy} onPress={() => ask(reply)} />
         ))}
       </View>
       {waiting > 0 && <Text>Requests that wait: {waiting}</Text>}

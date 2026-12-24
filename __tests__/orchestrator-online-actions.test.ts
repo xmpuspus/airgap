@@ -95,6 +95,7 @@ describe('online actions', () => {
     ['the time limit', Object.assign(new Error('No answer'), {name: 'TimeoutError'})],
     ['a lost connection', new TypeError('Network request failed')],
     ['a gateway error', Object.assign(new Error('HTTP 502'), {name: 'LostReplyError'})],
+    ['a time limit without an Error object', {name: 'TimeoutError'}],
   ])('after %s, does not ask for a second try of a change', async (_name, noAnswer) => {
     mockActionType = 'plan_change';
     mockBackend.changePlan.mockRejectedValue(noAnswer);

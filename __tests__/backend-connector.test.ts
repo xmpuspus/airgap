@@ -98,6 +98,10 @@ describe('REST backend connector', () => {
         (global.fetch as jest.Mock).mockResolvedValueOnce(reply);
         expect([code, await name()]).toEqual([code, error]);
       }
+      // The service said yes, and then the connection cut its reply.
+      const json = () => Promise.reject(new SyntaxError('Unexpected end of JSON input'));
+      (global.fetch as jest.Mock).mockResolvedValueOnce({...jsonResponse({}), json});
+      expect(await name()).toBe(lost);
     }
   });
 

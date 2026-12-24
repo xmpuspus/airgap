@@ -226,7 +226,9 @@ function findActionRequest(text: string): ActionRequest | null {
   if (tool) return {query: text, label: tool.description, tool};
   const actionType = requiresOnline(text) ? getOnlineActionType(text) : null;
   if (!actionType) return null;
-  const label = actions.find(a => a.id === actionType)?.label ?? actionType;
+  // The question must name the change, also when a lookup has the same id.
+  const sameId = actions.filter(a => a.id === actionType);
+  const label = (sameId.find(changesSomething) ?? sameId[0])?.label ?? actionType;
   return {query: text, label, actionType};
 }
 

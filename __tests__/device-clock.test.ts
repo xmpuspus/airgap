@@ -9,6 +9,7 @@ jest.mock('../src/services/connectivityService', () =>
 jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
 jest.mock('uuid', () => ({v4: () => 'test-id'}));
 
+import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
 import {formatDeviceClock, isClockQuestion} from '../src/utils/deviceClock';
 
@@ -48,6 +49,9 @@ describe('isClockQuestion', () => {
     'What time exactly now?',
     'What time is it on my phone?',
     "What is today's date exactly?",
+    'What day of the month is it?',
+    'What time is it on my iPhone?',
+    'what time is it on this tablet',
   ])('matches %s', question => {
     expect(isClockQuestion(question)).toBe(true);
   });
@@ -82,5 +86,15 @@ describe('date and time questions in the orchestrator', () => {
     expect(response.source).toBe('system');
     expect(response.text).toContain(String(new Date().getFullYear()));
     expect(response.text).toContain('clock');
+  });
+
+  it('answers a question about opening hours from the records', async () => {
+    const hours = {id: 'hours', title: 'Opening hours', content: 'We open at 9:15 each day.'};
+    const records = [{...hours, category: 'faq', keywords: ['hours'], tags: [], metadata: {}}];
+    replaceKnowledgeFromBundle(JSON.stringify({files: {'all.json': JSON.stringify(records)}}));
+    const response = await processMessage('What time do you open?');
+    revertToCompiledKnowledge();
+    expect(response.audit?.kbDocIds).toEqual(['hours']);
+    expect(response.text).toContain('We open at 9:15');
   });
 });

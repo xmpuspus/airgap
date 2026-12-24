@@ -260,6 +260,17 @@ test('a failing model leaves the search by words in place', async () => {
   expect(ids(await findRecords('bill'))).toEqual(['bill']);
 });
 
+test.each([
+  ['no numbers', []],
+  ['too few numbers', [1, 0]],
+  ['too many numbers', [1, 0, 0, 0, 0, 0]],
+  ['a broken number', [NaN, 0, 0, 0, 1]],
+])('a model that returns %s leaves the search by words', async (_name, embedding) => {
+  await meaningSearch.prepare();
+  mockEmbedding.mockResolvedValueOnce({embedding});
+  expect(ids(await findRecords('see the bill'))).toEqual(['bill']);
+});
+
 test('two callers at the same time load the model once', async () => {
   const [first, second] = await Promise.all([meaningSearch.prepare(), meaningSearch.prepare()]);
   expect([first, second]).toEqual([true, true]);

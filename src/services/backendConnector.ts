@@ -5,6 +5,8 @@ import type {BundleManifest} from './bundleVerifier';
 
 /** A gateway sends these when it lost the reply, so it does not know if the service did the work. */
 const LOST_REPLY = new Set([502, 504, 524]);
+/** offlineQueue.ts reads this name. It keeps the request and does not call it refused. */
+const lostReply = (message: string) => Object.assign(new Error(message), {name: 'LostReplyError'});
 
 export interface BalanceResponse {
   balance: string;
@@ -195,15 +197,18 @@ export class RestBackendConnector implements BackendConnector {
     const url = `${this.baseUrl}${path}`;
     return this.authorizedFetch(url, init, async res => {
       if (!res.ok) {
-        const refused = new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
-        if (LOST_REPLY.has(res.status)) refused.name = 'LostReplyError';
-        throw refused;
+        const message = `${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`;
+        throw LOST_REPLY.has(res.status) ? lostReply(message) : new Error(message);
       }
       const contentType = res.headers.get('content-type') ?? '';
       if (!contentType.includes('application/json')) {
         throw new Error(`${path} returned non-JSON content-type: ${contentType}`);
       }
-      const body: unknown = await res.json();
+      const body: unknown = await res.json().catch((err: unknown) => {
+        // The service did the work, and its reply is cut off.
+        const isCut = (err as Error | null)?.name === 'SyntaxError';
+        throw isCut ? lostReply(`${path} returned broken JSON`) : err;
+      });
       // Code that reads null throws a TypeError, which the outbox takes for a lost call.
       if (!body || typeof body !== 'object') throw new Error(`${path} returned no JSON object`);
       return body as T;

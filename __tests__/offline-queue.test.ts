@@ -66,6 +66,9 @@ describe('offline action queue', () => {
       {id: 'second', status: 'completed'},
     ]);
     expect((await offlineQueue.processQueue()).map(({action}) => action.id)).toEqual(['first']);
+    // The server drops the repeat only if the key stays the same.
+    const keys = mockExecuteAction.mock.calls.map(([, , options]) => options.idempotencyKey);
+    expect(keys).toEqual(['first', 'second', 'first']);
   });
 
   describe('while the first request is on its way', () => {

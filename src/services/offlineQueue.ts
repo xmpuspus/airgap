@@ -23,6 +23,8 @@ const LOST_REPLY = 'LostReplyError';
 // The other three are the errors of fetch() when no answer comes in time, or when the connection
 // drops. The server can still have the request. In the outbox, the request ID lets it drop the repeat.
 const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError', LOST_REPLY]);
+// An app can throw something that is not an Error.
+const nameOf = (error: unknown) => (error as Error | null)?.name ?? '';
 
 export function unsureRequestReply(): string {
   return interpolate(
@@ -33,8 +35,7 @@ export function unsureRequestReply(): string {
 
 /** A second try of a change that is already with the service can do it twice. */
 export function failedRequestReply(error: unknown, isChange: boolean): string {
-  const unsure = isChange && error instanceof Error && NO_ANSWER.has(error.name);
-  return unsure ? unsureRequestReply() : unfinishedRequestReply();
+  return isChange && NO_ANSWER.has(nameOf(error)) ? unsureRequestReply() : unfinishedRequestReply();
 }
 
 export function accountActionReply(): string {
@@ -231,11 +232,10 @@ class OfflineQueueService {
         };
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        const errorName = (error as Error | null)?.name ?? '';
-        if (NO_ANSWER.has(errorName)) {
+        if (NO_ANSWER.has(nameOf(error))) {
           logger.warn('offlineQueue', 'no answer, the request waits', {errorMessage});
           this.update(action.id, {status: 'pending'});
-          if (errorName !== LOST_REPLY) break;
+          if (nameOf(error) !== LOST_REPLY) break;
           // One request can crash the server each time. The next one must not wait for it.
           tried.add(action.id);
           continue;

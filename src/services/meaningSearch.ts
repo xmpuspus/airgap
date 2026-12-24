@@ -154,8 +154,12 @@ class MeaningSearch {
       const wanted = await this.embed(model.queryPrompt.replace('{text}', () => question));
       // The person can delete the model in the meantime.
       if (!this.isReady()) return null;
+      const vectors = [...this.vectors];
+      if (wanted.some(Number.isNaN) || vectors.some(([, v]) => v.length !== wanted.length)) {
+        throw new Error('the model returned numbers that do not fit the records');
+      }
       return new Map(
-        [...this.vectors].map(([id, vector]) => [
+        vectors.map(([id, vector]) => [
           id,
           vector.reduce((sum, value, i) => sum + value * wanted[i], 0),
         ]),
