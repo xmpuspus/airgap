@@ -1,0 +1,45 @@
+# Packages and tools
+node_modules/
+npm-debug.log
+.metro-health-check*
+.watchman-cookie-*
+/coverage/
+/tmp/
+
+# macOS
+.DS_Store
+
+# Xcode
+ios/.xcode.env.local
+**/Pods/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.ipa
+
+# Android
+.gradle/
+.cxx/
+.kotlin/
+.idea/
+*.iml
+local.properties
+*.keystore
+!debug.keystore
+
+# Bundles
+*.jsbundle
+android/app/src/main/assets/index.android.bundle
+
+# Model files are too large for Git
+*.gguf
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

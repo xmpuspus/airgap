@@ -86,6 +86,36 @@ jobs:
       - run: ./gradlew assembleDebug
         working-directory: android
 
+  # Creates an app the way a new user does, then tests it and builds it.
+  new-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.18
+          cache: npm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - name: Pack the scaffolder and create an app from it
+        run: |
+          npm run build-template --workspace create-airgap-bot
+          npm run build --workspace create-airgap-bot
+          npm pack --workspace create-airgap-bot --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npx --yes ./create-airgap-bot-*.tgz support-app --template telco
+      - run: npm ci
+        working-directory: ${{ runner.temp }}/support-app
+      - run: npx tsc --noEmit && npm run lint && npm test
+        working-directory: ${{ runner.temp }}/support-app
+      - run: ./gradlew assembleDebug testDebugUnitTest -PreactNativeArchitectures=x86_64
+        working-directory: ${{ runner.temp }}/support-app/android
+
   ios:
     runs-on: macos-latest
     timeout-minutes: 60

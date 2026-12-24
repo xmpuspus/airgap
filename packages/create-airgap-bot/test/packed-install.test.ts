@@ -90,6 +90,39 @@ describe('packaged template', () => {
         fsp.access(path.join(targetDir, '__tests__', 'app.test.ts')),
       ).resolves.toBeUndefined();
 
+      const ignored = await fsp.readFile(path.join(targetDir, '.gitignore'), 'utf8');
+      expect(ignored).toContain('node_modules/');
+      expect(ignored).toContain('*.gguf');
+
+      // The native code must use the new names, or Android does not compile and
+      // iOS starts a component that JavaScript never registered.
+      const {name: component} = JSON.parse(
+        await fsp.readFile(path.join(targetDir, 'app.json'), 'utf8'),
+      ) as {name: string};
+      const native = await fsp.readdir(targetDir, {withFileTypes: true, recursive: true});
+      const started: string[] = [];
+      for (const entry of native) {
+        const file = path.join(entry.parentPath, entry.name);
+        if (!entry.isFile() || !/\.(?:kt|java|xml|gradle|swift|mjs|js|yaml)$/.test(entry.name)) {
+          continue;
+        }
+        const text = await fsp.readFile(file, 'utf8');
+        expect([path.relative(targetDir, file), /\bcom\.airgap\b/.test(text)]).toEqual([
+          path.relative(targetDir, file),
+          false,
+        ]);
+        for (const [, name] of text.matchAll(
+          /(?:withModuleName: |getMainComponentName\(\): String = )"([^"]+)"/g,
+        )) {
+          started.push(name);
+        }
+        const [, declared] = /^package (com\.[\w.]+)/m.exec(text) ?? [];
+        if (declared && /\.kt$/.test(entry.name)) {
+          expect(entry.parentPath.endsWith(declared.replaceAll('.', path.sep))).toBe(true);
+        }
+      }
+      expect(started).toEqual([component, component]);
+
       // Each command in the new app points at a file that the app has.
       const {scripts} = JSON.parse(
         await fsp.readFile(path.join(targetDir, 'package.json'), 'utf8'),
