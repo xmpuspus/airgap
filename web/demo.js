@@ -212,8 +212,7 @@ $('template').addEventListener('change', async () => {
     return;
   }
   try {
-    await openTemplate($('template').value);
-    $('own-status').textContent = '';
+    if (await openTemplate($('template').value)) $('own-status').textContent = '';
   } catch (error) {
     $('chat-note').textContent = error.message;
   }

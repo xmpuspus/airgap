@@ -76,6 +76,9 @@ function unitName(raw: string): string {
   return UNITS.find(([, pattern]) => pattern.test(unit))?.[0] ?? unit;
 }
 
+// "Daily" and "annual" do not start with the name of their period.
+const PERIOD_STEMS: Record<string, string> = {day: 'da(?:y|il)', year: '(?:year|annual)'};
+
 function periodName(raw: string | undefined): string | undefined {
   return raw ? unitName(raw).replace(/s$/, '') : undefined;
 }
@@ -165,6 +168,8 @@ export interface FactIndex {
   byKind: Map<string, Set<string>>;
   /** Each price by its number, because "PHP 50 a month" does not support "USD 50 a month". */
   prices: Map<string, Fact[]>;
+  /** For a price whose period is in other words, as in "Monthly fee: PHP 999". */
+  text: string;
   numbers: Set<string>;
   questionNumbers: Set<string>;
 }
@@ -173,6 +178,7 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
   const index: FactIndex = {
     byKind: new Map(),
     prices: new Map(),
+    text: recordText.toLowerCase(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
   };
@@ -206,12 +212,13 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
       supported = index.numbers.has(fact.key) || index.questionNumbers.has(fact.key);
     }
     if (fact.kind === 'money') {
-      // A record can give the period in other words, as in "Monthly fee: PHP 999".
       const prices = index.prices.get(fact.key) ?? [];
-      const noRates = prices.every(price => !price.rate);
+      const inOtherWords =
+        prices.every(price => !price.rate) &&
+        new RegExp(`\\b${PERIOD_STEMS[fact.rate ?? ''] ?? fact.rate}`).test(index.text);
       supported = prices.some(
         ({currency, rate}) =>
-          currency === fact.currency && (!fact.rate || noRates || rate === fact.rate),
+          currency === fact.currency && (!fact.rate || inOtherWords || rate === fact.rate),
       );
     }
     if (!supported) {

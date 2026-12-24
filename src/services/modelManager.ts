@@ -212,7 +212,7 @@ export class ModelManager {
       download.stop();
       this.download = null;
     }
-    const removed = this.removeFiles(download?.move);
+    const removed = this.deleting.then(() => this.removeFiles(download?.move));
     this.deleting = removed.catch(() => undefined);
     return removed;
   }

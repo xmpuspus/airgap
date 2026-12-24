@@ -150,16 +150,44 @@ describe('model manager file checks', () => {
       files.add(`${MODEL}.partial`);
       return {jobId: 9, promise: Promise.resolve({statusCode: 200})};
     });
-    let deleted: Promise<void> | null = null;
+    let finishMove: () => void = () => undefined;
     mockMoveFile.mockImplementationOnce(async (from, to) => {
-      deleted = modelManager.deleteModel();
-      await new Promise(resolve => setImmediate(resolve));
+      await new Promise<void>(resolve => (finishMove = resolve));
       files.delete(from);
       files.add(to);
     });
-    await modelManager.downloadModel(() => undefined).catch(() => undefined);
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    while (mockMoveFile.mock.calls.length === 0) {
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    const deleted = modelManager.deleteModel();
+    await new Promise(resolve => setImmediate(resolve));
+    finishMove();
     await deleted;
+    expect(await failure).toContain('stopped');
+    await new Promise(resolve => setImmediate(resolve));
     expect([...files]).toEqual([]);
+  });
+
+  test('a second delete does not let a download start during the first one', async () => {
+    const files = keepFiles(MODEL);
+    let goOn: () => void = () => undefined;
+    mockUnlink.mockImplementationOnce(async path => {
+      await new Promise<void>(resolve => (goOn = resolve));
+      files.delete(path);
+    });
+    const first = modelManager.deleteModel();
+    await new Promise(resolve => setImmediate(resolve));
+    const second = modelManager.deleteModel();
+    mockDownloadFile.mockImplementationOnce(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 11, promise: Promise.resolve({statusCode: 200})};
+    });
+    const next = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    goOn();
+    await Promise.all([first, second, next]);
+    expect([...files]).toEqual([MODEL]);
   });
 
   test('a delete does not remove the file of the next download', async () => {
