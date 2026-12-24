@@ -167,9 +167,7 @@ const FACT_NAME: Record<Fact['kind'], string> = {
 export interface FactIndex {
   byKind: Map<string, Set<string>>;
   /** Each price by its number, because "PHP 50 a month" does not support "USD 50 a month". */
-  prices: Map<string, Fact[]>;
-  /** For a price whose period is in other words, as in "Monthly fee: PHP 999". */
-  text: string;
+  prices: Map<string, Array<Pick<Fact, 'currency' | 'rate'> & {sentence: string}>>;
   numbers: Set<string>;
   questionNumbers: Set<string>;
 }
@@ -178,7 +176,6 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
   const index: FactIndex = {
     byKind: new Map(),
     prices: new Map(),
-    text: recordText.toLowerCase(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
   };
@@ -190,8 +187,13 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     const known = index.byKind.get(fact.kind) ?? new Set();
     index.byKind.set(fact.kind, known.add(fact.key));
     index.numbers.add(fact.key.split(' ')[0]);
-    if (fact.kind === 'money') {
-      index.prices.set(fact.key, [...(index.prices.get(fact.key) ?? []), fact]);
+  }
+  // sentencesOf() reads "50." as a list number, and a price often ends that way.
+  for (const sentence of recordText.split(/(?<=[.!?])\s+|\n+/)) {
+    for (const {kind, key, currency, rate} of factsOf(sentence)) {
+      if (kind !== 'money') continue;
+      const price = {currency, rate, sentence: sentence.toLowerCase()};
+      index.prices.set(key, [...(index.prices.get(key) ?? []), price]);
     }
   }
   return index;
@@ -212,13 +214,12 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
       supported = index.numbers.has(fact.key) || index.questionNumbers.has(fact.key);
     }
     if (fact.kind === 'money') {
-      const prices = index.prices.get(fact.key) ?? [];
-      const inOtherWords =
-        prices.every(price => !price.rate) &&
-        new RegExp(`\\b${PERIOD_STEMS[fact.rate ?? ''] ?? fact.rate}`).test(index.text);
-      supported = prices.some(
-        ({currency, rate}) =>
-          currency === fact.currency && (!fact.rate || inOtherWords || rate === fact.rate),
+      // A record can give the period in other words, as in "Monthly fee: PHP 999".
+      const period = new RegExp(`\\b${PERIOD_STEMS[fact.rate ?? ''] ?? fact.rate}`);
+      supported = (index.prices.get(fact.key) ?? []).some(
+        ({currency, rate, sentence}) =>
+          currency === fact.currency &&
+          (!fact.rate || (rate ? rate === fact.rate : period.test(sentence))),
       );
     }
     if (!supported) {

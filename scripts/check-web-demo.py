@@ -142,10 +142,13 @@ def check_fast_switching(browser, base):
 
     # A file that fails late does not change the note of the company on the page.
     hold_banking()
-    page.locator("#template").select_option("telco")
+    page.locator("#own-text").fill(FAQ)
+    page.get_by_role("button", name="Use this text").click()
+    expect(page.locator("#own-status")).to_contain_text("2 topics")
     held.pop().abort()
     page.wait_for_timeout(300)
     expect(page.locator("#chat-note")).to_contain_text("Answers come from")
+    expect(page.locator("#own-status")).to_contain_text("2 topics")
 
     hold_banking()
     page.locator("#template").select_option("telco")

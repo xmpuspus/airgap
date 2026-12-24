@@ -167,6 +167,11 @@ describe('two prices with the same number', () => {
     expect(checkGrounding('The basic plan costs USD 50 per month.', once).grounded).toBe(false);
     const [basic] = once;
     expect(checkGrounding('The basic plan costs USD 50 per month.', [basic]).grounded).toBe(false);
+    const both = plan(
+      'both',
+      'The basic plan costs USD 50. The monthly premium plan costs USD 80.',
+    );
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [both]).grounded).toBe(false);
     const monthly = plan('basic', 'Monthly fee of the basic plan: USD 50.');
     expect(checkGrounding('The basic plan costs USD 50 per month.', [monthly]).grounded).toBe(true);
   });

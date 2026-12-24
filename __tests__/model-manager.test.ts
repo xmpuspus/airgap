@@ -157,9 +157,8 @@ describe('model manager file checks', () => {
       files.add(to);
     });
     const failure = modelManager.downloadModel(() => undefined).catch(String);
-    while (mockMoveFile.mock.calls.length === 0) {
-      await new Promise(resolve => setImmediate(resolve));
-    }
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockMoveFile).toHaveBeenCalledTimes(1);
     const deleted = modelManager.deleteModel();
     await new Promise(resolve => setImmediate(resolve));
     finishMove();
@@ -167,6 +166,25 @@ describe('model manager file checks', () => {
     expect(await failure).toContain('stopped');
     await new Promise(resolve => setImmediate(resolve));
     expect([...files]).toEqual([]);
+  });
+
+  test('a late check of a stopped download does not remove the next file', async () => {
+    const files = keepFiles();
+    mockDownloadFile.mockImplementation(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 12, promise: Promise.resolve({statusCode: 200})};
+    });
+    let answer: (hash: string) => void = () => undefined;
+    mockHash.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    const deleted = modelManager.deleteModel();
+    const next = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    answer('wrong');
+    await Promise.all([deleted, next]);
+    expect(await failure).toContain('stopped');
+    expect([...files]).toEqual([MODEL]);
   });
 
   test('a second delete does not let a download start during the first one', async () => {

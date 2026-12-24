@@ -235,6 +235,7 @@ describe('kb:import', () => {
     const [delivery] = load('help.json');
     expect(delivery.title).toBe('Delivery fee');
     expect(delivery.content).toBe('Delivery costs ₱50 & takes 2 days.');
+    expect(delivery.metadata.imported).toMatch(/^[0-9a-f]{12}$/);
     expect(manifest()).toContain("import returns from './returns.json';");
   });
 

@@ -208,6 +208,7 @@ $('composer').addEventListener('submit', event => {
 
 $('template').addEventListener('change', async () => {
   if ($('template').value === OWN_TEXT) {
+    choice += 1;
     $('own-form').requestSubmit();
     return;
   }
