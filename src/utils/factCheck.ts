@@ -6,7 +6,14 @@
 // The rules are strict on purpose. When an answer fails, the app shows the
 // record as written, so a false alarm costs wording and never a fact.
 
-const CURRENCY = '(?:php|usd|eur|gbp|pesos?|dollars?|[₱$€£])';
+// "P500" is a price in pesos.
+const CURRENCY = '(?:php|usd|eur|gbp|pesos?|dollars?|[₱$€£]|\\bp(?=\\d{2}))';
+const CURRENCIES: Array<[string, RegExp]> = [
+  ['php', /^(?:php|pesos?|p|₱)$/],
+  ['usd', /^(?:usd|dollars?|\$)$/],
+  ['eur', /^(?:eur|€)$/],
+  ['gbp', /^(?:gbp|£)$/],
+];
 const AMOUNT = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?';
 const PERIOD = '(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|kwh|gb|mb|text|call|sms)';
 
@@ -56,6 +63,12 @@ export interface Fact {
   key: string;
   /** The period after a price, such as "month" in "PHP 999/month". */
   rate?: string;
+  currency?: string;
+}
+
+function currencyName(raw: string): string {
+  const sign = raw.toLowerCase();
+  return CURRENCIES.find(([, pattern]) => pattern.test(sign))?.[0] ?? sign;
 }
 
 function unitName(raw: string): string {
@@ -110,7 +123,13 @@ export function readFacts(text: string): Fact[] {
       const shown = before
         ? `${before}${/\w$/.test(before) ? ' ' : ''}${amount}`
         : `${amount} ${after}`;
-      return {raw: shown, kind: 'money', key: value, rate: periodName(period)};
+      return {
+        raw: shown,
+        kind: 'money',
+        key: value,
+        rate: periodName(period),
+        currency: currencyName(before || after),
+      };
     }
     if (unit) return {raw: raw.trim(), kind: 'quantity', key: `${value} ${unitName(unit)}`};
     return {raw: raw.trim(), kind: 'number', key: value};
@@ -118,10 +137,11 @@ export function readFacts(text: string): Fact[] {
   return facts.sort((a, b) => a.at - b.at).map(({at: _at, ...fact}) => fact);
 }
 
-// "4G", "5G", "S20" and "2nd" name a thing and state no quantity.
+// "4G", "5G", "S20" and "2nd" name a thing and state no quantity. "PHP500" is a price.
 function dropNamesWithDigits(text: string): string {
-  return text.replace(/\b(?:[a-z]+\d+[a-z]*|\d+(?:g|st|nd|rd|th|x))\b/gi, match =>
-    ' '.repeat(match.length),
+  return text.replace(
+    /\b(?!(?:php|usd|eur|gbp|p(?=\d\d))\d)(?:[a-z]+\d+[a-z]*|\d+(?:g|st|nd|rd|th|x))\b/gi,
+    match => ' '.repeat(match.length),
   );
 }
 
@@ -144,6 +164,7 @@ const FACT_NAME: Record<Fact['kind'], string> = {
 export interface FactIndex {
   byKind: Map<string, Set<string>>;
   rates: Map<string, Set<string>>;
+  currencies: Map<string, Set<string>>;
   numbers: Set<string>;
   questionNumbers: Set<string>;
 }
@@ -152,6 +173,7 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
   const index: FactIndex = {
     byKind: new Map(),
     rates: new Map(),
+    currencies: new Map(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
   };
@@ -163,9 +185,13 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     const known = index.byKind.get(fact.kind) ?? new Set();
     index.byKind.set(fact.kind, known.add(fact.key));
     index.numbers.add(fact.key.split(' ')[0]);
-    if (fact.kind === 'money' && fact.rate) {
+    if (fact.rate) {
       const rates = index.rates.get(fact.key) ?? new Set();
       index.rates.set(fact.key, rates.add(fact.rate));
+    }
+    if (fact.currency) {
+      const currencies = index.currencies.get(fact.key) ?? new Set();
+      index.currencies.set(fact.key, currencies.add(fact.currency));
     }
   }
   return index;
@@ -185,9 +211,12 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
     if (fact.kind === 'number' && !supported) {
       supported = index.numbers.has(fact.key) || index.questionNumbers.has(fact.key);
     }
-    if (supported && fact.kind === 'money' && fact.rate) {
+    if (supported && fact.rate) {
       const rates = index.rates.get(fact.key);
       supported = !rates || rates.has(fact.rate);
+    }
+    if (supported && fact.currency) {
+      supported = index.currencies.get(fact.key)?.has(fact.currency) ?? false;
     }
     if (!supported) {
       issues.push(

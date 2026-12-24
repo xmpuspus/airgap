@@ -11,6 +11,7 @@ jest.mock('../../src/services/modelManager', () => {
   const manager = (sizeMB: number) => ({
     file: {sizeMB},
     isModelDownloaded: jest.fn(async () => false),
+    isDownloading: () => false,
     getModelSizeMB: jest.fn(async () => 0),
     deleteModel: jest.fn(),
   });
@@ -59,6 +60,7 @@ jest.mock('../../src/services/dataDeletionService', () => ({
 import {SettingsScreen} from '../../src/screens/SettingsScreen';
 import {config} from '../../src/config/loader';
 import {logger} from '../../src/services/logger';
+import {modelManager} from '../../src/services/modelManager';
 
 function render() {
   let tree: ReturnType<typeof create>;
@@ -106,6 +108,19 @@ test('offers the search model, and no large model, when answers show records', (
   expect(text).toContain('Download (176 MB)');
   expect(text).not.toContain('AI Model');
   expect(text).not.toContain('AI Mode');
+});
+
+test('offers to delete a large model that an earlier version downloaded', async () => {
+  mockGetMode.mockReturnValue('prefer-offline');
+  mockRewords.mockReturnValue(false);
+  (modelManager.isModelDownloaded as jest.Mock).mockResolvedValueOnce(true);
+  let tree: ReturnType<typeof create>;
+  await act(async () => {
+    tree = render();
+  });
+  expect(textOf(tree!)).toContain('Delete Model');
+  expect(textOf(tree!)).not.toContain('AI Mode\n');
+  mockRewords.mockReturnValue(true);
 });
 
 test('demo mode offers no search model', () => {

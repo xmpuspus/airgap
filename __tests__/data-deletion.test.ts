@@ -7,8 +7,10 @@ const mockReleaseSearch = jest.fn(async () => undefined);
 const mockClearSecureStore = jest.fn();
 const mockClearDownloadedKnowledge = jest.fn(async () => undefined);
 
-jest.mock('../src/services/conversationStore', () => ({
-  conversationStore: {clear: () => mockConversationClear()},
+// The orchestrator also holds the request that waits for a yes, so the deletion
+// goes through it and not straight to the saved conversation.
+jest.mock('../src/services/orchestrator', () => ({
+  clearConversationHistory: () => mockConversationClear(),
 }));
 jest.mock('../src/services/offlineQueue', () => ({
   offlineQueue: {clear: () => mockQueueClear()},

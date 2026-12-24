@@ -105,6 +105,29 @@ describe('scaffold', () => {
     ).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'ios', 'Airgap'))).toBe(false);
 
+    // Xcode opens each file at the path in the project, and `npm run ios` looks
+    // for a shared scheme with the name of the app.
+    const {pascalName} = deriveNames(botName);
+    const ios = path.join(targetDir, 'ios');
+    const projectDir = path.join(ios, `${pascalName}.xcodeproj`);
+    const project = await fsp.readFile(path.join(projectDir, 'project.pbxproj'), 'utf8');
+    const inProject = [
+      ...project.matchAll(/(?:path|CODE_SIGN_ENTITLEMENTS|INFOPLIST_FILE) = "?([^";]+)"?;/g),
+    ]
+      .map(([, file]) => file)
+      .filter(file => file.startsWith(`${pascalName}/`));
+    expect(inProject.length).toBeGreaterThan(5);
+    expect(inProject.filter(file => !fs.existsSync(path.join(ios, file)))).toEqual([]);
+    const scheme = path.join(projectDir, 'xcshareddata', 'xcschemes', `${pascalName}.xcscheme`);
+    expect(await fsp.readFile(scheme, 'utf8')).toContain(`BlueprintName = "${pascalName}"`);
+    const leftOver = (await fsp.readdir(ios, {recursive: true, withFileTypes: true}))
+      .filter(entry => entry.isFile() && entry.name !== 'Podfile.lock')
+      .map(entry => path.join(entry.parentPath, entry.name))
+      .filter(
+        file => /Airgap/.test(file) || /\bAirgap(?:\b|Tests)/.test(fs.readFileSync(file, 'utf8')),
+      );
+    expect(leftOver).toEqual([]);
+
     expect(fs.existsSync(path.join(targetDir, '.airgap-scaffold.json'))).toBe(true);
   }, 60000);
 

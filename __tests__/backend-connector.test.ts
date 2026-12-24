@@ -1,10 +1,16 @@
 jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
+jest.mock('uuid', () => ({v4: () => 'test-id'}));
 
 import {
   clearAccessTokenProviderForTests,
   installAccessTokenProvider,
 } from '../src/services/authProvider';
-import {RestBackendConnector, type KbManifest} from '../src/services/backendConnector';
+import {
+  RestBackendConnector,
+  setBackendConnector,
+  type KbManifest,
+} from '../src/services/backendConnector';
+import {runBackendAction} from '../src/services/offlineQueue';
 
 const jsonResponse = (body: unknown) => ({
   ok: true,
@@ -48,6 +54,18 @@ describe('REST backend connector', () => {
         headers: expect.objectContaining({Authorization: 'Bearer two'}),
       }),
     );
+  });
+
+  it('sends the words of a plan request, because no code picks a plan ID from them', async () => {
+    installAccessTokenProvider({getAccessToken: jest.fn().mockResolvedValue('one')});
+    setBackendConnector(new RestBackendConnector('https://bff.example'));
+
+    await runBackendAction('changePlan', 'change my plan to 999', {idempotencyKey: 'key-1'});
+
+    const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(url).toBe('https://bff.example/api/v1/accounts/current/plan');
+    expect(JSON.parse(init.body)).toEqual({planId: '', request: 'change my plan to 999'});
+    expect(init.headers['Idempotency-Key']).toBe('key-1');
   });
 
   it('does not call the network without an installed token provider', async () => {

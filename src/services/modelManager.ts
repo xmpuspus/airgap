@@ -25,6 +25,10 @@ type ModelFile = Pick<ModelSection, 'url' | 'filename' | 'sha256' | 'sizeBytes' 
 
 export class ModelManager {
   private modelsDir = `${RNFS.DocumentDirectoryPath}/models`;
+  private download: Promise<void> | null = null;
+  private jobId: number | null = null;
+  private progress = 0;
+  private listeners = new Set<(progress: number) => void>();
 
   constructor(readonly file: ModelFile, private downloadedKey: string) {}
 
@@ -90,7 +94,30 @@ export class ModelManager {
     return true;
   }
 
-  async downloadModel(onProgress: (progress: number) => void): Promise<void> {
+  isDownloading(): boolean {
+    return this.download !== null;
+  }
+
+  /** Downloads the file once. A second caller joins the download that runs. */
+  downloadModel(onProgress: (progress: number) => void): Promise<void> {
+    if (!this.download) {
+      this.progress = 0;
+      this.listeners.clear();
+      this.download = this.fetchFile(progress => {
+        this.progress = progress;
+        for (const listener of this.listeners) listener(progress);
+      }).finally(() => {
+        this.download = null;
+        this.jobId = null;
+      });
+    } else {
+      onProgress(this.progress);
+    }
+    this.listeners.add(onProgress);
+    return this.download;
+  }
+
+  private async fetchFile(onProgress: (progress: number) => void): Promise<void> {
     const dirExists = await RNFS.exists(this.modelsDir);
     if (!dirExists) {
       await RNFS.mkdir(this.modelsDir);
@@ -111,7 +138,7 @@ export class ModelManager {
     const partialExists = await RNFS.exists(partialPath);
     if (partialExists) await RNFS.unlink(partialPath);
 
-    const {promise} = RNFS.downloadFile({
+    const {jobId, promise} = RNFS.downloadFile({
       fromUrl: this.file.url,
       toFile: partialPath,
       progressDivider: 2,
@@ -123,6 +150,7 @@ export class ModelManager {
       },
     });
 
+    this.jobId = jobId;
     const result = await promise;
 
     if (result.statusCode !== 200) {
@@ -139,6 +167,7 @@ export class ModelManager {
   }
 
   async deleteModel(): Promise<void> {
+    if (this.jobId !== null) RNFS.stopDownload(this.jobId);
     const path = this.getModelPath();
     const partialPath = this.getPartialPath();
 

@@ -184,18 +184,88 @@ function exportToDir(byCategory, outDir) {
   return files;
 }
 
+const listJson = dir =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter(name => name.endsWith('.json'))
+        .sort()
+    : [];
+
+/** The records of one file, or null when the file holds something else. */
+function readRecords(file) {
+  try {
+    const docs = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Array.isArray(docs) && docs.every(doc => doc && doc.id && doc.content) ? docs : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Writes records into a knowledge folder, one file for each category. Without
+ * `replace` it merges: a new record takes the place of an old one with the same
+ * ID, and of the sections that came from the same document before. A JSON file
+ * that holds no records, such as a configuration, stays as it is.
+ */
+function saveRecords(docs, outDir, {replace = false} = {}) {
+  if (docs.length === 0) throw new Error('No records to save');
+  const present = listJson(outDir);
+  const before = present.filter(name => readRecords(path.join(outDir, name)));
+  for (const doc of docs) {
+    const name = `${safeFilename(doc.category)}.json`;
+    if (present.includes(name) && !before.includes(name)) {
+      throw new Error(`${path.join(outDir, name)} is not a knowledge file, so no file changed.`);
+    }
+  }
+  const ids = new Set(docs.map(doc => doc.id));
+  const sourceOf = doc => doc.metadata && doc.metadata.source;
+  const sources = new Set(docs.map(sourceOf).filter(Boolean));
+  const files = new Map();
+  let updated = 0;
+  if (!replace) {
+    for (const name of before) {
+      const old = readRecords(path.join(outDir, name));
+      const stay = old.filter(doc => !ids.has(doc.id) && !sources.has(sourceOf(doc)));
+      updated += old.length - stay.length;
+      files.set(name, stay);
+    }
+  }
+  for (const [category, records] of splitByCategory(docs)) {
+    const name = `${safeFilename(category)}.json`;
+    files.set(name, [...(files.get(name) || []), ...records]);
+  }
+  fs.mkdirSync(outDir, {recursive: true});
+  const written = [];
+  for (const [name, records] of files) {
+    // An empty file stays only if it was empty before.
+    if (records.length === 0) {
+      if (readRecords(path.join(outDir, name)).length === 0) written.push(name);
+      continue;
+    }
+    fs.writeFileSync(path.join(outDir, name), JSON.stringify(records, null, 2) + '\n', 'utf8');
+    written.push(name);
+  }
+  const removed = before.filter(name => !written.includes(name));
+  for (const name of removed) fs.rmSync(path.join(outDir, name));
+  return {written, removed, updated};
+}
+
+const RESERVED =
+  /^(?:arguments|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|with|yield)$/;
+
 // Metro bundles only files that code imports, so the app needs this list.
 function writeManifest(knowledgeDir) {
-  const files = fs
-    .readdirSync(knowledgeDir)
-    .filter(name => name.endsWith('.json'))
-    .sort();
-  // A file name can hold a dash or start with a digit. An identifier cannot.
-  const names = files.map((file, i) => {
+  const files = listJson(knowledgeDir);
+  // A file name can hold a dash, start with a digit or be a word of the
+  // language. An identifier cannot, and two files need two identifiers.
+  const names = [];
+  files.forEach((file, i) => {
     const name = path
       .basename(file, '.json')
       .replace(/[^a-zA-Z0-9]+(.)?/g, (_all, next) => (next ? next.toUpperCase() : ''));
-    return /^[a-zA-Z]/.test(name) ? name : `file${i}${name}`;
+    const usable = /^[a-zA-Z]/.test(name) && !RESERVED.test(name) && !names.includes(name);
+    names.push(usable ? name : `file${i}${name}`);
   });
   const imports = files.map((file, i) => `import ${names[i]} from './${file}';`);
   const content = [
@@ -257,6 +327,7 @@ module.exports = {
   validateDocs,
   splitByCategory,
   exportToDir,
+  saveRecords,
   writeManifest,
   summarizeKB,
   safeFilename,

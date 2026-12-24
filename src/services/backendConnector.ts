@@ -39,6 +39,8 @@ export interface RemoteModelManifest {
 
 export interface BackendRequestOptions {
   idempotencyKey?: string;
+  /** The person's own words, for a call whose fields the app cannot fill. */
+  request?: string;
 }
 
 export interface BackendConnector {
@@ -198,7 +200,7 @@ export class RestBackendConnector implements BackendConnector {
       `/api/v1/accounts/${encodeURIComponent(accountId)}/plan`,
       {
         method: 'POST',
-        body: JSON.stringify({planId}),
+        body: JSON.stringify({planId, request: options?.request}),
         ...this.requestOptions(options),
       },
     );

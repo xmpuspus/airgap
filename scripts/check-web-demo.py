@@ -94,6 +94,19 @@ def check_size(browser, base, width, height, shots):
     context.set_offline(False)
     expect(page.locator("#outbox li em")).to_have_text("Sent")
 
+    # It also goes out when the visitor looks at another company by then.
+    context.set_offline(True)
+    expect(page.locator("#connection")).to_have_text("Offline, still answering")
+    ask(page, "I lost my card")
+    page.get_by_role("button", name="Yes, send it").click()
+    expect(page.locator("#outbox li em")).to_have_text(["Sent", "Waiting"])
+    page.locator("#template").select_option("telco")
+    expect(page.locator("body[data-template='telco'] .message.bot")).to_have_count(1)
+    context.set_offline(False)
+    expect(page.locator("#connection")).to_have_text("Online")
+    page.locator("#template").select_option("banking")
+    expect(page.locator("#outbox li em")).to_have_text(["Sent", "Sent"])
+
     options = page.locator("#template option:not(#own-option)").all()
     names = [option.get_attribute("value") for option in options]
     for name in names[::-1]:

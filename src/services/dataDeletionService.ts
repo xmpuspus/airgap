@@ -1,4 +1,4 @@
-import {conversationStore} from './conversationStore';
+import {clearConversationHistory} from './orchestrator';
 import {offlineQueue} from './offlineQueue';
 import {clearBuffer} from './telemetry';
 import {meaningSearch} from './meaningSearch';
@@ -16,7 +16,8 @@ const operations: ReadonlyArray<{
   id: string;
   run: () => void | Promise<void>;
 }> = [
-  {id: 'conversation', run: () => conversationStore.clear()},
+  // This also drops a request that waits for a yes.
+  {id: 'conversation', run: () => clearConversationHistory()},
   {id: 'offline-queue', run: () => offlineQueue.clear()},
   {id: 'telemetry-buffer', run: () => clearBuffer()},
   {id: 'knowledge-files', run: () => clearDownloadedKnowledge()},

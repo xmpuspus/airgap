@@ -15,6 +15,8 @@ import {comparesValues, rankByMeaning, searchKB} from './searchService';
 import {getSecureStore} from './secureStorage';
 
 const STORE_KEY = 'search_vectors';
+// Below this many characters, a failure is not about length.
+const SHORTEST_PART = 1000;
 
 interface SavedVectors {
   model: string;
@@ -44,6 +46,8 @@ class MeaningSearch {
   // The records that the vectors belong to. A sync replaces the array.
   private records: KBDocument[] | null = null;
   private preparing: Promise<boolean> | null = null;
+  // A release during a load must win, so each load checks this count.
+  private releases = 0;
 
   /** True when every current record has its numbers. */
   isReady(): boolean {
@@ -52,20 +56,23 @@ class MeaningSearch {
 
   /** Loads the model if it is on the device, then computes the records that are new. */
   prepare(): Promise<boolean> {
-    this.preparing ??= this.run().finally(() => {
-      this.preparing = null;
+    if (this.preparing) return this.preparing;
+    const run = this.run().finally(() => {
+      if (this.preparing === run) this.preparing = null;
     });
-    return this.preparing;
+    this.preparing = run;
+    return run;
   }
 
   private async run(): Promise<boolean> {
+    const started = this.releases;
     const model = config.knowledge.search?.model;
     if (!model || !searchModelManager || config.llm?.mode === 'demo') return false;
     if (this.isReady()) return true;
     try {
       if (!this.context) {
         if (!(await searchModelManager.isModelDownloaded())) return false;
-        this.context = await initLlama({
+        const context = await initLlama({
           model: searchModelManager.getModelPath(),
           embedding: true,
           n_ctx: model.contextSize ?? 2048,
@@ -75,6 +82,11 @@ class MeaningSearch {
           n_threads: model.threads ?? 4,
           use_mlock: false,
         });
+        if (this.releases !== started) {
+          await context.release();
+          return false;
+        }
+        this.context = context;
       }
       const records = getAllDocuments();
       const saved = readSaved(model.sha256);
@@ -85,9 +97,10 @@ class MeaningSearch {
           .replace('{title}', () => record.title)
           .replace('{text}', () => record.content);
         const key = `${fnv1a32(text)}:${text.length}`;
-        current[key] = saved[key] ?? (await this.embed(text));
+        current[key] = saved[key] ?? (await this.embedRecord(text));
         vectors.set(record.id, current[key]);
       }
+      if (this.releases !== started) return false;
       getSecureStore('model-manager').set(
         STORE_KEY,
         JSON.stringify({model: model.sha256, vectors: current}),
@@ -107,6 +120,17 @@ class MeaningSearch {
     if (!this.context) throw new Error('search model not loaded');
     const {embedding} = await this.context.embedding(text);
     return toUnitLength(embedding);
+  }
+
+  // The model refuses a text that is longer than its context. The first part of
+  // a long record still says what it is about, so one record cannot stop the rest.
+  private async embedRecord(text: string): Promise<number[]> {
+    try {
+      return await this.embed(text);
+    } catch (err) {
+      if (!this.context || text.length < SHORTEST_PART) throw err;
+      return this.embedRecord(text.slice(0, Math.floor(text.length / 2)));
+    }
   }
 
   /** How close each record is to the question, from -1 to 1. Null when it cannot tell. */
@@ -134,6 +158,8 @@ class MeaningSearch {
 
   async release(): Promise<void> {
     const context = this.context;
+    this.releases += 1;
+    this.preparing = null;
     this.context = null;
     this.records = null;
     this.vectors = new Map();

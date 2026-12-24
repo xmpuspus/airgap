@@ -50,7 +50,8 @@ refused 4 of them.
 
 Second, `checkGrounding(answer, retrievedDocs)` looks for unsourced currency amounts and dates.
 Each currency-tagged number and each recognized date in the answer must appear in the retrieved
-text. The amount check handles currency symbols and common currency codes. The date check reads
+text. The amount check handles currency symbols and common currency codes, and the currency must match:
+`$50` fails when the record says `PHP 50`. The date check reads
 ISO dates, slash-form dates, and English month-and-day forms into month, day, and year parts. A
 record that says `2026-09-25` grounds an answer that says `September 25, 2026`. A different day or
 a different year fails the check.
@@ -70,7 +71,7 @@ fails a sentence that adds or drops "not", swaps "before" and "after", or leaves
 the person needs. It also fails a sentence whose words are not in the record. The rules are in
 [`src/utils/factCheck.ts`](../src/utils/factCheck.ts).
 
-The tests change one fact at a time in shipped records. All 29 altered telecom answers fail, and so
+The tests change one fact at a time in shipped records. All 33 altered telecom answers fail, and so
 does every changed amount and duration in the eight templates. Exact copies of every shipped record
 pass.
 

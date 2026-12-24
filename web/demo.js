@@ -4,6 +4,7 @@
 
 const $ = id => document.getElementById(id);
 const OWN_TEXT = 'your-text';
+const engines = new Map();
 let engine = null;
 let suggestions = [];
 let busy = false;
@@ -154,19 +155,28 @@ function loadScript(name) {
   });
 }
 
-async function openTemplate(name) {
+async function loadEngine(name) {
   const loaded = await loadScript(name);
   await loaded.ready;
-  engine = loaded;
-  document.body.dataset.template = name;
+  // Each company sends its own requests, also while another one is on the page.
   loaded.onConnection(async online => {
-    if (!online || engine !== loaded) return;
+    if (!online) return;
     for (const {response} of await loaded.sendOutbox()) {
-      if (response)
+      if (response && engine === loaded) {
         addMessage('bot', [element('p', `Back online. I sent your request: ${response}`)]);
+      }
     }
-    showOutbox();
+    if (engine === loaded) showOutbox();
   });
+  return loaded;
+}
+
+async function openTemplate(name) {
+  // One engine for each company, because its outbox is in the memory of the page.
+  if (!engines.has(name)) engines.set(name, await loadEngine(name));
+  engine = engines.get(name);
+  engine.clear();
+  document.body.dataset.template = name;
   startChat(engine.quickReplies);
 }
 

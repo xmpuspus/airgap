@@ -1,6 +1,7 @@
 import {findRecords} from './meaningSearch';
 import {matchesKnowledgeKeyword} from './searchService';
 import {routeGeneration, generationAvailable, getMode, rewordsAnswers} from './llmRouter';
+import {renderDocs} from './demoLlmService';
 import {ensureSourceLine} from '../utils/sourceLine';
 import {InferenceProviderError} from './inference/providerResolver';
 import type {MessageAudit} from '../types/chat';
@@ -172,7 +173,11 @@ export async function processMessage(
   hooks: ProcessMessageHooks = {},
 ): Promise<OrchestratorResponse> {
   ensureHistoryLoaded();
+  const dropsRequest = pendingRequest !== null && !isYes(userText) && !isNo(userText);
   const response = await processMessageInner(userText, hooks);
+  if (dropsRequest) {
+    response.text = `I did not send your earlier request.\n\n${response.text}`;
+  }
   return finalizeResponse(userText, response);
 }
 
@@ -197,7 +202,7 @@ function findActionRequest(text: string): ActionRequest | null {
 }
 
 function needsConfirmation({tool, actionType}: ActionRequest): boolean {
-  if (tool) return tool.stateChanging === true;
+  if (tool) return changesSomething(tool);
   // An account action only names the hotline and sends nothing.
   if (actionType === 'account_action') return false;
   return changesSomething(actions.find(a => a.id === actionType));
@@ -407,6 +412,14 @@ async function processMessageInner(
     addToHistory('bot', response);
     return {text: response, source: 'system'};
   }
+  // The "Yes, send it" button stays in the chat after a restart or a first tap.
+  if (!waiting && isYes(text) && /\bsend\b/i.test(text)) {
+    const response =
+      'I do not have a request to send, so I sent nothing now. If you still need it, type your request again.';
+    addToHistory('user', text);
+    addToHistory('bot', response);
+    return {text: response, source: 'system'};
+  }
 
   // A greeting as the first message gets a welcome and quick replies, not a search.
   if (isGreeting(text) && conversationHistory.length === 0) {
@@ -428,10 +441,21 @@ async function processMessageInner(
   const previousRecordAnswer = lastRecordAnswer;
   lastRecordAnswer = null;
   if (isDoubtCheck(text) && previousRecordAnswer) {
-    // A sync can change a record after the app showed it.
+    // A sync can change or remove a record after the app showed it.
     const {records} = previousRecordAnswer;
-    const current = records.map(record => getDocumentById(record.id) ?? record);
-    const changed = current.some((record, i) => record.content !== records[i].content);
+    const current = records.flatMap(record => getDocumentById(record.id) ?? []);
+    if (current.length === 0) {
+      const gone = interpolate(
+        'That information is no longer in my records, so I cannot say that it is still right. Call {{hotline}} to check it.',
+        config,
+      );
+      addToHistory('user', text);
+      addToHistory('bot', gone);
+      return {text: gone, source: 'system', audit: {kbDocIds: [], confidence: 0}};
+    }
+    const changed =
+      current.length < records.length ||
+      current.some((record, i) => record.content !== records[i].content);
     if (changed) lastRecordAnswer = {text: formatSearchResults(current), records: current};
     else lastRecordAnswer = previousRecordAnswer;
     const response = `${
@@ -444,7 +468,7 @@ async function processMessageInner(
     return {
       text: response,
       source: 'search',
-      audit: {kbDocIds: records.map(record => record.id), confidence: 1},
+      audit: {kbDocIds: current.map(record => record.id), confidence: 1},
     };
   }
 
@@ -530,11 +554,14 @@ async function processMessageInner(
       const gate = createGroundedTokenGate(finalResults, onToken, {question: text});
       const llmStart = Date.now();
       const {
-        text: response,
+        text: generated,
         providerId,
         modelIdentity,
       } = await routeGeneration(systemPrompt, userMessage, gate.onToken);
       recordLlmLatency(Date.now() - llmStart);
+      // The document provider reads the records back out of the prompt. A record
+      // that holds the words of the prompt would lose text on that way.
+      const response = rewordsAnswers() ? generated : renderDocs(finalResults);
 
       // Safety: validate the generated answer against the retrieved KB
       const verdict = validateAnswer(response, finalResults, {question: text});

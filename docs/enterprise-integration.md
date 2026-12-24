@@ -47,7 +47,7 @@ decision again.
 | Method | Route                           | Mobile expectation                  |
 | ------ | ------------------------------- | ----------------------------------- |
 | `GET`  | `/api/v1/accounts/{id}/balance` | Current account summary             |
-| `POST` | `/api/v1/accounts/{id}/plan`    | Idempotent plan request             |
+| `POST` | `/api/v1/accounts/{id}/plan`    | Plan request, with the user's words |
 | `POST` | `/api/v1/tickets`               | Idempotent ticket request           |
 | `GET`  | `/api/v1/outages`               | Outage status, optional location    |
 | `POST` | `/api/v1/actions/{type}`        | Operator-defined action             |

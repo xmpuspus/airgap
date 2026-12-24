@@ -15,11 +15,11 @@ final class AppleFoundationModelsModule: RCTEventEmitter {
     false
   }
 
-  override func supportedEvents() -> [String]! {
+  override func supportedEvents() -> [String] {
     ["AirgapInferenceToken"]
   }
 
-  override func constantsToExport() -> [AnyHashable: Any]! {
+  override func constantsToExport() -> [AnyHashable: Any] {
     #if DEBUG
     if let scenarioName = ProviderHarness.requestedScenarioName() {
       return ["harnessScenario": scenarioName]
