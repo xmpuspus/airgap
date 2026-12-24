@@ -144,41 +144,54 @@ class OfflineQueueService {
   }
 
   async processQueue(): Promise<{action: QueueRecord; response: string}[]> {
-    const queue = this.getQueue();
     const maxRetries = config.queue?.maxRetries ?? 3;
-    const pending = queue.filter(a => a.status === 'pending' && a.retryCount < maxRetries);
+    const canRun = (a: QueueRecord) => a.status === 'pending' && a.retryCount < maxRetries;
     const results: {action: QueueRecord; response: string}[] = [];
 
-    for (const action of pending) {
-      action.status = 'processing';
-      this.saveQueue(queue);
-
+    for (const {id} of this.getQueue().filter(canRun)) {
+      const action = this.update(id, {status: 'processing'}, canRun);
+      if (!action) continue;
+      let done: QueueRecord | null;
+      let response = '';
       try {
-        const response = await executeQueuedAction(action);
-        action.status = 'completed';
-        action.completedAt = Date.now();
-        delete action.errorCode;
-        delete action.errorMessage;
-        this.saveQueue(queue);
-        results.push({action, response});
-      } catch (error) {
-        action.status = 'failed';
-        action.retryCount += 1;
-        action.errorMessage = error instanceof Error ? error.message : String(error);
-        action.errorCode =
-          action.errorMessage === 'no_agency_integration'
-            ? 'no_agency_integration'
-            : 'backend_error';
-        logger.warn('offlineQueue', 'backend execution failed', {
-          type: action.type,
-          retryCount: action.retryCount,
+        response = await executeQueuedAction(action);
+        done = this.update(id, {
+          status: 'completed',
+          completedAt: Date.now(),
+          errorCode: undefined,
+          errorMessage: undefined,
         });
-        this.saveQueue(queue);
-        results.push({action, response: ''});
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        const retryCount = action.retryCount + 1;
+        logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
+        done = this.update(id, {
+          status: 'failed',
+          retryCount,
+          errorMessage,
+          errorCode:
+            errorMessage === 'no_agency_integration' ? 'no_agency_integration' : 'backend_error',
+        });
       }
+      if (done) results.push({action: done, response});
     }
 
     return results;
+  }
+
+  // Reads the saved queue each time, because the person can add or remove a
+  // request while another one is on its way. Null when the record is gone.
+  private update(
+    id: string,
+    change: Partial<QueueRecord>,
+    onlyIf: (record: QueueRecord) => boolean = () => true,
+  ): QueueRecord | null {
+    const queue = this.getQueue();
+    const record = queue.find(candidate => candidate.id === id);
+    if (!record || !onlyIf(record)) return null;
+    Object.assign(record, change);
+    this.saveQueue(queue);
+    return record;
   }
 
   retry(id: string): QueueRecord {

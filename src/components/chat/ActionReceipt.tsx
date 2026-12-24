@@ -24,7 +24,7 @@ export function getActionReceiptView(record: QueueRecord) {
     title,
     statusLabel: status[0],
     detail: status[1],
-    actions: record.status === 'failed' ? ['Retry', 'Remove'] : [],
+    actions: {pending: ['Remove'], failed: ['Retry', 'Remove']}[record.status as string] ?? [],
   };
 }
 
@@ -46,7 +46,7 @@ export function ActionReceipt({
         <Text style={[styles.status, failed && styles.failedStatus]}>{view.statusLabel}</Text>
       </View>
       <Text style={styles.detail}>{view.detail}</Text>
-      {failed && (
+      {onRemove && view.actions.length > 0 && (
         <View style={styles.actions}>
           {view.actions.includes('Retry') && (
             <Pressable
@@ -59,7 +59,7 @@ export function ActionReceipt({
           )}
           <Pressable
             style={styles.remove}
-            onPress={() => onRemove?.(record.id)}
+            onPress={() => onRemove(record.id)}
             accessibilityLabel="Remove action"
             accessibilityRole="button">
             <Text style={styles.removeText}>Remove</Text>
