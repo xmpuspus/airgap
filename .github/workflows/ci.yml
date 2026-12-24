@@ -42,6 +42,12 @@ jobs:
           tmp/public-showcase/python/bin/pip install -r scripts/public-requirements.txt
           tmp/public-showcase/python/bin/python -m playwright install --with-deps chromium
       - run: npm run public:qa
+      - name: Use the browser demo like a visitor
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/tmp/public-showcase/browser-cache
+        run: |
+          npm run web:build
+          tmp/public-showcase/python/bin/python scripts/check-web-demo.py
       - run: npm run kb:validate
       - run: npm run server:test
       - run: npm run signing:test

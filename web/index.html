@@ -7,6 +7,18 @@
     <meta
       name="description"
       content="Airgap is an MIT-licensed React Native starter kit for offline-first mobile customer support, with local knowledge, visible answer sources, signed updates, and eight industry templates." />
+    <link rel="canonical" href="https://xmpuspus.github.io/airgap/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://xmpuspus.github.io/airgap/" />
+    <meta property="og:title" content="Customer support that keeps working offline" />
+    <meta
+      property="og:description"
+      content="An open-source React Native starter kit. Turn off your Wi-Fi and try the assistant in your browser." />
+    <meta property="og:image" content="https://xmpuspus.github.io/airgap/assets/social-card.png" />
+    <meta
+      property="og:image:alt"
+      content="The browser demo answers a roaming question while the page is offline" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -18,6 +30,7 @@
           <span>Airgap</span>
         </a>
         <nav class="nav" aria-label="Main navigation">
+          <a href="demo.html">Live demo</a>
           <a href="lab.html">Evidence Lab</a>
           <a href="#how-it-works">How it works</a>
           <a href="#templates">Templates</a>
@@ -49,15 +62,11 @@
               <code>npx create-airgap-bot support-app --template telco</code>
             </div>
             <div class="hero-actions">
-              <a
-                class="button primary"
-                href="https://github.com/xmpuspus/airgap#install-from-source"
-                >Install from source</a
-              >
+              <a class="button primary" href="demo.html">Try it in your browser</a>
               <a
                 class="button secondary"
-                href="https://github.com/xmpuspus/airgap/blob/main/ROADMAP.md"
-                >Read the roadmap</a
+                href="https://github.com/xmpuspus/airgap#get-the-first-offline-answer"
+                >Install from source</a
               >
             </div>
           </div>
@@ -267,7 +276,10 @@ python3 -m http.server --bind 127.0.0.1 --directory web 8080</code></pre>
               <div class="recording-frame">
                 <img id="phone-gif" alt="" />
               </div>
-              <p>Captured from the mobile app with the selected template configuration.</p>
+              <p>
+                Captured from the mobile app with the selected template configuration.
+                <a id="try-template" href="demo.html">Ask this assistant a question</a>
+              </p>
             </article>
 
             <article class="config-card">

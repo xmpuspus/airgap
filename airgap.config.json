@@ -358,7 +358,7 @@
     },
     {
       "name": "activateAddon",
-      "description": "Activate a data or voice add-on",
+      "description": "Change your plan or add an add-on",
       "keywords": [
         "change my plan",
         "switch my plan",

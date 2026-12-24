@@ -1,0 +1,240 @@
+/* eslint-env browser */
+// The page around the app's own request code. The engine files come from
+// web/demo/build.mjs.
+
+const $ = id => document.getElementById(id);
+const OWN_TEXT = 'your-text';
+let engine = null;
+let suggestions = [];
+let busy = false;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+// Shows **bold** and line breaks. Everything else stays plain text.
+function richText(text) {
+  const box = element('div', '', 'message-text');
+  for (const line of text.split('\n')) {
+    const row = element('p');
+    line.split(/\*\*(.+?)\*\*/g).forEach((part, i) => {
+      if (part) row.append(i % 2 ? element('strong', part) : part);
+    });
+    box.append(row);
+  }
+  return box;
+}
+
+function sourceCard({label, detail, records}) {
+  const card = element('div', '', 'source');
+  card.append(element('strong', label));
+  if (detail) card.append(element('span', detail));
+  for (const record of records) {
+    const details = element('details');
+    details.append(element('summary', record.title), element('p', record.content));
+    if (record.checked) details.append(element('p', record.checked, 'demo-hint'));
+    if (record.url) {
+      const link = element('a', 'Open the source');
+      link.href = record.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      details.append(link);
+    }
+    card.append(details);
+  }
+  return card;
+}
+
+function addMessage(who, content) {
+  const message = element('div', '', `message ${who}`);
+  message.append(...content);
+  $('messages').append(message);
+  showLastMessage();
+}
+
+// Shows the whole message, or the start of one that is taller than the chat.
+function showLastMessage() {
+  const list = $('messages');
+  const top = list.lastElementChild.offsetTop - list.offsetTop - 12;
+  list.scrollTop = Math.min(top, list.scrollHeight - list.clientHeight);
+}
+
+function showReplies(replies) {
+  $('replies').replaceChildren(
+    ...replies.map(({title, value}) => {
+      const button = element('button', title);
+      button.type = 'button';
+      button.addEventListener('click', () => ask(value));
+      return button;
+    }),
+  );
+  // The buttons take space from the messages.
+  showLastMessage();
+}
+
+function showConnection() {
+  const online = navigator.onLine;
+  $('connection').textContent = online ? 'Online' : 'Offline, still answering';
+  $('connection').classList.toggle('offline', !online);
+}
+
+function showOutbox() {
+  const waiting = engine.outbox();
+  $('outbox-panel').hidden = waiting.length === 0;
+  $('outbox').replaceChildren(
+    ...waiting.map(({label, query, status}) => {
+      const row = element('li');
+      const state = {
+        pending: 'Waiting',
+        processing: 'Sending',
+        completed: 'Sent',
+        failed: 'Failed',
+      };
+      row.append(element('strong', label), element('span', `"${query}"`));
+      row.append(element('em', state[status] ?? status));
+      return row;
+    }),
+  );
+}
+
+async function ask(text) {
+  const question = text.trim();
+  if (!question || !engine || busy) return;
+  busy = true;
+  const asked = engine;
+  addMessage('user', [element('p', question)]);
+  showReplies([]);
+  $('question').value = '';
+  try {
+    const answer = await asked.ask(question);
+    if (asked !== engine) return;
+    addMessage('bot', [richText(answer.text), sourceCard(answer)]);
+    showReplies(answer.replies.length > 0 ? answer.replies : suggestions);
+    showOutbox();
+  } catch (error) {
+    addMessage('bot', [element('p', `Something went wrong: ${error.message}`)]);
+  } finally {
+    busy = false;
+  }
+}
+
+function startChat(replies) {
+  suggestions = replies;
+  $('bot-name').textContent = engine.brand.botName;
+  $('brand-name').textContent = engine.brand.name;
+  $('chat-header').style.background = engine.theme.primaryDark ?? engine.theme.primary;
+  $('messages').replaceChildren();
+  addMessage('bot', [richText(engine.welcome)]);
+  showReplies(suggestions);
+  const saved = engine.recordsDate
+    ? ` They were saved on ${new Intl.DateTimeFormat('en-GB', {
+        dateStyle: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(engine.recordsDate))} and can be out of date.`
+    : '';
+  $(
+    'chat-note',
+  ).textContent = `Answers come from ${engine.recordCount()} documents in this page.${saved}`;
+  showOutbox();
+}
+
+function loadScript(name) {
+  return new Promise((resolve, reject) => {
+    const script = element('script');
+    script.src = `demo/dist/${name}.js`;
+    script.onload = () => {
+      script.remove();
+      resolve(window.airgap);
+    };
+    script.onerror = () => reject(new Error(`Could not load ${name}. Check the connection.`));
+    document.head.append(script);
+  });
+}
+
+async function openTemplate(name) {
+  const loaded = await loadScript(name);
+  await loaded.ready;
+  engine = loaded;
+  document.body.dataset.template = name;
+  loaded.onConnection(async online => {
+    if (!online || engine !== loaded) return;
+    for (const {response} of await loaded.sendOutbox()) {
+      if (response)
+        addMessage('bot', [element('p', `Back online. I sent your request: ${response}`)]);
+    }
+    showOutbox();
+  });
+  startChat(engine.quickReplies);
+}
+
+$('composer').addEventListener('submit', event => {
+  event.preventDefault();
+  ask($('question').value);
+});
+
+$('template').addEventListener('change', async () => {
+  if ($('template').value === OWN_TEXT) {
+    $('own-form').requestSubmit();
+    return;
+  }
+  try {
+    await openTemplate($('template').value);
+    $('own-status').textContent = '';
+  } catch (error) {
+    $('chat-note').textContent = error.message;
+  }
+});
+
+$('own-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = $('own-status');
+  try {
+    const text = $('own-text').value;
+    if (!text.trim()) throw new Error('Paste some text first.');
+    await openTemplate(OWN_TEXT);
+    const {count, titles} = engine.useOwnText(text);
+    startChat(titles.slice(0, 4).map(title => ({title, value: title})));
+    $('own-option').hidden = false;
+    $('template').value = OWN_TEXT;
+    status.textContent = `Ready: ${count} ${
+      count === 1 ? 'topic' : 'topics'
+    }. Ask a question in the chat.`;
+    $('question').focus();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+addEventListener('online', showConnection);
+addEventListener('offline', showConnection);
+showConnection();
+
+async function start() {
+  const templates = await (await fetch('demo/dist/templates.json')).json();
+  $('template').replaceChildren(
+    ...templates.map(({name, label, kind}) => {
+      const option = element('option', `${label} (${kind})`);
+      option.value = name;
+      return option;
+    }),
+  );
+  const own = element('option', 'Your own text');
+  own.id = 'own-option';
+  own.value = OWN_TEXT;
+  own.hidden = true;
+  $('template').append(own);
+  const wanted = new URLSearchParams(location.search).get('template');
+  const first = templates.some(({name}) => name === wanted) ? wanted : 'telco';
+  $('template').value = first;
+  await openTemplate(first);
+  // Saves the page, so a reload works offline too.
+  if ('serviceWorker' in navigator) await navigator.serviceWorker.register('demo-sw.js');
+}
+
+start().catch(error => {
+  $('bot-name').textContent = 'Not loaded';
+  $('chat-note').textContent = `The demo did not load: ${error.message}`;
+});

@@ -83,6 +83,9 @@ models/
 .dev-fixtures/
 *.gguf
 
+# Browser demo bundles (npm run web:build)
+/web/demo/dist/
+
 # LLM test results (generated)
 __tests__/llm-journey-results.json
 

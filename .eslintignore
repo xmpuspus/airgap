@@ -1,4 +1,5 @@
 packages/create-airgap-bot/dist/
 packages/create-airgap-bot/template/
+web/demo/dist/
 coverage/
 tmp/

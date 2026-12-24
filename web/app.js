@@ -14,6 +14,7 @@
     swatches: document.getElementById('swatches'),
     configSnippet: document.getElementById('config-snippet'),
     phoneGif: document.getElementById('phone-gif'),
+    tryTemplate: document.getElementById('try-template'),
     templateStatus: document.getElementById('template-status'),
   };
 
@@ -52,6 +53,7 @@
   function applyVertical(data) {
     document.documentElement.style.setProperty('--brand-primary', data.theme.primary || '#22d3ee');
 
+    els.tryTemplate.href = 'demo.html?template=' + encodeURIComponent(data.vertical);
     setText(els.brandName, data.label);
     setText(els.botName, data.botName);
     setText(els.brandTagline, data.tagline);

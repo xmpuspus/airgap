@@ -8,6 +8,17 @@ minor releases.
 
 ### Added
 
+- A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
+  works offline. You can paste your own FAQ and ask questions about it.
+- A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
+  marks a lookup that can go without one.
+- A check of each amount, date, count, and sentence in model text against the retrieved records.
+  `groundingRules.forbidUnsupportedStatements` turns the sentence check off.
+- Markdown, HTML, web page, and PDF import in `npm run kb:import` and `npm run kb:studio`. Both rebuild
+  the file list, so the app loads what you imported.
+- `knowledge.demoRecordsDate`, the day that a dated demo uses for its records. The government demo
+  shows that date, because its records expired.
+
 - A `government-services` template with dated, sourced public records for Philippine officials,
   holidays, hotlines, and service steps, plus golden and adversarial cases that replay the
   questions from the 2026-09-21 eGovPH assistant launch. Four recordings replay ten, seven, six, and five prompts
@@ -65,6 +76,10 @@ minor releases.
 
 ### Changed
 
+- "Cheapest" and "fastest" compare every priced record, not only the best search matches.
+- The result of an account request shows the backend's own text. A model no longer rewords it.
+- The list of files behind the five browser recordings has only the recorded page, its data, and the
+  capture tools. A change to app code no longer needs a new recording of a page that does not use it.
 - Kept demo-mode provider status on the deterministic document-answer path.
 - The reference server sends 400 for a bad Host header and 503 for a health check without a
   knowledge root instead of exiting, and rate-limits every request before the token check.

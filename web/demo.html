@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Try Airgap in your browser</title>
+    <meta
+      name="description"
+      content="Ask a support app a question, turn off your Wi-Fi, and ask again. The answers come from documents in the page." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="A support app that still answers in airplane mode" />
+    <meta
+      property="og:description"
+      content="Ask it a question, turn off your Wi-Fi, and ask again. It also works on your own FAQ." />
+    <meta property="og:url" content="https://xmpuspus.github.io/airgap/demo.html" />
+    <meta property="og:image" content="https://xmpuspus.github.io/airgap/assets/social-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body class="demo">
+    <a class="skip-link" href="#question">Skip to the question box</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href="index.html" aria-label="Airgap home">
+          <span class="wordmark-mark" aria-hidden="true">A</span>
+          <span>Airgap</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="index.html">About</a>
+          <a href="lab.html">Evidence Lab</a>
+          <a href="https://github.com/xmpuspus/airgap">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container demo-grid" id="main-content">
+      <section class="demo-intro">
+        <h1>Turn off your Wi-Fi and ask it a question</h1>
+        <p class="demo-lede">
+          This page runs the same answer code as the mobile app. The documents are already in the
+          page, so it keeps answering without a connection.
+        </p>
+        <ol class="demo-steps">
+          <li>Ask a question, or tap one below the chat.</li>
+          <li>Turn off your Wi-Fi, or switch to airplane mode.</li>
+          <li>Ask again. Then ask for a change, such as a new plan.</li>
+        </ol>
+      </section>
+
+      <section class="chat" aria-label="Support chat">
+        <header class="chat-header" id="chat-header">
+          <div>
+            <strong id="bot-name">Loading</strong>
+            <span id="brand-name"></span>
+          </div>
+          <span class="connection" id="connection" role="status"></span>
+        </header>
+        <p class="chat-note" id="chat-note"></p>
+        <div class="messages" id="messages" role="log" aria-live="polite" tabindex="0"></div>
+        <div class="replies" id="replies"></div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="question">Your question</label>
+          <input id="question" autocomplete="off" maxlength="500" placeholder="Ask a question" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+
+      <section class="demo-panels">
+        <div class="demo-panel" id="outbox-panel" hidden>
+          <h2>Outbox</h2>
+          <p class="demo-hint">
+            A request that you make offline waits here. The app sends it when the connection is
+            back.
+          </p>
+          <ul id="outbox"></ul>
+        </div>
+
+        <div class="demo-panel">
+          <label for="template">Sample company</label>
+          <select id="template"></select>
+          <p class="demo-hint" id="template-hint">
+            The companies are fictional, and requests go nowhere.
+          </p>
+        </div>
+
+        <form class="demo-panel" id="own-form">
+          <label for="own-text">Or try it on your own FAQ</label>
+          <textarea
+            id="own-text"
+            rows="6"
+            placeholder="# Returns&#10;Return an item within 30 days with the receipt.&#10;&#10;# Delivery&#10;Delivery takes 2 days and costs $5."></textarea>
+          <p class="demo-hint">
+            Start each topic with a # heading. Your text stays in this tab, and closing the tab
+            removes it.
+          </p>
+          <button type="submit">Use this text</button>
+          <p class="demo-status" id="own-status" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="container demo-footer">
+      <p>
+        Answers show stored documents as written, without a language model.
+        <a href="https://github.com/xmpuspus/airgap#get-the-first-offline-answer"
+          >Build the mobile app</a
+        >
+      </p>
+    </footer>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

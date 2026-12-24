@@ -14,6 +14,9 @@
   <img src="https://img.shields.io/badge/License-MIT-0B1F33" alt="MIT License" />
 </p>
 
+**[Try it in your browser](https://xmpuspus.github.io/airgap/demo.html).** Turn off your Wi-Fi and ask a
+question. The page runs the app's own answer code, and you can paste your own FAQ.
+
 Airgap is a starter kit for branded mobile support apps that must stay useful
 when a network is slow, unavailable, or intentionally blocked. It retrieves
 approved local documents first, then uses an operator-controlled answer provider
@@ -48,11 +51,17 @@ built-in document answers. Capture details are in [`demo/recordings.json`](demo/
 
 ## Get the first offline answer
 
-Install Node.js 22.18 or newer, JDK 17, and Android SDK 36. Then run these
-commands.
+Install these tools first.
+
+- Node.js 22.18 or newer
+- JDK 17
+- Android SDK 36, with build tools 36.0.0 and NDK 27.1.12297006
+- An Android emulator that is running, or a phone with USB debugging
+
+Then run these commands. The short clone skips the recording history.
 
 ```bash
-git clone https://github.com/xmpuspus/airgap.git && cd airgap
+git clone --depth 1 https://github.com/xmpuspus/airgap.git && cd airgap
 npm ci
 npm run android
 ```
@@ -84,7 +93,7 @@ older or ineligible devices.
 
 ## Try the public-service Evidence Lab
 
-The [local browser lab](web/lab.html) and CLI replay 26 government cases from saved public
+The [browser lab](https://xmpuspus.github.io/airgap/lab.html) and CLI replay 26 government cases from saved public
 sources and call no model. The [reproduction guide](docs/public-service-showcase.md) covers the
 commands, the five recorded features, and the local-model comparison.
 

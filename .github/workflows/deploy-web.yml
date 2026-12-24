@@ -9,8 +9,8 @@ on:
       - 'examples/**/knowledge/**'
       - 'demo/industry-*.gif'
       - 'demo/public-service/**'
-      - 'src/core/**'
-      - 'src/services/orchestrator.ts'
+      - 'src/**'
+      - 'scripts/lib/**'
       - 'scripts/public-*'
       - 'scripts/build-public-service.mjs'
       - 'scripts/verify-public-service.mjs'
@@ -53,8 +53,8 @@ jobs:
 
       - name: Build static site
         run: |
-          node web/data/build.mjs
           npm run public:build
+          npm run web:build
 
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
