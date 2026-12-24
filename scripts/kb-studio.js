@@ -2,20 +2,22 @@
 'use strict';
 
 // kb-studio.js — interactive walk-through for non-engineer operators.
-// Walks: pick CSV -> validate -> preview MiniSearch top-K hits in-process
-// -> export to chosen industry's knowledge dir -> chain into the journey
-// runner for the same vertical. No external deps; uses the built-in
-// readline so a fresh clone needs nothing beyond `npm install`.
+// Walks: pick a document -> validate -> preview MiniSearch top-K hits
+// in-process -> export to this app or to a template -> run the journey suite
+// for a template. Uses the built-in readline, so a fresh clone needs nothing
+// beyond `npm install`.
 
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const {execSync} = require('child_process');
+const {execFileSync} = require('child_process');
 const MiniSearch = require('minisearch');
 
-const {csvToDocs, splitByCategory, exportToDir, validateDocs} = require('./lib/kb');
+const {csvToDocs, splitByCategory, exportToDir, validateDocs, writeManifest} = require('./lib/kb');
+const {readDocument} = require('./lib/documents');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
+const APP_KNOWLEDGE_DIR = path.join(REPO_ROOT, 'src', 'knowledge');
 const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
 
 const KNOWN_VERTICALS = [
@@ -84,32 +86,37 @@ async function main() {
   const {ask, close} = makePrompt();
 
   try {
-    // Step 1: CSV path
-    header('1. Pick a CSV');
-    const csvInput = await ask('Path to CSV (relative to repo root or absolute): ');
-    if (!csvInput) {
-      console.log('No CSV provided, exiting.');
+    // Step 1: the document
+    header('1. Pick a document');
+    const input = await ask('File (CSV, Markdown, text, HTML or PDF) or https address: ');
+    if (!input) {
+      console.log('No document given, exiting.');
       return 1;
     }
-    const csvPath = path.isAbsolute(csvInput) ? csvInput : path.resolve(REPO_ROOT, csvInput);
-    if (!fs.existsSync(csvPath)) {
-      console.error(`Not found: ${csvPath}`);
+    const isAddress = /^https?:\/\//i.test(input);
+    const file = isAddress || path.isAbsolute(input) ? input : path.resolve(REPO_ROOT, input);
+    if (!isAddress && !fs.existsSync(file)) {
+      console.error(`Not found: ${file}`);
       return 1;
     }
 
     let docs;
-    let skipped;
+    let skipped = [];
     try {
-      ({docs, skipped} = csvToDocs(fs.readFileSync(csvPath, 'utf8')));
+      if (path.extname(file).toLowerCase() === '.csv') {
+        ({docs, skipped} = csvToDocs(fs.readFileSync(file, 'utf8')));
+      } else {
+        docs = await readDocument(file);
+      }
     } catch (err) {
-      console.error(`CSV parse failed: ${err.message}`);
+      console.error(`Could not read the document: ${err.message}`);
       return 1;
     }
-    console.log(`Parsed ${docs.length} rows; skipped ${skipped.length}.`);
+    console.log(`Read ${docs.length} records and skipped ${skipped.length}.`);
 
     // Step 2: validate in-memory
     header('2. Validate');
-    const errors = validateDocs(docs, path.basename(csvPath));
+    const errors = validateDocs(docs, path.basename(file));
     if (errors.length > 0) {
       console.log(`Validation surfaced ${errors.length} issue(s):`);
       for (const e of errors.slice(0, 20)) console.log(`  - ${e}`);
@@ -138,14 +145,17 @@ async function main() {
     // Step 4: export
     header('4. Export to industry KB');
     const verticals = listVerticals();
-    console.log('Available industries:');
-    verticals.forEach((v, i) => console.log(`  ${i + 1}. ${v}`));
-    console.log(`  ${verticals.length + 1}. <custom path>`);
-    const choice = await ask(`Choose [1-${verticals.length + 1}]: `);
-    const chosenIdx = parseInt(choice, 10) - 1;
+    console.log('Where do these records go?');
+    console.log('  1. This app (src/knowledge)');
+    verticals.forEach((v, i) => console.log(`  ${i + 2}. The ${v} template`));
+    console.log(`  ${verticals.length + 2}. <custom path>`);
+    const choice = (await ask(`Choose [1-${verticals.length + 2}], or press Enter for 1: `)) || '1';
+    const chosenIdx = parseInt(choice, 10) - 2;
     let outDir;
     let chosenVertical = null;
-    if (chosenIdx >= 0 && chosenIdx < verticals.length) {
+    if (chosenIdx === -1) {
+      outDir = APP_KNOWLEDGE_DIR;
+    } else if (chosenIdx >= 0 && chosenIdx < verticals.length) {
       chosenVertical = verticals[chosenIdx];
       outDir = path.join(EXAMPLES_DIR, chosenVertical, 'knowledge');
     } else if (chosenIdx === verticals.length) {
@@ -157,17 +167,31 @@ async function main() {
       return 1;
     }
 
-    const overwriteIfExists = fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0;
-    if (overwriteIfExists) {
-      const ok = await ask(`${outDir} is not empty. Overwrite? [y/N] `);
-      if (!/^y/i.test(ok)) {
-        console.log('Aborted.');
+    const older = fs.existsSync(outDir)
+      ? fs.readdirSync(outDir).filter(name => name.endsWith('.json'))
+      : [];
+    let removeOlder = false;
+    if (older.length > 0) {
+      console.log(`${outDir} has ${older.length} files: ${older.join(', ')}`);
+      const ok = await ask('Replace them (r), add to them (a), or stop (Enter)? ');
+      if (!/^[ra]/i.test(ok)) {
+        console.log('Stopped. No file changed.');
         return 1;
       }
+      removeOlder = /^r/i.test(ok);
     }
-    const byCategory = splitByCategory(docs);
-    const files = exportToDir(byCategory, outDir);
-    console.log(`Wrote ${files.length} file(s) to ${outDir}.`);
+    const written = exportToDir(splitByCategory(docs), outDir).map(out => path.basename(out));
+    if (removeOlder) {
+      for (const name of older) {
+        if (!written.includes(name)) fs.rmSync(path.join(outDir, name));
+      }
+    }
+    console.log(`Wrote ${written.length} file(s) to ${outDir}.`);
+    if (outDir === APP_KNOWLEDGE_DIR) {
+      writeManifest(outDir);
+      console.log('Updated the file list. The app loads these records at its next start. Done.');
+      return 0;
+    }
 
     // Step 5: optional journey run
     header('5. Run journey suite');
@@ -181,10 +205,9 @@ async function main() {
       console.log('No journey runner found; skipping.');
       return 0;
     }
-    const env = {...process.env};
-    if (chosenVertical) env.AIRGAP_INDUSTRY = chosenVertical;
+    const only = chosenVertical ? ['--industry', chosenVertical] : [];
     try {
-      execSync(`node ${runner}`, {cwd: REPO_ROOT, stdio: 'inherit', env});
+      execFileSync(process.execPath, [runner, ...only], {cwd: REPO_ROOT, stdio: 'inherit'});
     } catch {
       console.log('Journey suite failed; review the output above.');
       return 1;

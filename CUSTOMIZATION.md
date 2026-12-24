@@ -167,13 +167,13 @@ statement or a legal notice. When that record is the top result, the app shows i
 Import and check content with these commands.
 
 ```bash
-npm run kb:import -- path/to/knowledge.csv
+npm run kb:import -- help.md prices.csv https://example.com/faq --replace
 npm run kb:validate
 npm run kb:studio
 ```
 
-The CSV columns are `id,category,title,content,keywords,tags`. Keywords and tags use semicolons
-inside one cell. See [`docs/kb-studio.md`](docs/kb-studio.md).
+The importer reads CSV, Markdown, text, HTML, PDF, and `https` pages. `--replace` removes the sample
+documents. See [`docs/kb-studio.md`](docs/kb-studio.md).
 
 ## Prompts and safety
 

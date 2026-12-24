@@ -101,8 +101,18 @@ function csvToDocs(rawText) {
       skipped.push({row: r, reason: 'missing required field (id/category/title/content)'});
       continue;
     }
-    const keywords = get('keywords') ? get('keywords').split(';').map(s => s.trim()).filter(Boolean) : [];
-    const tags = get('tags') ? get('tags').split(';').map(s => s.trim()).filter(Boolean) : [];
+    const keywords = get('keywords')
+      ? get('keywords')
+          .split(';')
+          .map(s => s.trim())
+          .filter(Boolean)
+      : [];
+    const tags = get('tags')
+      ? get('tags')
+          .split(';')
+          .map(s => s.trim())
+          .filter(Boolean)
+      : [];
     docs.push({id, category, title, content, keywords, tags});
   }
   return {docs, skipped};
@@ -174,6 +184,36 @@ function exportToDir(byCategory, outDir) {
   return files;
 }
 
+// Metro bundles only files that code imports, so the app needs this list.
+function writeManifest(knowledgeDir) {
+  const files = fs
+    .readdirSync(knowledgeDir)
+    .filter(name => name.endsWith('.json'))
+    .sort();
+  // A file name can hold a dash or start with a digit. An identifier cannot.
+  const names = files.map((file, i) => {
+    const name = path
+      .basename(file, '.json')
+      .replace(/[^a-zA-Z0-9]+(.)?/g, (_all, next) => (next ? next.toUpperCase() : ''));
+    return /^[a-zA-Z]/.test(name) ? name : `file${i}${name}`;
+  });
+  const imports = files.map((file, i) => `import ${names[i]} from './${file}';`);
+  const content = [
+    '/**',
+    ' * Knowledge Base Manifest (auto-generated)',
+    ' * Run: node scripts/generate-manifest.js',
+    ' */',
+    ...imports,
+    '',
+    'export const knowledgeFiles = {',
+    ...names.map(name => `  ${name},`),
+    '};',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(knowledgeDir, 'manifest.ts'), content);
+  return files;
+}
+
 function summarizeKB(kbDir) {
   const out = {totalDocs: 0, categories: {}, files: 0, bytes: 0};
   if (!fs.existsSync(kbDir)) return out;
@@ -203,6 +243,7 @@ module.exports = {
   validateDocs,
   splitByCategory,
   exportToDir,
+  writeManifest,
   summarizeKB,
   safeFilename,
 };
