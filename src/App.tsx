@@ -206,9 +206,10 @@ export default function App() {
                     onSettings={() => navigation.navigate('Settings')}
                   />
                 );
+                /* eslint-disable react/no-unstable-nested-components --
+                 * The navigator calls these functions, not our render loop, so
+                 * no component changes its type. */
                 return {
-                  // The navigator calls this function, so the component does not change its type.
-                  // eslint-disable-next-line react/no-unstable-nested-components
                   headerTitle: () => <HeaderTitle />,
                   headerRight: () => actions,
                   // iOS 26 puts a light background behind the buttons, and their text is white.
@@ -216,6 +217,7 @@ export default function App() {
                     {type: 'custom', element: actions, hidesSharedBackground: true},
                   ],
                 };
+                /* eslint-enable react/no-unstable-nested-components */
               }}
             />
             <Stack.Screen
