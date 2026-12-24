@@ -15,7 +15,7 @@ import {
 } from '../src/services/safetyLayer';
 import {getAllDocuments} from '../src/knowledge';
 import type {KBDocument} from '../src/types/knowledge';
-import {formatSearchResults} from '../src/utils/promptBuilder';
+import {renderDocs} from '../src/services/demoLlmService';
 
 function record(id: string) {
   const found = getAllDocuments().find(doc => doc.id === id);
@@ -128,12 +128,17 @@ describe.each(templates)('the %s records', template => {
     expect(rejected).toEqual([]);
   });
 
-  it('pass as the default answer, which shows two records', () => {
-    const rejected = records.slice(1).flatMap((doc, i) => {
-      const found = [records[i], doc];
-      const {issues} = checkGrounding(formatSearchResults(found), found);
-      return issues.length > 0 ? [`${records[i].id} and ${doc.id}: ${issues}`] : [];
-    });
+  it('pass as the default answer, also when it shows two records', () => {
+    // "The fee is PHP 10." must not run on into the title of the next record.
+    const endsInNumber = records.filter(({content}) => /\b\d{1,2}\.\s*$/.test(content));
+    const rejected = [records[0], ...endsInNumber].flatMap(first =>
+      records.flatMap(second => {
+        if (first === second) return [];
+        const found = [first, second];
+        const {issues} = checkGrounding(renderDocs(found), found);
+        return issues.length > 0 ? [`${first.id} and ${second.id}: ${issues}`] : [];
+      }),
+    );
     expect(rejected).toEqual([]);
   });
 

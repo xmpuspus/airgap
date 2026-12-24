@@ -274,8 +274,9 @@ export function sentencesOf(text: string): string[] {
   for (const part of parts) {
     open += part;
     const body = open.trimEnd();
-    const closed = /\n\s*$/.test(open) || (/[.!?]$/.test(body) && open.length > body.length);
-    if (closed && !ABBREVIATION.test(body)) {
+    const lineEnds = /\n\s*$/.test(open);
+    const closed = /[.!?]$/.test(body) && open.length > body.length && !ABBREVIATION.test(body);
+    if (lineEnds || closed) {
       sentences.push(open);
       open = '';
     }
