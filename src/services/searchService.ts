@@ -90,7 +90,17 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
 
   mapped = applyNegationFilter(mapped, negatedTerms);
   mapped = applyCategoryBoost(mapped, query);
-  mapped = reRankResults(mapped, query);
+
+  const order = valueOrder(query);
+  if (order) {
+    const ranked = applyNegationFilter(rankCatalogue(searchQuery, order), negatedTerms);
+    // The keyword score stays on the record for the confidence check.
+    const score = (results[0] as unknown as {score?: number} | undefined)?.score;
+    mapped =
+      ranked.length > 0
+        ? ranked.map(doc => ({...doc, metadata: {...doc.metadata, score}}))
+        : sortByValue(mapped, order.getValue, order.direction);
+  }
 
   return mapped.slice(0, topK);
 }
@@ -161,21 +171,55 @@ function sortByValue(
   });
 }
 
-function reRankResults(results: KBDocument[], query: string): KBDocument[] {
-  if (results.length <= 1) return results;
-  const lower = query.toLowerCase();
+interface ValueOrder {
+  getValue: (doc: KBDocument) => number | null;
+  direction: 'asc' | 'desc';
+}
 
-  if (PRICE_ASC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, doc => getNumericMeta(doc, 'price'), 'asc');
-  }
+function valueOrder(query: string): ValueOrder | null {
+  const lower = query.toLowerCase();
+  const price = (doc: KBDocument) => getNumericMeta(doc, 'price');
+  if (PRICE_ASC_KEYWORDS.some(kw => lower.includes(kw))) return {getValue: price, direction: 'asc'};
   if (PRICE_DESC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, doc => getNumericMeta(doc, 'price'), 'desc');
+    return {getValue: price, direction: 'desc'};
   }
   if (SPEED_DESC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, parseSpeed, 'desc');
+    return {getValue: parseSpeed, direction: 'desc'};
   }
+  return null;
+}
 
-  return results;
+// Words that say how to sort, or that carry no topic.
+const NOT_A_TOPIC = new Set(
+  [...PRICE_ASC_KEYWORDS, ...PRICE_DESC_KEYWORDS, ...SPEED_DESC_KEYWORDS]
+    .join(' ')
+    .concat(
+      ' a an and are can do does for give have i in is it me my of offer on one ones please show',
+    )
+    .concat(
+      ' tell that the there to us want what whats which with you your best price prices about',
+    )
+    .split(' '),
+);
+
+function topicWords(text: string): string[] {
+  return normalizeKeyword(text)
+    .split(' ')
+    .filter(word => word && !NOT_A_TOPIC.has(word))
+    .map(word => (word.length > 3 ? word.replace(/s$/, '') : word));
+}
+
+// Every record with a value whose text has each topic word of the question.
+function rankCatalogue(query: string, {getValue, direction}: ValueOrder): KBDocument[] {
+  const wanted = topicWords(query);
+  const fits = getAllDocuments().filter(doc => {
+    if (getValue(doc) === null) return false;
+    const words = new Set(
+      topicWords([doc.category, doc.title, doc.content, ...doc.keywords, ...doc.tags].join(' ')),
+    );
+    return wanted.every(word => words.has(word));
+  });
+  return sortByValue(fits, getValue, direction);
 }
 
 function getNumericMeta(doc: KBDocument, field: string): number | null {
@@ -192,9 +236,9 @@ function parseSpeed(doc: KBDocument): number | null {
   const speed = doc.metadata?.speed;
   if (typeof speed === 'number') return speed;
   if (typeof speed === 'string') {
-    // Extract numeric part from "100 Mbps", "50Mbps" etc.
-    const match = speed.match(/(\d+)/);
-    return match ? parseInt(match[1], 10) : null;
+    // "100 Mbps", "50Mbps" and "1 Gbps" all become a number of megabits.
+    const match = speed.match(/(\d+(?:\.\d+)?)\s*(g)?/i);
+    return match ? parseFloat(match[1]) * (match[2] ? 1000 : 1) : null;
   }
   return null;
 }

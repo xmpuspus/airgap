@@ -8,8 +8,6 @@ import {
   TouchableOpacity,
   Text,
   Animated,
-  RefreshControl,
-  Alert,
 } from 'react-native';
 import type {NativeScrollEvent, NativeSyntheticEvent} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -25,7 +23,7 @@ import {SourceDrawerProvider} from '../hooks/useSourceDrawer';
 import {EmptyState} from '../components/chat/EmptyState';
 import {useChat} from '../hooks/useChat';
 import {useConnectivity} from '../hooks/useConnectivity';
-import {processMessage, clearConversationHistory} from '../services/orchestrator';
+import {processMessage} from '../services/orchestrator';
 import {llmService} from '../services/llmService';
 import {getMode} from '../services/llmRouter';
 import {modelManager} from '../services/modelManager';
@@ -284,27 +282,6 @@ export function ChatScreen(_props: Props) {
     [showScrollButton],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(() => {
-    setIsRefreshing(true);
-    Alert.alert('Clear conversation?', 'This will remove all messages and start fresh.', [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-        onPress: () => setIsRefreshing(false),
-      },
-      {
-        text: 'Clear',
-        style: 'destructive',
-        onPress: () => {
-          clearConversationHistory();
-          setIsRefreshing(false);
-        },
-      },
-    ]);
-  }, []);
-
   const latestBotMessage = useMemo(() => {
     return messages.find(m => m.user._id === 'bot');
   }, [messages]);
@@ -367,13 +344,6 @@ export function ChatScreen(_props: Props) {
           keyboardDismissMode="interactive"
           onScroll={handleScroll}
           scrollEventThrottle={100}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={handleRefresh}
-              tintColor={COLORS.textSecondary}
-            />
-          }
           ListHeaderComponent={
             <View style={styles.listHeader}>
               {isTyping && <TypingIndicator />}
