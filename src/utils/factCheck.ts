@@ -146,16 +146,29 @@ export function readFacts(text: string): Fact[] {
   return facts.sort((a, b) => a.at - b.at).map(({at: _at, ...fact}) => fact);
 }
 
-// "4G", "5G", "S20" and "2nd" name a thing and state no quantity. "PHP500" is a price.
+// "4G", "5G" and "S20" name a thing and state no quantity. "PHP500" is a price.
 function dropNamesWithDigits(text: string): string {
   return text.replace(
-    /\b(?!(?:php|usd|eur|gbp|p(?=\d\d))\d)(?:[a-z]+\d+[a-z]*|\d+(?:g|st|nd|rd|th|x))\b/gi,
+    /\b(?!(?:php|usd|eur|gbp|p(?=\d\d))\d)(?:[a-z]+\d+[a-z]*|\d+(?:g|x))\b/gi,
     match => ' '.repeat(match.length),
   );
 }
 
 export function factsOf(text: string): Fact[] {
-  return readFacts(dropNamesWithDigits(text));
+  // "By the 25th" states the number 25.
+  return readFacts(dropNamesWithDigits(text.replace(/\b(\d+)(?:st|nd|rd|th)\b/gi, '$1')));
+}
+
+// Words that state a price or a day without a number.
+const VALUE_WORD =
+  /\b(free|complimentary|waived|nothing|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)s?\b/gi;
+
+// "Mon" and "Monday" get the same key.
+function valueWords(text: string): Array<{raw: string; key: string}> {
+  return [...text.matchAll(VALUE_WORD)].map(([raw]) => ({
+    raw,
+    key: raw.slice(0, 3).toLowerCase(),
+  }));
 }
 
 const FACT_NAME: Record<Fact['kind'], string> = {
@@ -176,6 +189,7 @@ export interface FactIndex {
   prices: Map<string, Array<Pick<Fact, 'currency' | 'rate'> & {sentence: string}>>;
   numbers: Set<string>;
   questionNumbers: Set<string>;
+  valueWords: Set<string>;
 }
 
 export function indexFacts(recordText: string, question = ''): FactIndex {
@@ -184,6 +198,7 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     prices: new Map(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
+    valueWords: new Set(valueWords(recordText).map(word => word.key)),
   };
   // A record that says "two valid IDs" supports "2 valid IDs".
   SMALL_NUMBERS.forEach((word, i) => {
@@ -237,6 +252,11 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
       issues.push(
         `${FACT_NAME[fact.kind]} "${fact.raw}" is not present in the retrieved knowledge base`,
       );
+    }
+  }
+  for (const {raw, key} of valueWords(answer)) {
+    if (!index.valueWords.has(key)) {
+      issues.push(`"${raw}" is not present in the retrieved knowledge base`);
     }
   }
   return issues;
@@ -311,7 +331,7 @@ function claimWords(text: string): string[] {
     .map(stem);
 }
 
-const NEGATION = /\b(?:no|not|never|without|cannot|none|nor|neither)\b|n't\b/g;
+const NEGATION = /\b(?:no|not|never|without|cannot|none|nor|neither)\b|\bnon-|n't\b/g;
 const CLAUSE = /[;:—()]|,\s+(?=(?:and|but|or|so|then|you|we|it)\b)/;
 // "I have no record of that" states a gap in the records and no fact.
 const NO_RECORD =

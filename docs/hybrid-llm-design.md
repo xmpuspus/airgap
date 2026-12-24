@@ -70,7 +70,8 @@ operator changes the mode.
 
 `llm.answerStyle` is `"records"` by default. The resolver then uses only the document provider in every
 mode, and the app shows each approved record as written. Set it to `"reworded"` to use the provider
-list below. The mode still controls backend actions, sync, and record dates in both styles.
+list below. Demo mode sets the record date in both styles. The mode does not control backend actions or
+sync. The `backend` section does.
 
 ## Operating modes
 

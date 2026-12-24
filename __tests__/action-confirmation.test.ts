@@ -34,9 +34,14 @@ jest.mock('../src/services/backendConnector', () => ({
 
 import {config} from '../src/config/loader';
 import {connectivityService} from '../src/services/connectivityService';
+import {conversationStore} from '../src/services/conversationStore';
 import {deleteAllUserData} from '../src/services/dataDeletionService';
 import {offlineQueue} from '../src/services/offlineQueue';
-import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
+import {
+  clearConversationHistory,
+  processMessage,
+  waitingQuestion,
+} from '../src/services/orchestrator';
 import type {ToolDefinition} from '../src/services/tools';
 
 function setOnline(online: boolean) {
@@ -128,6 +133,14 @@ describe('a request that changes something', () => {
     ]);
   });
 
+  it('gives the open question again, so another message cannot take its yes', async () => {
+    expect(waitingQuestion()).toBeNull();
+    const asked = await processMessage('change my plan to 999');
+    expect(waitingQuestion()).toEqual({text: asked.text, suggestedReplies: asked.suggestedReplies});
+    await processMessage('no');
+    expect(waitingQuestion()).toBeNull();
+  });
+
   it('puts nothing in the outbox before a yes', async () => {
     setOnline(false);
     await processMessage('change my plan to 999');
@@ -159,7 +172,9 @@ describe('a request that changes something', () => {
 
   it('drops the request when the person deletes all data', async () => {
     await processMessage('change my plan to 999');
+    expect(conversationStore.load().turns).not.toEqual([]);
     await deleteAllUserData();
+    expect(conversationStore.load().turns).toEqual([]);
     await processMessage('yes');
     expect(mockCalls).toEqual([]);
   });

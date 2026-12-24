@@ -67,8 +67,7 @@ export async function runBackendAction(
       return {data: {...r}, summary: r.message};
     }
     case 'outage_check':
-    case 'checkOutage':
-    case 'reportOutage': {
+    case 'checkOutage': {
       const r = await backend.checkOutage(undefined, options);
       return {data: {...r}, summary: r.message};
     }
@@ -118,10 +117,13 @@ class OfflineQueueService {
     if (!this.loaded) {
       this.loaded = true;
       // A record still marked processing at the first load lost its call when
-      // the app stopped, so it runs again on the next cycle.
-      const stranded = queue.filter(record => record.status === 'processing');
-      for (const record of stranded) record.status = 'pending';
-      if (stranded.length > 0) this.saveQueue(queue);
+      // the app stopped, so it runs again on the next cycle. Older versions saved
+      // a request without asking, so theirs waits for a tap on Retry.
+      for (const record of queue) {
+        if (record.status !== 'processing' && record.status !== 'pending') continue;
+        record.status = record.confirmed ? 'pending' : 'failed';
+      }
+      this.saveQueue(queue);
     }
     return queue;
   }
@@ -147,6 +149,7 @@ class OfflineQueueService {
       query,
       createdAt: Date.now(),
       status: 'pending',
+      confirmed: true,
       retryCount: 0,
       chatMessageId,
     };
@@ -246,6 +249,7 @@ class OfflineQueueService {
     const maxRetries = config.queue?.maxRetries ?? 3;
     if (action.retryCount >= maxRetries) throw new Error('queue_retry_limit');
     action.status = 'pending';
+    action.confirmed = true;
     delete action.errorCode;
     delete action.errorMessage;
     this.saveQueue(queue);

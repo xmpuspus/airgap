@@ -28,6 +28,7 @@ import {
   indexFacts,
   indexStatements,
   reordersValues,
+  sentencesOf,
   unsupportedStatements,
   unsupportedValues,
   type FactIndex,
@@ -179,12 +180,12 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const MONTH_NAME =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?' +
   '|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
-// 2026-04-15, 15/04/2026, April 15, Apr. 15, 2026, 15 April 2026
+// 2026-04-15, 15/04/2026, April 15, Apr. 15th, 2026, 15 April 2026, 15th of April
 const DATE_RE = new RegExp(
   '\\b(?:(\\d{4})-(\\d{2})-(\\d{2})' +
     '|(\\d{1,2})/(\\d{1,2})/(\\d{2,4})' +
-    `|(${MONTH_NAME})\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?` +
-    `|(\\d{1,2})\\s+(${MONTH_NAME})(?:,?\\s+(\\d{4}))?)\\b`,
+    `|(${MONTH_NAME})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?` +
+    `|(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_NAME})(?:,?\\s+(\\d{4}))?)\\b`,
   'gi',
 );
 
@@ -333,6 +334,8 @@ interface GroundingSources {
   known: Set<string>;
   text: string;
   facts: FactIndex;
+  /** The facts of each record alone. */
+  recordFacts: FactIndex[];
   statements: StatementIndex;
 }
 
@@ -340,10 +343,10 @@ function groundingSources(
   retrievedDocs: KBDocument[],
   question: string | undefined,
 ): GroundingSources {
-  const corpus = retrievedDocs
-    .map(d => [d.title, d.content, d.metadata?.source ?? ''].join('\n'))
-    .join('\n');
+  const texts = retrievedDocs.map(d => [d.title, d.content, d.metadata?.source ?? ''].join('\n'));
+  const corpus = texts.join('\n');
   const text = markDates(corpus);
+  const contact = `${brand.website ?? ''} ${brand.hotline}`;
   const extraWords = [
     ...retrievedDocs.flatMap(d => [...(d.keywords ?? []), ...(d.tags ?? [])]),
     question ?? '',
@@ -359,7 +362,8 @@ function groundingSources(
     ]),
     known: knownWordKeys(retrievedDocs, question),
     text,
-    facts: indexFacts(`${text}\n${brand.website ?? ''} ${brand.hotline}`, question),
+    facts: indexFacts(`${text}\n${contact}`, question),
+    recordFacts: texts.map(record => indexFacts(`${markDates(record)}\n${contact}`, question)),
     statements: indexStatements(text, extraWords),
   };
 }
@@ -368,6 +372,7 @@ function groundingSources(
 function plainText(answer: string): string {
   return answer
     .replace(/^[ \t]*[*•-][ \t]+/gm, '')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
     .replace(/\*\*(?=[\p{L}"“(])/gu, '')
     .replace(/([\p{L}.:)!?”"])\*\*/gu, '$1');
 }
@@ -388,7 +393,14 @@ function checkSources(
   // Amounts, quantities, codes, phone numbers and links. Each needs the same
   // value and unit in a record, so "PHP 30" does not pass on "30GB".
   if (rules.forbidUnsourcedAmounts !== false) {
-    issues.push(...unsupportedValues(marked, sources.facts));
+    const unsupported = unsupportedValues(marked, sources.facts);
+    issues.push(...unsupported);
+    // "Plan 999 costs PHP 1,499" takes its price from the record of another plan.
+    const mixes = (sentence: string) =>
+      sources.recordFacts.every(facts => unsupportedValues(sentence, facts).length > 0);
+    if (unsupported.length === 0 && sentencesOf(marked).some(mixes)) {
+      issues.push('A sentence mixes the values of two records');
+    }
     if (reordersValues(marked, sources.text)) {
       issues.push('Values appear in a different order than in the retrieved knowledge base');
     }

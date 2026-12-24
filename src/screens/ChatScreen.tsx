@@ -181,7 +181,10 @@ export function ChatScreen(_props: Props) {
   const [modelReady, setModelReady] = useState(llmService.isLoaded());
 
   useEffect(
-    () => startOutboxSender(text => addBotMessage(text, {source: 'system'})),
+    () =>
+      startOutboxSender((text, suggestedReplies) =>
+        addBotMessage(text, {source: 'system', suggestedReplies}),
+      ),
     [addBotMessage],
   );
 

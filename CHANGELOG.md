@@ -11,7 +11,8 @@ minor releases.
 - A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
   works offline. You can paste your own FAQ and ask questions about it.
 - Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
-  reworded questions, up from 17. It also refused 32 of 42 questions about other topics, up from 0.
+  reworded questions, up from 12. It also refused 32 of 42 questions about other topics, up from 0.
+  `npm run search:measure` repeats the test.
 - A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
   marks a lookup that can go without one.
 - A check of each amount, date, count, and sentence in model text against the retrieved records.
@@ -170,7 +171,11 @@ minor releases.
 - `npm run kb:import` and KB Studio add records to a file that is there. Before, an import could overwrite
   it, or save the same record ID twice, and the app then did not start.
 - The app sends its saved requests when the connection is back, and adds the reply to the chat. Before, it
-  said that it would, but only the Retry button sent them.
+  said that it would, but only the Retry button sent them. A request that an older version saved waits for
+  a tap on Retry, because that version did not ask for a yes.
+- "Report a power outage" and "Report a water outage" send the report to the backend, as `executeAction`
+  with the person's words. Before, the app only read the list of outages.
+- `features.offlineQueue: false` also stops the app from saving a request. Before, it only hid the Outbox.
 - The outbox keeps a request that arrives while it sends another one. Before, the app lost it. A person can
   now also remove a request that waits.
 - The first screen scrolls below the status bar on Android 15.

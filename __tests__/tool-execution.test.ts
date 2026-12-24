@@ -20,7 +20,7 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => mockBackend,
 }));
 
-import {brand} from '../src/config/loader';
+import {brand, config} from '../src/config/loader';
 import {connectivityService} from '../src/services/connectivityService';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {executeTool, type ToolDefinition} from '../src/services/tools';
@@ -58,6 +58,8 @@ describe('tool execution', () => {
     'lookupFlightStatus',
     'checkPolicyStatus',
     'checkBillStatus',
+    // A report must reach the operator with the words of the person.
+    'reportOutage',
   ])('sends %s to executeAction instead of the outage check', async method => {
     const result = await executeTool(tool({name: method}), QUERY);
 
@@ -66,8 +68,8 @@ describe('tool execution', () => {
     expect(result.summary).toBe('Appointment booked.');
   });
 
-  it.each(['checkOutage', 'reportOutage'])('keeps %s on the outage check', async method => {
-    const result = await executeTool(tool({name: method}), 'Is there an outage');
+  it('keeps checkOutage on the outage check', async () => {
+    const result = await executeTool(tool({name: 'checkOutage'}), 'Is there an outage');
 
     expect(mockBackend.checkOutage).toHaveBeenCalled();
     expect(mockBackend.executeAction).not.toHaveBeenCalled();
@@ -114,6 +116,19 @@ describe('tool execution', () => {
     expect(result.summary).toBe(
       `I could not complete that request right now. Please try again later or call ${brand.hotline}.`,
     );
+  });
+
+  it('saves no request when the operator turned the outbox off', async () => {
+    config.features.offlineQueue = false;
+    setOnline(false);
+    const change = await executeTool(tool({stateChanging: true}), QUERY);
+    const lookup = await executeTool(tool({name: 'checkBalance', stateChanging: false}), 'balance');
+    config.features.offlineQueue = true;
+
+    expect([change.ok, change.error]).toEqual([false, 'offline_not_eligible']);
+    expect(change.summary).toContain('requires an internet connection');
+    expect(offlineQueue.getQueue()).toEqual([]);
+    expect(lookup.ok).toBe(true);
   });
 
   it('replays a queued tool with the backend method it uses online', async () => {

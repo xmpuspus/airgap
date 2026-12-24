@@ -46,6 +46,13 @@ describe('packaged template', () => {
       ]) {
         await expect(fsp.access(path.join(templateRoot, relativePath))).resolves.toBeUndefined();
       }
+      for (const relativePath of [
+        'scripts/measure-search.mjs',
+        'validation/search-questions.json',
+        'validation/reworded-answers.json',
+      ]) {
+        await expect(fsp.access(path.join(templateRoot, relativePath))).rejects.toThrow();
+      }
     } finally {
       await fsp.rm(sentinel, {force: true});
     }

@@ -74,6 +74,21 @@ test('says that search by words continues when the model does not start', async 
   expect(textOf(tree)).toContain('Delete search model');
 });
 
+test('the model starts when the download ends after the person left the screen', async () => {
+  let finish: () => void = () => undefined;
+  mockManager.downloadModel.mockReturnValue(
+    new Promise(resolve => (finish = () => resolve(undefined))),
+  );
+  const tree = await render();
+  await act(async () => {
+    tree.root.findByType(TouchableOpacity).props.onPress();
+  });
+  await act(async () => tree.unmount());
+  expect(mockPrepare).not.toHaveBeenCalled();
+  await act(async () => finish());
+  expect(mockPrepare).toHaveBeenCalledTimes(1);
+});
+
 test('shows a download that another screen started', async () => {
   mockManager.isDownloading.mockReturnValue(true);
   mockManager.downloadModel.mockImplementation(async onProgress => {

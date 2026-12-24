@@ -45,8 +45,7 @@ answer appears one whole sentence at a time, after that sentence passes.
 
 First, an empty retrieval returns `low_confidence`. A `confidenceThreshold` above 0 also refuses a
 weak keyword match. The default is 0, because the keyword score does not separate a wrong topic from
-a right one. In a test with 42 off-topic questions, a threshold that kept 95% of correct answers
-refused 4 of them.
+a right one. [Search by meaning](../CUSTOMIZATION.md#search-by-meaning) refuses most of the wrong topics.
 
 Second, `checkGrounding(answer, retrievedDocs)` looks for unsourced currency amounts and dates.
 Each currency-tagged number and each recognized date in the answer must appear in the retrieved
@@ -64,7 +63,8 @@ names.
 
 Fourth, the value check reads each quantity, dial code, phone number, time, and link. The record
 must have the same value with the same unit, so `PHP 30` does not pass because the record says
-`30GB`. Two values in the opposite order to the record also fail.
+`30GB`. Two values in the opposite order to the record also fail. So does a sentence that takes the
+values of two records, or that says "free" or a weekday that the record does not have.
 
 Fifth, the statement check compares each sentence with the record sentence that it restates. It
 fails a sentence that adds or drops "not", swaps "before" and "after", or leaves out an item that
