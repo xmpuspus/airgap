@@ -74,6 +74,9 @@ const airgap = createAirgap({
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({action, text, requestId}),
     });
+    // A gateway timeout does not tell whether your backend has the request.
+    if (response.status === 504)
+      throw Object.assign(new Error('No answer'), {name: 'TimeoutError'});
     if (!response.ok) throw new Error('The server refused the request');
     return (await response.json()).message;
   },
