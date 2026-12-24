@@ -70,5 +70,7 @@ export function toConfig(options: AirgapOptions) {
     support: [],
     backend: {type: 'mock'},
     llm: {mode: 'offline-only', answerStyle: 'records'},
+    // Only a call of retry() sends a failed request again, so it needs no limit.
+    queue: {maxRetries: Infinity},
   };
 }

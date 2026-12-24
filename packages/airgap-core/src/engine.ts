@@ -95,6 +95,10 @@ const airgap: Airgap = {
   ask,
   outbox,
   sendOutbox,
+  retry(id) {
+    if (outbox().some(item => item.id === id && item.status === 'failed')) offlineQueue.retry(id);
+  },
+  remove: id => offlineQueue.remove(id),
   setRecords(records) {
     replaceKnowledgeFromBundle(
       JSON.stringify({files: {'records.json': JSON.stringify(toDocuments(records))}}),

@@ -95,6 +95,10 @@ export interface Airgap {
   outbox(): OutboxItem[];
   /** Sends the waiting requests. Call it when the connection is back. */
   sendOutbox(): Promise<Array<{id: string; action: string; reply: string}>>;
+  /** Puts a failed request back in the line. The next `sendOutbox()` sends it. */
+  retry(id: string): void;
+  /** Removes a request from the outbox, unless it is on its way. */
+  remove(id: string): void;
   /** Replaces all records. */
   setRecords(records: AirgapRecord[]): void;
   /** Reads all records with the embedding function. Until then, search uses words. */

@@ -129,8 +129,44 @@ test('a failed send stays in the outbox', async () => {
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
   online = true;
+  const status = () => airgap.outbox().map(item => item.status);
+  // A person can try again as often as needed.
+  for (let i = 0; i < 5; i++) {
+    assert.deepEqual(await airgap.sendOutbox(), []);
+    assert.deepEqual(status(), ['failed']);
+    airgap.retry(airgap.outbox()[0].id);
+    assert.deepEqual(status(), ['waiting']);
+  }
+  airgap.retry('another-id');
+  airgap.remove('another-id');
+  assert.deepEqual(status(), ['waiting']);
+  airgap.remove(airgap.outbox()[0].id);
+  assert.deepEqual(status(), []);
+});
+
+test('a send that breaks with the connection waits for the next one', async () => {
+  let online = false;
+  const airgap = createAirgap({
+    ...base,
+    isOnline: () => online,
+    send: async () => {
+      if (sends++ > 0) return 'Order 7 is cancelled.';
+      online = false;
+      throw new Error('Network request failed');
+    },
+  });
+  let sends = 0;
+  await airgap.ask('cancel my order');
+  await airgap.ask('yes');
+  online = true;
   assert.deepEqual(await airgap.sendOutbox(), []);
-  assert.equal(airgap.outbox().length, 1);
+  assert.deepEqual(
+    airgap.outbox().map(({status}) => status),
+    ['waiting'],
+  );
+  online = true;
+  const [result] = await airgap.sendOutbox();
+  assert.equal(result.reply, 'Order 7 is cancelled.');
 });
 
 test('two instances do not share records or requests', async () => {

@@ -82,7 +82,9 @@ const airgap = createAirgap({
 
 - Keywords pick the action. Set `changesSomething: false` only for a lookup, because a lookup goes out at once.
 - Your backend must check who the person is. The package does not sign anyone in.
-- Call `airgap.sendOutbox()` when the connection is back. A failed request stays in the outbox.
+- Call `airgap.sendOutbox()` when the connection is back.
+- If your backend refuses a request, it stays in `airgap.outbox()` as `failed`. Offer the person
+  `airgap.retry(id)` and then `sendOutbox()`, or `airgap.remove(id)`.
 - A request from the outbox has a `requestId`. Use it to ignore a repeat of the same request.
 
 `storage` can be any storage that answers at once: `expo-sqlite/localStorage`, MMKV, or the browser's
