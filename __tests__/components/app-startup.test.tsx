@@ -2,8 +2,14 @@ import React from 'react';
 import {Text} from 'react-native';
 import {act, create} from 'react-test-renderer';
 
-jest.mock('@react-navigation/native', () => ({NavigationContainer: () => null}));
-jest.mock('@react-navigation/native-stack', () => ({createNativeStackNavigator: () => ({})}));
+const mockNavigator = jest.fn((_props: any) => null);
+jest.mock('@react-navigation/native', () => ({NavigationContainer: ({children}: any) => children}));
+jest.mock('@react-navigation/native-stack', () => ({
+  createNativeStackNavigator: () => ({
+    Navigator: (props: any) => mockNavigator(props),
+    Screen: () => null,
+  }),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({children}: any) => children,
 }));
@@ -15,7 +21,9 @@ jest.mock('../../src/services/syncService', () => ({
   stopSyncScheduler: jest.fn(),
   loadBundleIntoKnowledge: jest.fn(async () => undefined),
 }));
-jest.mock('../../src/services/modelManager', () => ({modelManager: {checkForUpdate: jest.fn()}}));
+jest.mock('../../src/services/modelManager', () => ({
+  modelManager: {checkForUpdate: jest.fn(async () => undefined)},
+}));
 jest.mock('../../src/services/telemetry', () => ({startTelemetryFlusher: jest.fn()}));
 jest.mock('../../src/services/secureStorage', () => ({
   initializeSecureStorage: jest.fn(async () => {
@@ -31,6 +39,18 @@ jest.mock('../../src/components/common/StalenessChip', () => ({StalenessChip: ()
 
 import App from '../../src/App';
 import {brand} from '../../src/config/loader';
+import {getSecureStore, initializeSecureStorage} from '../../src/services/secureStorage';
+
+test('the clock is light on the dark top of each screen', async () => {
+  jest.mocked(initializeSecureStorage).mockResolvedValueOnce(undefined as never);
+  jest.mocked(getSecureStore).mockReturnValue({getBoolean: () => true} as never);
+  let tree: ReturnType<typeof create>;
+  await act(async () => {
+    tree = create(<App />);
+  });
+  expect(mockNavigator.mock.calls.at(-1)?.[0].screenOptions.statusBarStyle).toBe('light');
+  act(() => tree.unmount());
+});
 
 test('names the configured app in the startup error', async () => {
   const original = brand.name;

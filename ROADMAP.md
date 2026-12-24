@@ -34,7 +34,7 @@ release evidence exists.
 ## Release gates for platform-native providers
 
 - Run Apple Foundation Models on at least one named eligible physical iPhone.
-- Run Android Prompt API beta2 on at least one named supported physical Android
+- Run Android Prompt API 1.0.0 on at least one named supported physical Android
   device with a locked bootloader.
 - Measure grounded answer quality, refusals, cancellation, long-context fallback,
   latency, memory, quota behavior, background handling, and model downloads.

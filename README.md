@@ -53,7 +53,7 @@ built-in document answers. Capture details are in [`demo/recordings.json`](demo/
 
 Install these tools first.
 
-- Node.js 22.18 or newer
+- Node.js 22.18 or newer. React Native does not support Node 23, 24.0 to 24.2, or 25.
 - JDK 17
 - Android SDK 37, with build tools 37.0.0 and NDK 28.2.13676358
 - An Android emulator that is running, or a phone with USB debugging
@@ -340,7 +340,7 @@ shows the answer source, publisher, and checked date on the answer card.
 | Joint and iOS GIFs        | Android 15 emulator + iOS 26.4 simulator | Readiness, UI, and cited answers                                       | Physical native providers                          |
 | Fresh Android GIF         | Android 15 emulator                      | Answer, queue, Outbox, and privacy checked                             | Android system AI or physical-device behavior      |
 | Eight industry GIFs       | Android 15 emulator                      | Fixture-specific onboarding, answer, and sources checked               | Production data, actions, approvals, or compliance |
-| iOS native compile        | Generic iOS Simulator                    | Foundation Models bridge compiles                                      | Eligible physical-device runtime                   |
+| iOS app check             | iPhone simulator in CI                   | The app starts, answers, and asks before it sends                      | Eligible physical-device runtime                   |
 | Android debug compile     | Android app, min SDK 24                  | ML Kit 1.0.0 bridge compiles                                           | Supported AICore device runtime                    |
 | iOS provider scenario     | iOS 26.4 simulator                       | Native bridge, routing, answer, provenance, and UI                     | Apple model output or physical-device behavior     |
 | Android provider scenario | Android 15 emulator                      | Native bridge, routing, answer, provenance, and UI                     | AICore or Gemini Nano model output                 |

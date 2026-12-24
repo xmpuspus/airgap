@@ -6,7 +6,7 @@
   "repository": "https://github.com/xmpuspus/airgap",
   "license": "MIT",
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^22.18.0 || ^24.3.0 || >=26.0.0"
   },
   "keywords": [
     "air-gapped",

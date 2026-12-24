@@ -3,7 +3,9 @@ buildscript {
         buildToolsVersion = "37.0.0"
         minSdkVersion = 24
         compileSdkVersion = 37
-        targetSdkVersion = 37
+        // Android 17 blocks servers on the local network for an app that targets 37, until the
+        // person allows it. This app does not ask for that permission.
+        targetSdkVersion = 36
         ndkVersion = "28.2.13676358"
         kotlinVersion = "2.3.21"
     }

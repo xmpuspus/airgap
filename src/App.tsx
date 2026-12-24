@@ -171,6 +171,8 @@ export default function App() {
               headerTintColor: COLORS.textInverse,
               headerTitleStyle: {fontWeight: '600'},
               headerShadowVisible: false,
+              // On iOS the clock follows the navigator, and each screen is dark at the top.
+              statusBarStyle: 'light',
             }}>
             <Stack.Screen name="Onboarding" options={{headerShown: false}}>
               {(props: any) => <OnboardingScreen {...props} onComplete={completeOnboarding} />}
