@@ -130,6 +130,11 @@ jobs:
       - run: npm run providers:swift:test
       - run: bundle exec pod install
         working-directory: ios
+      # Lets a maintainer without a Mac commit the lock file after an upgrade.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: podfile-lock
+          path: ios/Podfile.lock
       - run: >-
           xcodebuild -workspace ios/Airgap.xcworkspace -scheme Airgap
           -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
