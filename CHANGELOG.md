@@ -92,8 +92,12 @@ minor releases.
   - Install Android SDK 37, build tools 37.0.0, and NDK 28.2.13676358. The app still targets SDK 36.
   - Use Node 22.18 or newer, but not Node 23, 24.0 to 24.2, or 25.
   - Make a new app with `create-airgap-bot`, because the packages and both native projects changed.
-  - Copy your `airgap.config.json`, `src/knowledge`, images, and own code into the new app.
-  - Run `npm install` and `npm run generate-manifest`, and then `bundle exec pod install` in `ios`.
+  - Delete the `.json` files in `src/knowledge` of the new app, and copy yours there. Keep its `index.ts`.
+  - Copy your `airgap.config.json`, images, and own code into the new app.
+  - Set your old application ID, bundle ID, and signing key, and a higher version number. If you do not,
+    the new build cannot update the installed app.
+  - Run `npm install` and `npm run generate-manifest`.
+  - For iOS, run `bundle install`, and then `bundle exec pod install` in `ios`.
   - Put your own iOS launch code into `SceneDelegate.swift`, not into `AppDelegate.swift`.
   - Check your own Android screens. The app now draws behind the system bars.
 - Moved the Android system AI bridge from the beta to ML Kit Prompt API 1.0.0.
@@ -110,8 +114,8 @@ minor releases.
 - A short new question such as "gift cards" no longer gets the record of the question before it.
 - "Is it free?" and "How do I apply?" stay on the record that the app showed last. Before, a new search
   could change to another record.
-- After a time limit or a lost connection, the app says that a change can still go through. Before, it
-  asked the person to try again, and the backend could do the change twice.
+- After a time limit, a lost connection, or a gateway error, the app says that a change can still go
+  through. Before, it asked the person to try again, and the backend could do the change twice.
 - On an iPhone, the header shows the bot name and the status. The company name did not fit next to them.
 - "Thanks" after an answer gets a reply. Before, the app said that it did not find a record.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0

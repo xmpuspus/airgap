@@ -3,6 +3,9 @@ import {isGovernmentDomain} from './actionQueueTypes';
 import {getAccessToken} from './authProvider';
 import type {BundleManifest} from './bundleVerifier';
 
+/** A gateway sends these when it lost the reply, so it does not know if the service did the work. */
+const LOST_REPLY = new Set([502, 504, 524]);
+
 export interface BalanceResponse {
   balance: string;
   data: string;
@@ -193,8 +196,7 @@ export class RestBackendConnector implements BackendConnector {
     return this.authorizedFetch(url, init, async res => {
       if (!res.ok) {
         const refused = new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
-        // A gateway that stops waiting does not know if the service did the work.
-        if (res.status === 504) refused.name = 'TimeoutError';
+        if (LOST_REPLY.has(res.status)) refused.name = 'LostReplyError';
         throw refused;
       }
       const contentType = res.headers.get('content-type') ?? '';

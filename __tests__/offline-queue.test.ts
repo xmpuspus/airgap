@@ -50,6 +50,21 @@ describe('offline action queue', () => {
     },
   );
 
+  test('a request that gets a gateway error each time does not hold up the next one', async () => {
+    (uuid.v4 as jest.Mock).mockReturnValueOnce('first').mockReturnValueOnce('second');
+    offlineQueue.enqueue('tool_call', 'First', 'chat-1', 'one');
+    offlineQueue.enqueue('tool_call', 'Second', 'chat-1', 'two');
+    const lostReply = Object.assign(new Error('HTTP 502'), {name: 'LostReplyError'});
+    mockExecuteAction.mockRejectedValueOnce(lostReply).mockResolvedValue({message: 'Done'});
+
+    const sent = await offlineQueue.processQueue();
+
+    expect(sent.map(({action}) => [action.id, action.status])).toEqual([
+      ['first', 'failed'],
+      ['second', 'completed'],
+    ]);
+  });
+
   describe('while the first request is on its way', () => {
     let answer: (result: {message: string}) => void;
     let sending: ReturnType<typeof offlineQueue.processQueue>;

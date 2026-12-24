@@ -74,9 +74,9 @@ const airgap = createAirgap({
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({action, text, requestId}),
     });
-    // A gateway timeout does not tell whether your backend has the request.
-    if (response.status === 504)
-      throw Object.assign(new Error('No answer'), {name: 'TimeoutError'});
+    // A gateway sends these when it lost the reply. Your backend can still have the request.
+    if ([502, 504, 524].includes(response.status))
+      throw Object.assign(new Error('No reply'), {name: 'LostReplyError'});
     if (!response.ok) throw new Error('The server refused the request');
     return (await response.json()).message;
   },
@@ -90,8 +90,8 @@ const airgap = createAirgap({
 - `send` must return a text to show. The package counts a blank text as a refusal.
 - With a connection, a request goes out at once and does not have a `requestId`. If it fails, `answer.kind` is
   `failed` and the outbox does not keep it.
-- After the time limit, or if the connection drops, your backend can still have the request. If it was a
-  change, `answer.text` tells the person to call and check before they ask again.
+- After the time limit, a lost connection, or a `LostReplyError`, your backend can still have the request.
+  If it was a change, `answer.text` tells the person to call and check before they ask again.
 - Give each action its own `id`. `createAirgap` throws an error for two actions with one `id`.
 - Show `answer.replies` as buttons only under the last answer. "Yes" always belongs to the last question.
 - Without a connection, the request goes to the outbox. Call `airgap.sendOutbox()` when the connection is back.

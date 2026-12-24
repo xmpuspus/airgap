@@ -515,6 +515,32 @@ test('after the time limit, the answer does not ask for a second try of a change
   assert.match(lookup.text, /try again later/);
 });
 
+test('after a gateway error, the answer does not ask for a second try, and the outbox goes on', async () => {
+  let online = true;
+  const airgap = createAirgap({
+    ...base,
+    isOnline: () => online,
+    send: async ({text}) => {
+      if (/cancel/.test(text)) throw Object.assign(new Error('502'), {name: 'LostReplyError'});
+      return 'Your order is on its way.';
+    },
+    actions: [...actions, {id: 'call-me', label: 'Call me', keywords: ['call me back']}],
+  });
+  await airgap.ask('cancel my order');
+  assert.match((await airgap.ask('yes')).text, /do not know if your request went through/);
+  online = false;
+  for (const request of ['cancel my order', 'call me back']) {
+    await airgap.ask(request);
+    await airgap.ask('yes');
+  }
+  online = true;
+  assert.equal((await airgap.sendOutbox()).length, 1);
+  assert.deepEqual(
+    airgap.outbox().map(({status}) => status),
+    ['failed'],
+  );
+});
+
 test('the text is ready for a plain text field', async () => {
   const airgap = createAirgap({...base, isOnline: () => false});
   const {title, content} = records[0];

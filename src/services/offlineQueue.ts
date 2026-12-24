@@ -31,8 +31,10 @@ export function unsureRequestReply(): string {
 
 /** A second try of a change that is already with the service can do it twice. */
 export function failedRequestReply(error: unknown, isChange: boolean): string {
-  const unsure = isChange && error instanceof Error && NO_ANSWER.has(error.name);
-  return unsure ? unsureRequestReply() : unfinishedRequestReply();
+  // A gateway error is not in NO_ANSWER. A request that causes one each time would hold up the outbox.
+  const name = error instanceof Error ? error.name : '';
+  const unsure = NO_ANSWER.has(name) || name === 'LostReplyError';
+  return isChange && unsure ? unsureRequestReply() : unfinishedRequestReply();
 }
 
 export function accountActionReply(): string {
