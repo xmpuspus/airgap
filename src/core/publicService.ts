@@ -264,6 +264,9 @@ export function answerPublicService(
   records: PublicRecord[],
   session: PublicSession = {},
   policy: InputPolicy = {},
+  // The date that decides if a record is still current. A demo passes the date
+  // of its saved records. A live deployment uses the device date.
+  recordsDate: Date = new Date(),
 ): PublicAnswer {
   records = records.filter(
     record => record.metadata?.publicEvidence === true || record.metadata?.historical === true,
@@ -357,7 +360,7 @@ export function answerPublicService(
       (value, pattern) => value.replace(new RegExp(pattern.source, 'gi'), ' '),
       text,
     );
-    const assessed = assessAnswerability(factual, records);
+    const assessed = assessAnswerability(factual, records, recordsDate);
     const shown = assessed.allowed ? assessed.records : [];
     return result(
       (policy.refusalTemplates?.no_commentary ??
@@ -382,7 +385,7 @@ export function answerPublicService(
     );
   const effectiveQuery =
     (doubt || correction) && previous?.recordIds.length ? previous.effectiveQuery : text;
-  const assessed = assessAnswerability(effectiveQuery, records);
+  const assessed = assessAnswerability(effectiveQuery, records, recordsDate);
   if (!assessed.allowed) {
     const messages: Record<string, string> = {
       missing_source_evidence:

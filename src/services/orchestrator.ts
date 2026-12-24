@@ -223,11 +223,13 @@ async function processMessageInner(
       };
     }
     const records = getAllDocuments();
+    const demoDate = getMode() === 'demo' ? config.knowledge.demoRecordsDate : undefined;
     const planned = answerPublicService(
       text,
       records,
       publicSession,
       (config as typeof config & {safety?: InputPolicy}).safety,
+      demoDate ? new Date(demoDate) : new Date(),
     );
     let reply = planned.answer;
     let source: OrchestratorResponse['source'] =

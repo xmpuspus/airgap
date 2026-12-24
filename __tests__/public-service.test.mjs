@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {
-  answerPublicService,
+  answerPublicService as answerOnDate,
   assessAnswerability,
   controlPublicModelOutput,
 } from '../src/core/publicService.ts';
@@ -17,7 +17,14 @@ import {
   judgeCase,
   loadPublicPolicy,
   loadSourceArchive,
+  recordsDate,
 } from '../scripts/public-service.mjs';
+
+// Each case runs on the date of the saved records, so the result does not
+// depend on the day of the test run.
+const savedDate = recordsDate();
+const answerPublicService = (query, rows, session = {}, policy = {}) =>
+  answerOnDate(query, rows, session, policy, savedDate);
 
 const records = loadPublicRecords();
 const versions = readJson('examples/government-services/historical-revisions.json');
@@ -92,6 +99,19 @@ test('a second sequential run has the same answers and paths', () => {
     });
   };
   assert.deepEqual(run(), run());
+});
+
+test('the date decides if a sourced record is current', () => {
+  const query = 'Magkano ang passport?';
+  const {reviewBy} = records.find(record => record.id === 'fee-011').metadata;
+  const nextDay = new Date(Date.parse(reviewBy) + 24 * 60 * 60 * 1000);
+  assert.equal(answerOnDate(query, records, {}, {}, new Date(reviewBy)).answerPath, 'record');
+  const late = answerOnDate(query, records, {}, {}, nextDay);
+  assert.equal(late.answerPath, 'refusal');
+  assert.equal(late.reason, 'needs_verification');
+  // Without a date the core uses the device clock, so a deployment fails closed.
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(answerOnDate(query, records).answerPath, today > reviewBy ? 'refusal' : 'record');
 });
 
 test('unknown details and empty input cannot borrow the closest record', () => {

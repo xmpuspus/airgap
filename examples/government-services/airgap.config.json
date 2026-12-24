@@ -29,6 +29,7 @@
   },
   "knowledge": {
     "directory": "knowledge",
+    "demoRecordsDate": "2026-10-12",
     "search": {
       "topK": 1,
       "fuzzy": 0.2,

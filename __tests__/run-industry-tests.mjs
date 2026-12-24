@@ -14,7 +14,7 @@ import {join, dirname} from 'path';
 import {fileURLToPath} from 'url';
 import MiniSearch from 'minisearch';
 import {answerPublicService} from '../src/core/publicService.ts';
-import {loadPublicRecords, loadPublicPolicy} from '../scripts/public-service.mjs';
+import {loadPublicRecords, loadPublicPolicy, recordsDate} from '../scripts/public-service.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -216,7 +216,13 @@ for (const [name, spec] of Object.entries(industries)) {
   for (const test of spec.queries) {
     if (name === 'government-services') {
       // Government services runs the shipped answer and policy path, not MiniSearch.
-      const actual = answerPublicService(test.q, loadPublicRecords(), {}, loadPublicPolicy());
+      const actual = answerPublicService(
+        test.q,
+        loadPublicRecords(),
+        {},
+        loadPublicPolicy(),
+        recordsDate(),
+      );
       const missing = test.expectContains.filter(
         term => !actual.answer.toLowerCase().includes(term.toLowerCase()),
       );

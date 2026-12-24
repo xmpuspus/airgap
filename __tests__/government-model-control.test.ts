@@ -53,6 +53,11 @@ describe('government model control', () => {
   const previous = {llm: config.llm, safety: configured.safety};
 
   beforeEach(() => {
+    // A model mode uses the device date, so the test sets it to the date of the records.
+    jest.useFakeTimers({
+      now: new Date(government.knowledge.demoRecordsDate),
+      advanceTimers: true,
+    });
     clearConversationHistory();
     config.llm = {
       ...government.llm,
@@ -70,6 +75,7 @@ describe('government model control', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     config.llm = previous.llm;
     configured.safety = previous.safety;
     clearConversationHistory();

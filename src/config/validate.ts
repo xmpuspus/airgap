@@ -33,6 +33,13 @@ function isValidUrl(val: unknown): boolean {
   return typeof val === 'string' && URL_PATTERN.test(val);
 }
 
+// The round trip rejects a date such as 2026-02-31, which Date would roll over.
+function isCalendarDate(val: unknown): boolean {
+  if (typeof val !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+  const time = Date.parse(val);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === val;
+}
+
 export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: string[]} {
   const errors: string[] = [];
 
@@ -186,6 +193,11 @@ export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: stri
         errors.push(`llm.providers[${index}] restricts ${provider.id} to the wrong platform`);
       }
     });
+  }
+
+  const demoDate = cfg.knowledge?.demoRecordsDate;
+  if (demoDate !== undefined && !isCalendarDate(demoDate)) {
+    errors.push(`knowledge.demoRecordsDate must be a YYYY-MM-DD date, got "${demoDate}"`);
   }
 
   if (cfg.i18n?.strings) {

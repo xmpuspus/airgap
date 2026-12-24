@@ -8,6 +8,15 @@ test('reports demo as a local no-network mode', () => {
   });
 });
 
+test('names the date of the saved records in a demo that sets one', () => {
+  const view = getOperatingStateView({
+    mode: 'demo',
+    isOnline: false,
+    recordsDate: '2026-10-12',
+  });
+  expect(view.detail).toBe('Answers use records saved on 12 October 2026. They can be out of date.');
+});
+
 test('says when the on-device model is not loaded yet', () => {
   expect(getOperatingStateView({mode: 'offline-only', isOnline: true, localReady: false})).toEqual({
     label: 'Local',

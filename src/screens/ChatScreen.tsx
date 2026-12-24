@@ -37,7 +37,7 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 import {shouldShowSuggestedReplies} from './chatState';
 import {useInferenceProviders} from '../hooks/useInferenceProviders';
 import {isSystemProvider, providerDisplayName} from '../services/inference/providerPresentation';
-import {brand} from '../config/loader';
+import {brand, config} from '../config/loader';
 import {chatErrorReply} from '../utils/appChrome';
 
 type RootStackParamList = {
@@ -351,6 +351,7 @@ export function ChatScreen(_props: Props) {
           isOnline={isOnline}
           localReady={modelReady || llmService.isLoaded()}
           cloudReady={getMode() === 'prefer-online' && isOnline}
+          recordsDate={config.knowledge.demoRecordsDate}
           systemProviderName={
             readySystemProvider ? providerDisplayName(readySystemProvider.providerId) : undefined
           }

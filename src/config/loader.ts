@@ -166,6 +166,8 @@ export interface ModelSection {
 export interface KnowledgeSection {
   directory: string;
   schema?: string;
+  /** Demo mode answers as of this date (YYYY-MM-DD). Other modes use the device date. */
+  demoRecordsDate?: string;
   search?: {
     topK?: number;
     fuzzy?: number;
