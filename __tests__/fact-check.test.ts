@@ -281,8 +281,68 @@ describe('a correct answer', () => {
   });
 });
 
+describe('a wrong fact in a form that models like', () => {
+  it.each([
+    ['plan-postpaid-999', 'Plan 999 costs PHP **30** per month.'],
+    ['plan-postpaid-999', 'Plan 999 comes with **30** MB of monthly data.'],
+    ['promo-summer-data-fest', 'The promo ends on June 15th.'],
+    ['promo-summer-data-fest', 'The promo ends on the 15th of June.'],
+    ['promo-summer-data-fest', 'The promo ends by the 25th.'],
+    ['faq-007', 'The SIM is free.'],
+    ['faq-007', 'It is free of charge.'],
+    ['faq-007', 'Replacement costs nothing.'],
+    ['faq-007', 'Visit any ACME store on Sunday.'],
+  ])('fails for %s: %s', (id, answer) => {
+    // The question cannot make its own answer true.
+    const question = 'Is the SIM free on Sunday?';
+    expect(checkGrounding(answer, [record(id)], {question}).grounded).toBe(false);
+  });
+
+  it.each([
+    ['plan-postpaid-999', 'Plan 999 costs PHP **999** per month with **30GB** of monthly data.'],
+    ['promo-summer-data-fest', 'The promo ends on June 30th.'],
+    ['faq-010', 'Dial **21*<number># to forward all calls.'],
+  ])('but a right one passes for %s: %s', (id, answer) => {
+    expect(checkGrounding(answer, [record(id)])).toEqual({grounded: true, issues: []});
+  });
+
+  it('fails when a record says non-refundable and the answer drops the "non"', () => {
+    const fee = {...record('faq-007'), content: 'The reconnection fee is non-refundable.'};
+    expect(checkGrounding('The reconnection fee is refundable.', [fee]).grounded).toBe(false);
+    expect(checkGrounding('The reconnection fee is non-refundable.', [fee]).grounded).toBe(true);
+  });
+
+  it('reads short weekday names in a record', () => {
+    const hours = {...record('faq-007'), content: 'The store is open Mon-Fri.'};
+    const open = (days: string) => checkGrounding(`The store is open ${days}.`, [hours]).grounded;
+    expect([open('Monday to Friday'), open('Monday to Sunday')]).toEqual([true, false]);
+  });
+
+  it('fails when a sentence takes the values of two records', () => {
+    const plans = [record('plan-postpaid-999'), record('plan-postpaid-1499')];
+    const passes = (answer: string) => checkGrounding(answer, plans).grounded;
+    expect(passes('Plan 999 costs PHP 1,499 per month.')).toBe(false);
+    expect(passes('Plan 999 costs PHP 999 per month.')).toBe(true);
+    expect(passes('Plan 1499 costs PHP 1,499 per month.')).toBe(true);
+  });
+});
+
 // Real answers from Gemma 3 1B (Q4_K_M, CPU, seed 42) that had the right record.
-describe('a wrong answer that a small model wrote', () => {
+describe('an answer that a small model wrote', () => {
+  const file = join(__dirname, '..', 'validation', 'reworded-answers.json');
+  const replies: Array<{question: string; record: string; answer: string; wrong?: string}> =
+    JSON.parse(readFileSync(file, 'utf8'));
+
+  // CUSTOMIZATION.md gives these counts.
+  it('fails for each of the 24 published replies, of which 5 are wrong', () => {
+    const failed = replies.filter(
+      ({question, record: id, answer}) =>
+        !checkGrounding(answer, [record(id)], {question}).grounded,
+    );
+    expect([replies.length, failed.length]).toEqual([24, 24]);
+    expect(replies.filter(({wrong}) => wrong)).toHaveLength(5);
+  });
+
   it.each([
     ['faq-010', 'If you don’t pick up on another line, you’ll be charged for call forwarding.'],
     [

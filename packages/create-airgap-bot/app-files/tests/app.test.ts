@@ -47,7 +47,7 @@ test('each suggested question gets an answer', async () => {
 test('a question that no document covers never invents an amount', async () => {
   const response = await processMessage('zzxq qqwv');
   expect(response.source).not.toBe('llm');
-  expect(response.text).not.toMatch(/\d{2,}\.\d{2}/);
+  expect(response.text).not.toMatch(/(?:PHP|USD|EUR|GBP|[$₱€£])\s?\d|\d\.\d{2}\b/);
 });
 
 const changes = listRegisteredTools().filter(tool => tool.stateChanging);

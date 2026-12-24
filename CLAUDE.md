@@ -6,11 +6,15 @@ The default ACME Telecom app and seven of the eight industry templates are ficti
 
 ## Request path
 
-1. `src/services/orchestrator.ts` checks blocked topics and deterministic action routes.
-2. `src/services/searchService.ts` retrieves approved local documents.
-3. `src/services/inference/providerResolver.ts` applies operator policy to the provider chain.
-4. The active provider phrases the retrieved facts. It does not choose tools or approve actions.
-5. `src/services/safetyLayer.ts` checks sourced amounts and dates before display.
+1. `src/services/orchestrator.ts` checks blocked topics and deterministic action routes. A request that
+   changes something waits for a yes.
+2. `src/services/searchService.ts` retrieves approved local documents by words.
+   `src/services/meaningSearch.ts` ranks them by meaning if the search model is on the device.
+3. By default the app shows the retrieved record as written, and steps 4 and 5 do not run.
+4. If `llm.answerStyle` is `"reworded"`, `src/services/inference/providerResolver.ts` applies operator
+   policy to the provider chain. The active provider phrases the retrieved facts. It does not choose
+   tools or approve actions.
+5. `src/services/safetyLayer.ts` checks each value and sentence of model text before display.
 
 Demo mode uses deterministic document answers and makes no model request. Production modes can
 use a downloaded `llama.rn` model, Android ML Kit Prompt API, an authenticated cloud service, or
@@ -22,6 +26,7 @@ the optional Apple Foundation Models provider on iOS. Provider state and answer 
 - `src/services/orchestrator.ts` coordinates support requests.
 - `src/services/inference/` holds the provider contract, policy, adapters, and status copy.
 - `src/services/backendConnector.ts` defines the mock and REST action boundary.
+- `src/services/offlineQueue.ts` keeps the outbox, and `src/services/outboxSender.ts` sends it.
 - `src/services/syncService.ts` handles signed knowledge updates.
 - `src/services/secureStorage.ts` holds encrypted user-data stores.
 - `scripts/record-demo.mjs` runs the platform recording workflow.

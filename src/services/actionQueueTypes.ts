@@ -19,6 +19,8 @@ export interface QueueRecord {
   createdAt: number;
   completedAt?: number;
   status: QueueStatus;
+  /** The person said yes, or tapped Retry. */
+  confirmed?: boolean;
   retryCount: number;
   errorCode?: 'backend_error' | 'no_agency_integration';
   errorMessage?: string;

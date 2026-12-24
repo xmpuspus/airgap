@@ -27,6 +27,7 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => mockBackend,
 }));
 
+import {config} from '../src/config/loader';
 import {connectivityService} from '../src/services/connectivityService';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
@@ -77,6 +78,18 @@ describe('configured action path', () => {
     );
     expect(result.action.status).toBe('completed');
     expect(result.response).toBe('Refill request sent.');
+  });
+
+  it('saves no action when the operator turned the outbox off', async () => {
+    setOnline(false);
+    config.features.offlineQueue = false;
+    await processMessage(PROMPT);
+    const response = await processMessage('yes');
+    config.features.offlineQueue = true;
+
+    expect(response.text).toContain('requires an internet connection');
+    expect(response.queuedActionId).toBeUndefined();
+    expect(offlineQueue.getQueue()).toEqual([]);
   });
 
   it('answers an account change at once while offline and does not queue it', async () => {

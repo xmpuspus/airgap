@@ -72,9 +72,10 @@ async function trackedSourcePaths() {
 
 const trackedPaths = await trackedSourcePaths();
 
-// These build the project website and its recordings. A new app has neither.
+// These build the project website and its recordings, or repeat a measurement of
+// the project. A new app does not need them.
 const repositoryOnly =
-  /^scripts\/(?:public[-_]|build-|verify-public|record-|rebuild-recording|validate-recordings|check-|app-check|recording-flows\/(?!provider-))/;
+  /^(?:scripts\/(?:public[-_]|build-|verify-public|record-|rebuild-recording|validate-recordings|check-|measure-|app-check|recording-flows\/(?!provider-))|validation\/(?:search-questions|reworded-answers))/;
 
 function shouldCopy(source) {
   const pathFromRoot = relative(repositoryRoot, source).split(sep).join('/');

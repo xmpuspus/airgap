@@ -1,0 +1,1119 @@
+[
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "How to check prepaid balance",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "How do I check my data usage?",
+    "records": ["faq-002"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "How to activate a new ACME SIM",
+    "records": ["faq-003"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "eSIM setup and activation",
+    "records": ["faq-004"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "Lost or stolen SIM replacement",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "Voicemail setup and access",
+    "records": ["faq-011"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "Mobile Number Portability",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "Call forwarding setup",
+    "records": ["faq-010"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "APN settings configuration",
+    "records": ["ts-apn-settings"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "Pay via GCash",
+    "records": ["payment-gcash"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "ACME Store Greenbelt Makati",
+    "records": ["store-manila-greenbelt"]
+  },
+  {
+    "template": "telco",
+    "kind": "record words",
+    "question": "How to enable WiFi calling",
+    "records": ["faq-039"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "my handset got snatched yesterday, what now",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "can I keep my old digits when I move over to you",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "someone keeps texting me shady links, how do I stop them",
+    "records": ["faq-040"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "let my laptop borrow the internet from my phone",
+    "records": ["faq-025"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "stop my kid from seeing adult stuff",
+    "records": ["faq-026"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "ring me on another line if I do not pick up",
+    "records": ["faq-010"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "I want to quit for good and close everything",
+    "records": ["faq-046"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "they shut off my line because I was late settling",
+    "records": ["faq-045"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "my contract ended and I want the handset freed for other carriers",
+    "records": ["faq-027"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "going to Tokyo next week, what will internet cost there",
+    "records": ["roaming-zone-b-apac"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "the internet at home crawls and pages will not open",
+    "records": ["ts-wifi-fiber"]
+  },
+  {
+    "template": "telco",
+    "kind": "other words",
+    "question": "earn something for bringing my buddy to your network",
+    "records": ["faq-018", "promo-refer-earn-double"]
+  },
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "how to chek prepayd balanse",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "esim activasion",
+    "records": ["faq-004"]
+  },
+  {"template": "telco", "kind": "misspelled", "question": "call fowarding", "records": ["faq-010"]},
+  {"template": "telco", "kind": "misspelled", "question": "voicmail setup", "records": ["faq-011"]},
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "roming rates singapor",
+    "records": ["roaming-zone-a-asean"]
+  },
+  {"template": "telco", "kind": "misspelled", "question": "pasalod how", "records": ["faq-029"]},
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "hotspot tetherng",
+    "records": ["faq-025"]
+  },
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "auto debt enrolment",
+    "records": ["faq-017", "payment-auto-debit"]
+  },
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "postpayd aplication requirments",
+    "records": ["faq-043"]
+  },
+  {"template": "telco", "kind": "misspelled", "question": "spead test", "records": ["faq-023"]},
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "fibre instalation proces",
+    "records": ["faq-033"]
+  },
+  {
+    "template": "telco",
+    "kind": "misspelled",
+    "question": "no signl on my fone",
+    "records": ["ts-no-signal"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "paano i-check ang load balance ko",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "nawala ang SIM ko, ano gagawin",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "paano mag-pasa ng load sa kapatid ko",
+    "records": ["faq-029"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "walang signal ang phone ko",
+    "records": ["ts-no-signal"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "ang bagal ng internet ko",
+    "records": ["ts-slow-data"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "saan pwede magbayad ng bill",
+    "records": ["faq-016"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "magkano ang tawag sa ibang bansa",
+    "records": ["faq-013"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "paano magparehistro ng SIM",
+    "records": ["faq-030", "ts-sim-registration"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "may tindahan ba kayo sa Cebu",
+    "records": ["store-cebu-ayala"]
+  },
+  {
+    "template": "telco",
+    "kind": "Taglish",
+    "question": "ubos na ang data ko, ano mangyayari",
+    "records": ["faq-053"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "how do I check my balance and how do I buy load",
+    "records": ["faq-001", "faq-028"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "what is Plan 999 and what is Plan 1499",
+    "records": ["plan-postpaid-999", "plan-postpaid-1499"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "I lost my SIM, where is your store in Davao",
+    "records": ["faq-007", "store-davao-abreeza"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "roaming in Japan and how do I turn roaming on",
+    "records": ["roaming-zone-b-apac", "faq-041"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "pay with GCash or with Maya",
+    "records": ["payment-gcash", "payment-maya"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "set up eSIM and enable WiFi calling",
+    "records": ["faq-004", "faq-039"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "is there fiber in my area and how long is installation",
+    "records": ["faq-047", "faq-033"]
+  },
+  {
+    "template": "telco",
+    "kind": "two parts",
+    "question": "block spam and bar international calls",
+    "records": ["faq-040", "faq-022"]
+  },
+  {"template": "telco", "kind": "other topic", "question": "do you sell laptops", "records": []},
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "what is the weather in Manila tomorrow",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "can I apply for a home loan with you",
+    "records": []
+  },
+  {"template": "telco", "kind": "other topic", "question": "who is the CEO of ACME", "records": []},
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "how do I renew my passport",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "what is the refund policy for concert tickets",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "do you offer cable TV channels",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "can I pay my electricity bill here",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "what is the price of an iPhone 17",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "do you have a store in Palawan",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "how do I reset my Netflix password",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "is there satellite internet for boats",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "how much is car insurance",
+    "records": []
+  },
+  {
+    "template": "telco",
+    "kind": "other topic",
+    "question": "what stocks should I buy",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "How to open a bank account",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Overdraft protection",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Direct deposit setup",
+    "records": ["faq-008"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Wire transfer process",
+    "records": ["faq-009"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Mobile check deposit",
+    "records": ["faq-011"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Debit card PIN reset",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Credit limit increase",
+    "records": ["faq-014"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Two-factor authentication",
+    "records": ["faq-018"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Safe deposit box",
+    "records": ["faq-025"]
+  },
+  {"template": "banking", "kind": "record words", "question": "ATM fees", "records": ["fee-atm"]},
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Home Mortgage",
+    "records": ["product-mortgage"]
+  },
+  {
+    "template": "banking",
+    "kind": "record words",
+    "question": "Student Checking Account",
+    "records": ["product-student-checking"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "I forgot the four digits for my plastic",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "can my spouse and I share one pot of money",
+    "records": ["faq-022"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "who gets my cash when I die",
+    "records": ["faq-021"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "let my daughter manage things if I become incapacitated",
+    "records": ["faq-023"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "snap a photo of a paycheque to put it in",
+    "records": ["faq-011"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "I have not touched my funds in ages, is something wrong",
+    "records": ["faq-024"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "a safe spot for jewelry and deeds",
+    "records": ["faq-025"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "stamp and witness my paperwork",
+    "records": ["faq-026"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "borrowing to buy a car",
+    "records": ["product-auto-loan"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "the machine at the shop refused my payment",
+    "records": ["trouble-card-declined"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "fake emails pretending to be you",
+    "records": ["security-phishing"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "I cannot get in after typing the wrong secret too many times",
+    "records": ["trouble-online-banking-locked"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "charges when I buy things overseas",
+    "records": ["fee-foreign-transaction"]
+  },
+  {
+    "template": "banking",
+    "kind": "other words",
+    "question": "paperwork for the IRS about interest earned",
+    "records": ["faq-020"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "overdraft protecton",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "wire tranfer fees",
+    "records": ["fee-wire-transfer"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "moblie check depost",
+    "records": ["faq-011"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "debit crad pin rest",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "credit limt increse",
+    "records": ["faq-014"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "morgage rates",
+    "records": ["product-mortgage"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "accont statments",
+    "records": ["faq-019"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "beneficary desgnation",
+    "records": ["faq-021"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "dormnt account reactivaton",
+    "records": ["faq-024"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "studnet checking",
+    "records": ["product-student-checking"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "phising scams",
+    "records": ["security-phishing"]
+  },
+  {
+    "template": "banking",
+    "kind": "misspelled",
+    "question": "intrest rates on savngs",
+    "records": ["faq-005"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "what are the wire transfer fees and the ATM fees",
+    "records": ["fee-wire-transfer", "fee-atm"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "open a joint account and add a beneficiary",
+    "records": ["faq-022", "faq-021"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "auto loan and personal loan rates",
+    "records": ["product-auto-loan", "product-personal-loan"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "reset my PIN and increase my credit limit",
+    "records": ["faq-012", "faq-014"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "CD rates and savings interest rates",
+    "records": ["product-cd-rates", "faq-005"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "where is the Oak Hill branch and the Harbor View branch",
+    "records": ["branch-oak-hill", "branch-harbor-view"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "overdraft fees and monthly maintenance fees",
+    "records": ["fee-overdraft", "fee-monthly-maintenance"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "set up direct deposit and mobile check deposit",
+    "records": ["faq-008", "faq-011"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "app not working and online account locked",
+    "records": ["trouble-app-not-working", "trouble-online-banking-locked"]
+  },
+  {
+    "template": "banking",
+    "kind": "two parts",
+    "question": "platinum card and rewards card",
+    "records": ["product-credit-card-platinum", "product-credit-card-rewards"]
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "do you offer cryptocurrency trading",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "what is the price of gold today",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "can I buy life insurance from you",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "do you have a branch in London",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "how do I file my income taxes",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "what is your CEO's name",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "do you sell car insurance",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "can I get a payday loan at midnight",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "how do I renew my driver's license",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "do you exchange Japanese yen at the branch",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "what are your 401k options",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "is there a kids allowance card for a five year old",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "how do I open a brokerage account",
+    "records": []
+  },
+  {
+    "template": "banking",
+    "kind": "other topic",
+    "question": "what is the weather today",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "How to read your electric meter",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Billing cycle and due dates",
+    "records": ["faq-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Budget billing program",
+    "records": ["faq-005", "svc-009"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Connecting solar panels to the grid",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Electric vehicle charging rates",
+    "records": ["faq-008", "svc-006"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Generator safety guidelines",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Smart meter information",
+    "records": ["faq-015"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Deposit requirements for new accounts",
+    "records": ["faq-018"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Street light outage reporting",
+    "records": ["faq-022"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Circuit breaker keeps tripping",
+    "records": ["ts-004"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Pay by mail",
+    "records": ["pay-004"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "record words",
+    "question": "Time-of-Use Rate Plan",
+    "records": ["svc-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "branches of an oak are touching the wires",
+    "records": ["faq-013"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "I want to dig a hole for a fence post",
+    "records": ["faq-014", "faq-023"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "grandma relies on an oxygen machine at home",
+    "records": ["faq-024"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "a cable is lying on the sidewalk after the wind",
+    "records": ["faq-026"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "my charge this month is way bigger than normal",
+    "records": ["ts-005"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "something smells scorched near the fuse box",
+    "records": ["ts-006"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "the bulbs keep blinking all over the house",
+    "records": ["ts-003", "faq-021"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "I rent my flat, is the account mine or the owner's",
+    "records": ["faq-020"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "I just got married and need the new surname on record",
+    "records": ["faq-019"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "why did you guess my usage instead of reading it",
+    "records": ["faq-017"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "help for households that struggle to afford heating",
+    "records": ["svc-008", "faq-010"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "sell my extra sunshine power back",
+    "records": ["svc-005"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "settle my dues with cash at a convenience shop",
+    "records": ["pay-006"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other words",
+    "question": "in which order do you bring homes back after a blackout",
+    "records": ["faq-006"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "how to read electrc metre",
+    "records": ["faq-001"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "billing cylce and due dats",
+    "records": ["faq-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "solar panles",
+    "records": ["faq-007"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "generater safty",
+    "records": ["faq-012"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "smrt meter",
+    "records": ["faq-015"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "circut braker triping",
+    "records": ["ts-004"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "autopay enrolment",
+    "records": ["pay-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "time of use raet",
+    "records": ["svc-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "senoir discount",
+    "records": ["svc-007"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "flickring lights",
+    "records": ["ts-003"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "undergound cable locatng",
+    "records": ["faq-014"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "misspelled",
+    "question": "estmated bil",
+    "records": ["faq-017"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "solar buyback and EV charging rates",
+    "records": ["svc-005", "svc-006"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "pay by phone and pay by mail",
+    "records": ["pay-003", "pay-004"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "senior discount and low income assistance",
+    "records": ["svc-007", "svc-008"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "where is the Westfield center and the Riverside center",
+    "records": ["loc-002", "loc-003"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "peak hours and the time-of-use plan",
+    "records": ["faq-016", "svc-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "downed power line and storm preparation",
+    "records": ["faq-026", "faq-011"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "deposit for new account and how to change the name",
+    "records": ["faq-018", "faq-019"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "read my meter and understand my bill charges",
+    "records": ["faq-001", "faq-025"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "flickering lights and tripping breaker",
+    "records": ["ts-003", "ts-004"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "two parts",
+    "question": "budget billing and autopay",
+    "records": ["svc-009", "pay-002"]
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "do you sell natural gas",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "what is the price of a diesel generator",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "can you install my air conditioner",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "do you provide internet service",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "who won the game last night",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "how do I pay my water bill",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "what is the CEO's salary",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "can I buy shares of PowerGrid",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "do you repair refrigerators",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "how much does a Tesla cost",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "what is the weather this weekend",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "do you have an office in Chicago",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "how do I register to vote",
+    "records": []
+  },
+  {
+    "template": "electric-utility",
+    "kind": "other topic",
+    "question": "can you recommend an electrician for my kitchen remodel",
+    "records": []
+  }
+]

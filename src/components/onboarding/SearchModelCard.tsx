@@ -29,6 +29,12 @@ export function SearchModelCard({canDelete = false}: {canDelete?: boolean}) {
 
   if (!searchModelManager) return null;
 
+  // The person can leave this screen before the download ends.
+  const download = async () => {
+    await model.startDownload();
+    meaningSearch.prepare();
+  };
+
   const remove = async () => {
     await meaningSearch.release();
     await model.deleteModel();
@@ -61,7 +67,7 @@ export function SearchModelCard({canDelete = false}: {canDelete?: boolean}) {
           isDownloading={model.isDownloading}
           isDownloaded={isDownloaded}
           modelSizeMB={model.modelSizeMB}
-          startDownload={model.startDownload}
+          startDownload={download}
           downloadLabel={`${t('searchModel.download', 'Download')} (${formatMegabytes(
             model.modelSizeMB,
           )})`}

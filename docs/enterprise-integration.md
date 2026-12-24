@@ -99,6 +99,10 @@ Only configured state-changing tools with `offlineQueueEligible: true` enter the
 shows a receipt, retry state, and removal control. Connectivity starts a retry, but the server still
 owns authorization and idempotency.
 
+A saved request does not hold a user ID. If your app has a sign-out, call `offlineQueue.clear()` and
+`clearConversationHistory()` there. Then the app cannot send the request of one person with the token of
+the next. To keep requests out of the outbox, set `features.offlineQueue` to `false`.
+
 Do not queue an operation when delay changes its meaning, safety, price, or consent. Examples
 include emergency dispatch, market orders, prescription approval, and one-time authentication.
 
