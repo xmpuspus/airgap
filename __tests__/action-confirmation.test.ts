@@ -219,6 +219,8 @@ describe('a tool with no stateChanging flag', () => {
     setOnline(false);
     await processMessage('switch me over to 999');
     await processMessage('yes');
+    // An app update can point the tool somewhere else. The person said yes to this.
+    tools[tools.length - 1].backendMethod = 'createTicket';
     setOnline(true);
     await offlineQueue.processQueue();
     expect(mockCalls).toEqual(['changePlan']);
@@ -232,6 +234,7 @@ describe('a message that is not a request', () => {
     'file a complaint how',
     "please don't create a ticket",
     'do not please create a ticket',
+    'do not  please create a ticket',
     'what is the fee to change my plan',
     "don't file a complaint yet, what is the refund rule",
     'don’t file a complaint yet',
@@ -262,15 +265,17 @@ describe('a message that is not a request', () => {
 });
 
 describe('a read-only lookup', () => {
-  it.each(['What is my balance right now', 'can you check my usage', 'Show me my data usage'])(
-    'runs %j at once',
-    async question => {
-      const response = await processMessage(question);
-      expect(mockCalls).toEqual(['checkBalance']);
-      expect(response.source).toBe('tool');
-      expect(response.audit?.kbDocIds).toEqual(['tool:checkBalance']);
-    },
-  );
+  it.each([
+    'What is my balance right now',
+    'What is my balance and when will it expire?',
+    'can you check my usage',
+    'Show me my data usage',
+  ])('runs %j at once', async question => {
+    const response = await processMessage(question);
+    expect(mockCalls).toEqual(['checkBalance']);
+    expect(response.source).toBe('tool');
+    expect(response.audit?.kbDocIds).toEqual(['tool:checkBalance']);
+  });
 
   it('shows the summary and no internal text in demo mode', async () => {
     const response = await processMessage('What is my balance right now');

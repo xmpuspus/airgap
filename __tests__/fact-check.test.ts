@@ -158,6 +158,14 @@ describe('two prices with the same number', () => {
     expect(checkGrounding('The basic plan costs USD 50 per month.', plans).grounded).toBe(false);
     expect(checkGrounding('The basic plan costs PHP 50 per month.', plans).grounded).toBe(true);
   });
+
+  it('fail when an answer adds a period that neither record gives', () => {
+    const once = [
+      plan('basic', 'The basic plan costs USD 50.'),
+      plan('premium', 'PHP 50 per year.'),
+    ];
+    expect(checkGrounding('The basic plan costs USD 50 per month.', once).grounded).toBe(false);
+  });
 });
 
 describe('a correct answer', () => {

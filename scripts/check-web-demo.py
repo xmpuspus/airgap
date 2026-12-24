@@ -135,10 +135,19 @@ def check_fast_switching(browser, base):
     page.goto(f"{base}/demo.html", wait_until="networkidle")
     expect(page.locator("#bot-name")).to_have_text("Alice")
 
-    page.locator("#template").select_option("banking")
-    page.wait_for_function("document.querySelector('#template').value === 'banking'")
-    while not held:
-        page.wait_for_timeout(20)
+    def hold_banking():
+        with page.expect_request("**/dist/banking.js"):
+            page.locator("#template").select_option("banking")
+        page.wait_for_timeout(100)
+
+    # A file that fails late does not change the note of the company on the page.
+    hold_banking()
+    page.locator("#template").select_option("telco")
+    held.pop().abort()
+    page.wait_for_timeout(300)
+    expect(page.locator("#chat-note")).to_contain_text("Answers come from")
+
+    hold_banking()
     page.locator("#template").select_option("telco")
     with page.expect_response("**/dist/banking.js"):
         held[0].continue_()

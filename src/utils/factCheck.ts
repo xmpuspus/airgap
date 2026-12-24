@@ -207,13 +207,12 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
     }
     if (fact.kind === 'money') {
       // A record can give the period in other words, as in "Monthly fee: PHP 999".
-      const prices = (index.prices.get(fact.key) ?? []).filter(
-        price => price.currency === fact.currency,
+      const prices = index.prices.get(fact.key) ?? [];
+      const noRates = prices.every(price => !price.rate);
+      supported = prices.some(
+        ({currency, rate}) =>
+          currency === fact.currency && (!fact.rate || noRates || rate === fact.rate),
       );
-      const hasRates = prices.some(price => price.rate);
-      supported =
-        prices.length > 0 &&
-        (!fact.rate || !hasRates || prices.some(price => price.rate === fact.rate));
     }
     if (!supported) {
       issues.push(

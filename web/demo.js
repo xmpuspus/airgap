@@ -187,7 +187,12 @@ async function openTemplate(name) {
     engines.set(name, loading);
     loading.catch(() => engines.delete(name));
   }
-  const loaded = await engines.get(name);
+  let loaded;
+  try {
+    loaded = await engines.get(name);
+  } catch (error) {
+    if (mine === choice) throw error;
+  }
   if (mine !== choice) return false;
   engine = loaded;
   engine.clear();

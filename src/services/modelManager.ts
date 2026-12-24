@@ -32,12 +32,15 @@ interface Download {
   listeners: Set<(progress: number) => void>;
   stopped: boolean;
   stop: () => void;
+  /** The last step, which puts the checked file in its place. */
+  move?: Promise<void>;
   done: Promise<void>;
 }
 
 export class ModelManager {
   private modelsDir = `${RNFS.DocumentDirectoryPath}/models`;
   private download: Download | null = null;
+  private deleting: Promise<void> = Promise.resolve();
 
   constructor(readonly file: ModelFile, private downloadedKey: string) {}
 
@@ -145,6 +148,8 @@ export class ModelManager {
     const checkNotStopped = () => {
       if (download.stopped) throw new Error(DOWNLOAD_STOPPED);
     };
+    // Both use the same two paths, so a download waits for a delete to end.
+    await this.deleting;
     const dirExists = await RNFS.exists(this.modelsDir);
     checkNotStopped();
     if (!dirExists) {
@@ -164,6 +169,7 @@ export class ModelManager {
 
     // A partial file has no trusted server resume contract. Restart it.
     const partialExists = await RNFS.exists(partialPath);
+    checkNotStopped();
     if (partialExists) await RNFS.unlink(partialPath);
 
     checkNotStopped();
@@ -190,19 +196,30 @@ export class ModelManager {
 
     await this.verifyChecksum(partialPath);
     checkNotStopped();
-    await RNFS.moveFile(partialPath, destPath);
+    download.move = RNFS.moveFile(partialPath, destPath);
+    await download.move;
+    checkNotStopped();
     logger.info('ModelManager', 'Model download complete', {path: destPath});
 
     modelStorage().set(this.downloadedKey, true);
     onProgress(1);
   }
 
-  async deleteModel(): Promise<void> {
-    if (this.download) {
-      if (this.download.jobId !== null) RNFS.stopDownload(this.download.jobId);
-      this.download.stop();
+  deleteModel(): Promise<void> {
+    const {download} = this;
+    if (download) {
+      if (download.jobId !== null) RNFS.stopDownload(download.jobId);
+      download.stop();
       this.download = null;
     }
+    const removed = this.removeFiles(download?.move);
+    this.deleting = removed.catch(() => undefined);
+    return removed;
+  }
+
+  private async removeFiles(move?: Promise<void>): Promise<void> {
+    // A move that runs would put the model back after the delete.
+    await move?.catch(() => undefined);
     const path = this.getModelPath();
     const partialPath = this.getPartialPath();
 

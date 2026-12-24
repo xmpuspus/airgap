@@ -126,6 +126,62 @@ describe('model manager file checks', () => {
     expect(mockDownloadFile).not.toHaveBeenCalled();
   });
 
+  // The files that the mocks below keep, so two operations can meet on one path.
+  function keepFiles(...present: string[]) {
+    const files = new Set(present);
+    mockExists.mockImplementation(
+      async (path: string) => path.endsWith('/models') || files.has(path),
+    );
+    mockUnlink.mockImplementation(async path => {
+      files.delete(path);
+      return undefined;
+    });
+    mockMoveFile.mockImplementation(async (from, to) => {
+      files.delete(from);
+      files.add(to);
+    });
+    return files;
+  }
+  const MODEL = '/tmp/airgap-model-test/models/model.gguf';
+
+  test('a delete during the last move leaves no model', async () => {
+    const files = keepFiles();
+    mockDownloadFile.mockImplementationOnce(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 9, promise: Promise.resolve({statusCode: 200})};
+    });
+    let deleted: Promise<void> | null = null;
+    mockMoveFile.mockImplementationOnce(async (from, to) => {
+      deleted = modelManager.deleteModel();
+      await new Promise(resolve => setImmediate(resolve));
+      files.delete(from);
+      files.add(to);
+    });
+    await modelManager.downloadModel(() => undefined).catch(() => undefined);
+    await deleted;
+    expect([...files]).toEqual([]);
+  });
+
+  test('a delete does not remove the file of the next download', async () => {
+    const files = keepFiles(MODEL);
+    let goOn: () => void = () => undefined;
+    mockUnlink.mockImplementationOnce(async path => {
+      await new Promise<void>(resolve => (goOn = resolve));
+      files.delete(path);
+    });
+    const deleted = modelManager.deleteModel();
+    await new Promise(resolve => setImmediate(resolve));
+    mockDownloadFile.mockImplementationOnce(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 10, promise: Promise.resolve({statusCode: 200})};
+    });
+    const next = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    goOn();
+    await Promise.all([deleted, next]);
+    expect([...files]).toEqual([MODEL]);
+  });
+
   test('restarts a partial download and clamps progress', async () => {
     mockExists.mockImplementation(async (path: string) => {
       if (path.endsWith('/models')) return true;

@@ -13,6 +13,8 @@ export interface QueueRecord {
   /** A configured action id, or tool_call with the tool in toolName. */
   type: string;
   toolName?: string;
+  /** The backend method that the person said yes to, if it is not the tool name. */
+  backendMethod?: string;
   query: string;
   createdAt: number;
   completedAt?: number;

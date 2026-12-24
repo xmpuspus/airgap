@@ -8,17 +8,19 @@ const CLAUSE_BREAK = /[,.;:!?\n]+|\s(?:but|pero)\s/;
 // "The internet is not working create a ticket" describes a fault, so a "not"
 // after "is" or "are" does not count.
 const NEGATION_BEFORE =
-  /\b(?:do not|don't|dont|(?<!\b(?:is|are|was|were)\s)not|never|no need to|without|instead of|huwag|wag|ayaw|ayoko)\b(?:\s+\S+){0,4}\s*$/;
+  /\b(?:do not|don't|dont|(?<!\b(?:is|are|was|were)\s+)not|never|no need to|without|instead of|huwag|wag|ayaw|ayoko)\b(?:\s+\S+){0,4}\s*$/;
 
 // "I never got a reply please call me back" has its request after "please".
 // "Do not please call me back" does not: there the "not" is next to it.
 const REQUEST_START =
-  /(?<!\b(?:not|don't|dont|never|huwag|wag)\s)\b(?:please|pls|kindly|can you|could you)\b/;
+  /(?<!\b(?:not|don't|dont|never|huwag|wag)\s+)\b(?:please|pls|kindly|can you|could you)\b/;
 
 // A question about the procedure. It blocks a read-only lookup too, because
 // "how do I check my balance" wants steps and not the balance.
 const PROCEDURE =
   /\b(?:how (?:do|can|should|would|to|does|long)|where (?:do|can|to)|when (?:do|can|will|does)|which|why|steps? (?:to|for)|way to|tell me how|what happens|what causes|do i (?:need|have) to|should i|can (?:a|an|the)|paano|pano|bakit|saan)\b/;
+
+const HOW_TO = /\b(?:how (?:do|can|should|to)|steps? (?:to|for)|paano|pano)\b/;
 
 // A message that opens as a question asks about an action. "Will you call me
 // back" is a request, so "will you" is not in the list.
@@ -72,8 +74,8 @@ export function asksForAction(query: string, keyword: string, isChange: boolean)
       const after = clause.slice(at + needle.length);
       if (NEGATION_BEFORE.test(before.split(REQUEST_START).pop() ?? '')) return false;
       if (PROCEDURE.test(before) || QUESTION_AFTER.test(after)) return false;
-      // A lookup goes out at once, so a "how do I" anywhere stops it.
-      if (!isChange) return !PROCEDURE.test(after);
+      // A lookup goes out at once, so "and tell me how to check it" stops it.
+      if (!isChange) return !HOW_TO.test(after);
       return !OPENS_AS_QUESTION.test(before) && !ABOUT_THE_RULES.test(before);
     });
 }

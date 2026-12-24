@@ -90,7 +90,7 @@ export async function executeTool(tool: ToolDefinition, query: string): Promise<
   }
 
   if (!online && changesSomething(tool)) {
-    const action = offlineQueue.enqueue('tool_call', query, '', tool.name);
+    const action = offlineQueue.enqueue('tool_call', query, '', tool.name, tool.backendMethod);
     logger.info('tools', 'Queued offline tool call', {
       tool: tool.name,
       id: action.id,
