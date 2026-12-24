@@ -84,7 +84,11 @@ export async function runBackendAction(
 
 async function executeQueuedAction(action: QueueRecord): Promise<string> {
   if (isGovernmentDomain()) throw new Error('no_agency_integration');
-  const result = await runBackendAction(action.toolName ?? action.type, action.query, {
+  // The router calls the tool's backend method online, so the outbox must too.
+  const tools = (config as unknown as {tools?: Array<{name: string; backendMethod?: string}>})
+    .tools;
+  const method = tools?.find(tool => tool.name === action.toolName)?.backendMethod;
+  const result = await runBackendAction(method ?? action.toolName ?? action.type, action.query, {
     idempotencyKey: action.id,
   });
   return result.summary;

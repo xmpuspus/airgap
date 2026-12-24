@@ -11,7 +11,9 @@ const NEGATION_BEFORE =
   /\b(?:do not|don't|dont|(?<!\b(?:is|are|was|were)\s)not|never|no need to|without|instead of|huwag|wag|ayaw|ayoko)\b(?:\s+\S+){0,4}\s*$/;
 
 // "I never got a reply please call me back" has its request after "please".
-const REQUEST_START = /\b(?:please|pls|kindly|can you|could you)\b/;
+// "Do not please call me back" does not: there the "not" is next to it.
+const REQUEST_START =
+  /(?<!\b(?:not|don't|dont|never|huwag|wag)\s)\b(?:please|pls|kindly|can you|could you)\b/;
 
 // A question about the procedure. It blocks a read-only lookup too, because
 // "how do I check my balance" wants steps and not the balance.
@@ -67,11 +69,11 @@ export function asksForAction(query: string, keyword: string, isChange: boolean)
       // the rules read only the words around it.
       const at = clause.indexOf(needle);
       const before = clause.slice(0, at);
+      const after = clause.slice(at + needle.length);
       if (NEGATION_BEFORE.test(before.split(REQUEST_START).pop() ?? '')) return false;
-      if (PROCEDURE.test(before) || QUESTION_AFTER.test(clause.slice(at + needle.length))) {
-        return false;
-      }
-      if (!isChange) return true;
+      if (PROCEDURE.test(before) || QUESTION_AFTER.test(after)) return false;
+      // A lookup goes out at once, so a "how do I" anywhere stops it.
+      if (!isChange) return !PROCEDURE.test(after);
       return !OPENS_AS_QUESTION.test(before) && !ABOUT_THE_RULES.test(before);
     });
 }

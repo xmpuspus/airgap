@@ -163,8 +163,8 @@ const FACT_NAME: Record<Fact['kind'], string> = {
 
 export interface FactIndex {
   byKind: Map<string, Set<string>>;
-  rates: Map<string, Set<string>>;
-  currencies: Map<string, Set<string>>;
+  /** Each price by its number, because "PHP 50 a month" does not support "USD 50 a month". */
+  prices: Map<string, Fact[]>;
   numbers: Set<string>;
   questionNumbers: Set<string>;
 }
@@ -172,8 +172,7 @@ export interface FactIndex {
 export function indexFacts(recordText: string, question = ''): FactIndex {
   const index: FactIndex = {
     byKind: new Map(),
-    rates: new Map(),
-    currencies: new Map(),
+    prices: new Map(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
   };
@@ -185,13 +184,8 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     const known = index.byKind.get(fact.kind) ?? new Set();
     index.byKind.set(fact.kind, known.add(fact.key));
     index.numbers.add(fact.key.split(' ')[0]);
-    if (fact.rate) {
-      const rates = index.rates.get(fact.key) ?? new Set();
-      index.rates.set(fact.key, rates.add(fact.rate));
-    }
-    if (fact.currency) {
-      const currencies = index.currencies.get(fact.key) ?? new Set();
-      index.currencies.set(fact.key, currencies.add(fact.currency));
+    if (fact.kind === 'money') {
+      index.prices.set(fact.key, [...(index.prices.get(fact.key) ?? []), fact]);
     }
   }
   return index;
@@ -211,12 +205,15 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
     if (fact.kind === 'number' && !supported) {
       supported = index.numbers.has(fact.key) || index.questionNumbers.has(fact.key);
     }
-    if (supported && fact.rate) {
-      const rates = index.rates.get(fact.key);
-      supported = !rates || rates.has(fact.rate);
-    }
-    if (supported && fact.currency) {
-      supported = index.currencies.get(fact.key)?.has(fact.currency) ?? false;
+    if (fact.kind === 'money') {
+      // A record can give the period in other words, as in "Monthly fee: PHP 999".
+      const prices = (index.prices.get(fact.key) ?? []).filter(
+        price => price.currency === fact.currency,
+      );
+      const hasRates = prices.some(price => price.rate);
+      supported =
+        prices.length > 0 &&
+        (!fact.rate || !hasRates || prices.some(price => price.rate === fact.rate));
     }
     if (!supported) {
       issues.push(

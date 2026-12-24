@@ -147,6 +147,19 @@ describe.each(templates)('the %s records', template => {
   });
 });
 
+describe('two prices with the same number', () => {
+  const plan = (id: string, content: string) => ({...record('faq-007'), id, content});
+  const plans = [
+    plan('basic', 'The basic plan costs PHP 50 per month.'),
+    plan('premium', 'The premium plan costs USD 50 per year.'),
+  ];
+
+  it('fail when an answer mixes the currency of one with the period of the other', () => {
+    expect(checkGrounding('The basic plan costs USD 50 per month.', plans).grounded).toBe(false);
+    expect(checkGrounding('The basic plan costs PHP 50 per month.', plans).grounded).toBe(true);
+  });
+});
+
 describe('a correct answer', () => {
   // Rewordings that a small model writes for these records.
   it.each([
