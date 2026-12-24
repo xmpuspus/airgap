@@ -20,10 +20,6 @@ export const nativeModules = {
         return () => {};
       },
       fetch: async () => state(),
-      refresh: async () => {
-        __airgap.tellConnection();
-        return state();
-      },
     };`,
 
   // Only signed updates from a server need this, and the package takes records from the caller.

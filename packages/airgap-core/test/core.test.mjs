@@ -144,18 +144,18 @@ test('a failed send stays in the outbox', async () => {
   assert.deepEqual(status(), []);
 });
 
-test('a send that breaks with the connection waits for the next one', async () => {
+test('a send without an answer waits for the next one', async () => {
   let online = false;
+  let sends = 0;
   const airgap = createAirgap({
     ...base,
     isOnline: () => online,
     send: async () => {
-      if (sends++ > 0) return 'Order 7 is cancelled.';
-      online = false;
-      throw new Error('Network request failed');
+      // The error of fetch() when no server answers.
+      if (sends++ === 0) throw new TypeError('Network request failed');
+      return 'Order 7 is cancelled.';
     },
   });
-  let sends = 0;
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
   online = true;
@@ -164,7 +164,6 @@ test('a send that breaks with the connection waits for the next one', async () =
     airgap.outbox().map(({status}) => status),
     ['waiting'],
   );
-  online = true;
   const [result] = await airgap.sendOutbox();
   assert.equal(result.reply, 'Order 7 is cancelled.');
 });
