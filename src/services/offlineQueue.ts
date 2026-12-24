@@ -1,6 +1,7 @@
 import {v4 as uuidv4} from 'uuid';
 import {config, brand, interpolate} from '../config/loader';
 import {getBackendConnector, type BackendRequestOptions} from './backendConnector';
+import {connectivityService} from './connectivityService';
 import {logger} from './logger';
 import {getSecureStore} from './secureStorage';
 import {isGovernmentDomain, type QueueRecord} from './actionQueueTypes';
@@ -89,8 +90,16 @@ async function executeQueuedAction(action: QueueRecord): Promise<string> {
   return result.summary;
 }
 
+export interface SentRequest {
+  action: QueueRecord;
+  /** The reply of the service. Empty when it refused the request. */
+  response: string;
+}
+
 class OfflineQueueService {
   private listeners = new Set<(records: QueueRecord[]) => void>();
+  private sentListeners = new Set<(sent: SentRequest) => void>();
+  private lastPass: Promise<void> | null = null;
   private loaded = false;
 
   getQueue(): QueueRecord[] {
@@ -143,14 +152,31 @@ class OfflineQueueService {
     return action;
   }
 
-  async processQueue(): Promise<{action: QueueRecord; response: string}[]> {
-    const maxRetries = config.queue?.maxRetries ?? 3;
-    const canRun = (a: QueueRecord) => a.status === 'pending' && a.retryCount < maxRetries;
-    const results: {action: QueueRecord; response: string}[] = [];
+  /**
+   * Sends the waiting requests one after the other, in the order of the person.
+   * A second call waits for the first, so two passes never overlap.
+   */
+  processQueue(): Promise<SentRequest[]> {
+    const pass = this.lastPass ? this.lastPass.then(() => this.sendWaiting()) : this.sendWaiting();
+    const ended = pass
+      .catch(() => undefined)
+      .then(() => {
+        if (this.lastPass === ended) this.lastPass = null;
+      });
+    this.lastPass = ended;
+    return pass;
+  }
 
-    for (const {id} of this.getQueue().filter(canRun)) {
-      const action = this.update(id, {status: 'processing'}, canRun);
-      if (!action) continue;
+  private async sendWaiting(): Promise<SentRequest[]> {
+    const maxRetries = config.queue?.maxRetries ?? 3;
+    const results: SentRequest[] = [];
+
+    // The connection can drop between two requests. The rest then waits.
+    while (connectivityService.isOnline()) {
+      const next = this.getQueue().find(a => a.status === 'pending' && a.retryCount < maxRetries);
+      if (!next) break;
+      const action = {...next};
+      this.update(action.id, {status: 'processing'});
       let outcome: Partial<QueueRecord>;
       let response = '';
       try {
@@ -162,6 +188,11 @@ class OfflineQueueService {
           errorMessage: undefined,
         };
       } catch (error) {
+        if (!connectivityService.isOnline()) {
+          // Not an answer of the service. The request ID lets the server drop a repeat.
+          this.update(action.id, {status: 'pending'});
+          break;
+        }
         const errorMessage = error instanceof Error ? error.message : String(error);
         const retryCount = action.retryCount + 1;
         logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
@@ -174,23 +205,27 @@ class OfflineQueueService {
         };
       }
       // Outside the try, so a storage fault cannot turn a sent request into a failed one.
-      const done = this.update(id, outcome);
-      if (done) results.push({action: done, response});
+      const done = this.update(action.id, outcome);
+      if (!done) continue;
+      results.push({action: done, response});
+      for (const listener of this.sentListeners) listener({action: done, response});
     }
 
     return results;
   }
 
+  /** Tells the listener about each answer of the service, also after a Retry. */
+  onSent(listener: (sent: SentRequest) => void): () => void {
+    this.sentListeners.add(listener);
+    return () => this.sentListeners.delete(listener);
+  }
+
   // Reads the saved queue each time, because the person can add or remove a
   // request while another one is on its way. Null when the record is gone.
-  private update(
-    id: string,
-    change: Partial<QueueRecord>,
-    onlyIf: (record: QueueRecord) => boolean = () => true,
-  ): QueueRecord | null {
+  private update(id: string, change: Partial<QueueRecord>): QueueRecord | null {
     const queue = this.getQueue();
     const record = queue.find(candidate => candidate.id === id);
-    if (!record || !onlyIf(record)) return null;
+    if (!record) return null;
     Object.assign(record, change);
     this.saveQueue(queue);
     return record;

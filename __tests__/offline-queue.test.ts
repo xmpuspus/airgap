@@ -6,6 +6,9 @@ jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').s
 jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => ({executeAction: mockExecuteAction}),
 }));
+jest.mock('../src/services/connectivityService', () => ({
+  connectivityService: {isOnline: () => true},
+}));
 jest.mock('../src/config/loader', () => ({
   config: {queue: {maxRetries: 3}},
   actions: [],
@@ -60,7 +63,7 @@ describe('offline action queue', () => {
       expect((await sending).map(({action}) => action.status)).toEqual(['completed', 'completed']);
     });
 
-    test('a new request stays in the outbox', async () => {
+    test('a new request is not lost, and goes out last', async () => {
       (uuid.v4 as jest.Mock).mockReturnValueOnce('third');
       offlineQueue.enqueue('tool_call', 'Third', 'chat-1', 'three');
       answer({message: 'Done'});
@@ -68,8 +71,9 @@ describe('offline action queue', () => {
       expect(offlineQueue.getQueue().map(({id, status}) => [id, status])).toEqual([
         ['first', 'completed'],
         ['second', 'completed'],
-        ['third', 'pending'],
+        ['third', 'completed'],
       ]);
+      expect(mockExecuteAction.mock.calls.map(([tool]) => tool)).toEqual(['one', 'two', 'three']);
     });
 
     test('a cleared outbox stays empty', async () => {

@@ -74,6 +74,7 @@ describe('useModelDownload with another model', () => {
 
     (other.getModelSizeMB as jest.Mock).mockResolvedValue(3);
     await act(async () => hook.current.startDownload());
+    expect(other.downloadModel).toHaveBeenCalledTimes(1);
     expect(hook.current.modelSizeMB).toBe(3);
     await act(async () => hook.current.deleteModel());
     expect(other.deleteModel).toHaveBeenCalledTimes(1);

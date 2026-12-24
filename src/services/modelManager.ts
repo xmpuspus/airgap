@@ -159,9 +159,13 @@ export class ModelManager {
     const partialPath = this.getPartialPath();
 
     const alreadyExists = await RNFS.exists(destPath);
+    checkNotStopped();
     if (alreadyExists) {
       const check = this.isModelDownloaded();
-      download.fileStep = check.then(() => undefined);
+      download.fileStep = check.then(
+        () => undefined,
+        () => undefined,
+      );
       if (await check) {
         onProgress(1);
         return;

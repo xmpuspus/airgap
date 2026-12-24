@@ -196,6 +196,32 @@ describe('model manager file checks', () => {
     expect(mockDownloadFile).not.toHaveBeenCalled();
   });
 
+  test('a stopped download does not start a check of the model that was there', async () => {
+    let answer: (exists: boolean) => void = () => undefined;
+    mockExists.mockResolvedValue(false);
+    mockExists.mockResolvedValueOnce(true);
+    mockExists.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    await modelManager.deleteModel();
+    answer(true);
+    expect(await failure).toContain('stopped');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockStat).not.toHaveBeenCalled();
+    expect(mockHash).not.toHaveBeenCalled();
+  });
+
+  test('a check that fails gives one error, and no second one that nobody handles', async () => {
+    const unhandled = jest.fn();
+    process.on('unhandledRejection', unhandled);
+    mockExists.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
+    mockExists.mockRejectedValueOnce(new Error('disk'));
+    await expect(modelManager.downloadModel(() => undefined)).rejects.toThrow('disk');
+    await new Promise(resolve => setTimeout(resolve, 10));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
   // The files that the mocks below keep, so two operations can meet on one path.
   function keepFiles(...present: string[]) {
     const files = new Set(present);

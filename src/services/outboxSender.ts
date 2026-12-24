@@ -5,29 +5,24 @@ import {offlineQueue} from './offlineQueue';
 
 /**
  * Sends the saved requests when the app starts online, and each time that the
- * connection is back. `tell` gets the reply for the person. Returns a stop function.
+ * connection is back. `tell` gets each reply for the person, also the reply to
+ * a tap on Retry. Returns a stop function.
  */
 export function startOutboxSender(tell: (text: string) => void): () => void {
   let stopped = false;
-
-  const send = async () => {
-    try {
-      for (const {action, response} of await offlineQueue.processQueue()) {
-        if (stopped) continue;
-        tell(
-          action.status === 'completed'
-            ? `${t('outbox.sent', 'Back online. I sent your request:')} ${response}`
-            : t(
-                'outbox.notSent',
-                'I could not send your saved request. Open the Outbox to try again.',
-              ),
-        );
-      }
-    } catch (err) {
+  const send = () => {
+    offlineQueue.processQueue().catch(err => {
       logger.warn('outboxSender', 'Could not send the outbox', {err: String(err)});
-    }
+    });
   };
 
+  const stopListening = offlineQueue.onSent(({action, response}) =>
+    tell(
+      action.status === 'completed'
+        ? `${t('outbox.sent', 'I sent your saved request:')} ${response}`
+        : t('outbox.notSent', 'I could not send your saved request. Open the Outbox to try again.'),
+    ),
+  );
   const unsubscribe = connectivityService.addListener(online => {
     if (online) send();
   });
@@ -37,6 +32,7 @@ export function startOutboxSender(tell: (text: string) => void): () => void {
 
   return () => {
     stopped = true;
+    stopListening();
     unsubscribe();
   };
 }

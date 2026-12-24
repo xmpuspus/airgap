@@ -52,6 +52,6 @@ name: The demo answers, asks before it sends, and queues offline
     timeout: 90000
 - back
 - extendedWaitUntil:
-    visible: '(?s).*Back online. I sent your request.*'
+    visible: '(?s).*I sent your saved request: I can help create a support ticket.*'
     timeout: 20000
 - takeScreenshot: 05-sent

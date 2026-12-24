@@ -56,7 +56,7 @@ test('sends a saved request when the connection is back, and says so', async () 
   await connect(true);
   expect(mockCreateTicket).toHaveBeenCalledTimes(1);
   expect(states()).toEqual(['completed']);
-  expect(messages).toEqual(['Back online. I sent your request: Ticket 42 is open.']);
+  expect(messages).toEqual(['I sent your saved request: Ticket 42 is open.']);
 
   await connect(false);
   await connect(true);
@@ -72,19 +72,75 @@ test('sends a request from an earlier session when the app starts online', async
   expect(messages).toHaveLength(1);
 });
 
-test('a connection that comes back twice sends each request once', async () => {
-  let answer: (result: {message: string}) => void = () => undefined;
-  mockCreateTicket.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
-  save('First');
-  save('Second');
+describe('two requests, with the first one on its way', () => {
+  let answer: (result: {message: string}) => void;
+  let refuse: (error: Error) => void;
+  const sent = () => mockCreateTicket.mock.calls.map(([text]) => text);
+  beforeEach(async () => {
+    mockCreateTicket.mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          answer = resolve;
+          refuse = reject;
+        }),
+    );
+    save('First');
+    save('Second');
+    stop = startOutboxSender(text => messages.push(text));
+    await connect(true);
+  });
+
+  test('a connection that comes back again sends each request once, in order', async () => {
+    await connect(true);
+    expect(sent()).toEqual(['First']);
+    answer({message: 'Ticket 41 is open.'});
+    await settle();
+    expect(sent()).toEqual(['First', 'Second']);
+    expect(states()).toEqual(['completed', 'completed']);
+    expect(messages).toHaveLength(2);
+  });
+
+  test('the second one waits when the connection drops', async () => {
+    await connect(false);
+    answer({message: 'Ticket 41 is open.'});
+    await settle();
+    expect(sent()).toEqual(['First']);
+    expect(states()).toEqual(['completed', 'pending']);
+    await connect(true);
+    expect(states()).toEqual(['completed', 'completed']);
+  });
+
+  test('the first one is sent again when the connection drops before the answer', async () => {
+    await connect(false);
+    refuse(new Error('Network request failed'));
+    await settle();
+    expect(states()).toEqual(['pending', 'pending']);
+    expect(messages).toEqual([]);
+    await connect(true);
+    expect(sent()).toEqual(['First', 'First', 'Second']);
+    expect(states()).toEqual(['completed', 'completed']);
+    // The service can drop the repeat, because both have the same ID.
+    const [[, before], [, after]] = mockCreateTicket.mock.calls;
+    expect(after).toEqual(before);
+  });
+
+  test('a person who deletes all data gets no reply afterwards', async () => {
+    offlineQueue.clear();
+    answer({message: 'Ticket 41 is open.'});
+    await settle();
+    expect(sent()).toEqual(['First']);
+    expect(messages).toEqual([]);
+  });
+});
+
+test('shows the reply to a tap on Retry too', async () => {
+  mockCreateTicket.mockRejectedValueOnce(new Error('HTTP 500'));
+  const {id} = save('My router is dead');
   stop = startOutboxSender(text => messages.push(text));
   await connect(true);
-  await connect(true);
-  answer({message: 'Ticket 41 is open.'});
-  await settle();
-  expect(mockCreateTicket.mock.calls.map(([text]) => text)).toEqual(['First', 'Second']);
-  expect(states()).toEqual(['completed', 'completed']);
-  expect(messages).toHaveLength(2);
+  offlineQueue.retry(id);
+  await offlineQueue.processQueue();
+  expect(messages[1]).toBe('I sent your saved request: Ticket 42 is open.');
 });
 
 test('says where to try again when the service refuses the request', async () => {
