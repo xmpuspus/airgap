@@ -57,6 +57,23 @@ jobs:
       - run: npm run signing:test
       - run: npm run providers:validate
       - run: npm run cli:pack:test
+      - run: npm run core:test
+      - name: Use airgap-core in a new Expo app
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/tmp/public-showcase/browser-cache
+        run: |
+          npm pack --workspace airgap-core --pack-destination "$RUNNER_TEMP"
+          cp packages/airgap-core/example/App.tsx "$RUNNER_TEMP/App.tsx"
+          cd "$RUNNER_TEMP"
+          npx --yes create-expo-app@latest shop --template blank-typescript
+          cd shop
+          npx expo install react-dom react-native-web @expo/metro-runtime expo-sqlite expo-network
+          npm install ../airgap-core-*.tgz
+          cp ../App.tsx App.tsx
+          npx tsc --noEmit
+          npx expo export --platform web
+          cd "$GITHUB_WORKSPACE"
+          tmp/public-showcase/python/bin/python scripts/check-expo-app.py "$RUNNER_TEMP/shop/dist"
       - run: npm run security:direct
       - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - run: npm run public:verify

@@ -46,6 +46,7 @@
     "server:test": "node --test __tests__/server.test.mjs",
     "signing:test": "node --test __tests__/android-signing.test.mjs __tests__/ios-keychain-entitlements.test.mjs",
     "journeys": "node __tests__/run-journeys.mjs && node __tests__/run-multi-turn.mjs && node __tests__/run-industry-tests.mjs",
+    "core:test": "npm test --workspace airgap-core",
     "cli:pack:test": "npm run build-template --workspace create-airgap-bot && npm test --workspace create-airgap-bot -- --runInBand && npm pack --workspace create-airgap-bot --dry-run",
     "security:direct": "node scripts/check-direct-advisories.mjs",
     "recordings:rebuild": "node scripts/rebuild-recording-gifs.mjs",

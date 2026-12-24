@@ -8,6 +8,8 @@ minor releases.
 
 ### Added
 
+- `airgap-core`, a package with the app's answer code for an existing React Native, Expo, or web app.
+- `AGENTS.md` files that tell a coding agent where to make a change, in this repository and in new apps.
 - A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
   works offline. You can paste your own FAQ and ask questions about it.
 - Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
