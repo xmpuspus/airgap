@@ -115,7 +115,7 @@ function markdownToDocs(markdown, {name, source}) {
         content: part,
         keywords: keywordsFrom(titles.join(' ') || name),
         tags: [category],
-        metadata: {source},
+        metadata: {source, imported: true},
       };
     });
   });

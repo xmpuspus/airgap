@@ -7,7 +7,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const {csvToDocs, safeFilename, saveRecords, validateDocs, writeManifest} = require('./lib/kb');
+const {
+  csvToDocs,
+  safeFilename,
+  saveRecords,
+  validateDocs,
+  withOwnIds,
+  writeManifest,
+} = require('./lib/kb');
 const {readDocument} = require('./lib/documents');
 
 const USAGE = `Usage: npm run kb:import -- <file or https address> [more files] [--replace] [--out <dir>]
@@ -41,12 +48,13 @@ async function readInput(input) {
 
 async function run() {
   const {inputs, outDir, replace} = parseArguments(process.argv.slice(2));
-  const docs = [];
+  const found = [];
   for (const input of inputs) {
-    const found = await readInput(input);
-    if (found.length === 0) throw new Error(`No text found in ${input}`);
-    docs.push(...found);
+    const records = await readInput(input);
+    if (records.length === 0) throw new Error(`No text found in ${input}`);
+    found.push(...records);
   }
+  const docs = withOwnIds(found);
   // Check everything before a single file changes.
   const errors = validateDocs(docs, 'import');
   if (errors.length > 0) throw new Error(errors.join('\n'));

@@ -84,9 +84,8 @@ export async function runBackendAction(
 
 async function executeQueuedAction(action: QueueRecord): Promise<string> {
   if (isGovernmentDomain()) throw new Error('no_agency_integration');
-  const result = await runBackendAction(action.toolName ?? action.type, action.query, {
-    idempotencyKey: action.id,
-  });
+  const method = action.backendMethod ?? action.toolName ?? action.type;
+  const result = await runBackendAction(method, action.query, {idempotencyKey: action.id});
   return result.summary;
 }
 
@@ -119,12 +118,19 @@ class OfflineQueueService {
     for (const listener of this.listeners) listener(queue.map(record => ({...record})));
   }
 
-  enqueue(type: string, query: string, chatMessageId: string, toolName?: string): QueueRecord {
+  enqueue(
+    type: string,
+    query: string,
+    chatMessageId: string,
+    toolName?: string,
+    backendMethod?: string,
+  ): QueueRecord {
     if (isGovernmentDomain()) throw new Error('no_agency_integration');
     const action: QueueRecord = {
       id: uuidv4(),
       type,
       toolName,
+      backendMethod,
       query,
       createdAt: Date.now(),
       status: 'pending',
