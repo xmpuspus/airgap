@@ -22,6 +22,18 @@
 import {checkInputPolicy} from '../core/publicService';
 import type {KBDocument} from '../types/knowledge';
 import {config, brand, interpolate} from '../config/loader';
+import {
+  completeSentences,
+  dateMark,
+  indexFacts,
+  indexStatements,
+  reordersValues,
+  sentencesOf,
+  unsupportedStatements,
+  unsupportedValues,
+  type FactIndex,
+  type StatementIndex,
+} from '../utils/factCheck';
 import {t} from '../utils/i18n';
 import {logger} from './logger';
 
@@ -55,6 +67,7 @@ export interface SafetyConfig {
     forbidUnsourcedAmounts?: boolean;
     forbidUnsourcedDates?: boolean;
     forbidUnsourcedNames?: boolean;
+    forbidUnsupportedStatements?: boolean;
   };
 }
 
@@ -141,6 +154,9 @@ export function checkConfidence(retrievedDocs: KBDocument[]): {
   if (retrievedDocs.length === 0) {
     return {confident: false, confidence: 0};
   }
+  const {closeness} = (retrievedDocs[0].metadata ?? {}) as {closeness?: unknown};
+  // Search by meaning already dropped a question below its own limit.
+  if (typeof closeness === 'number') return {confident: true, confidence: closeness};
   const rawScore = (retrievedDocs[0].metadata as {score?: unknown} | undefined)?.score;
   const confidence =
     typeof rawScore === 'number' && Number.isFinite(rawScore) && rawScore >= 0
@@ -164,12 +180,12 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const MONTH_NAME =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?' +
   '|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
-// 2026-04-15, 15/04/2026, April 15, Apr. 15, 2026, 15 April 2026
+// 2026-04-15, 15/04/2026, April 15, Apr. 15th, 2026, 15 April 2026, 15th of April
 const DATE_RE = new RegExp(
   '\\b(?:(\\d{4})-(\\d{2})-(\\d{2})' +
     '|(\\d{1,2})/(\\d{1,2})/(\\d{2,4})' +
-    `|(${MONTH_NAME})\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?` +
-    `|(\\d{1,2})\\s+(${MONTH_NAME})(?:,?\\s+(\\d{4}))?)\\b`,
+    `|(${MONTH_NAME})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?` +
+    `|(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_NAME})(?:,?\\s+(\\d{4}))?)\\b`,
   'gi',
 );
 
@@ -211,6 +227,13 @@ function parseDates(text: string): Array<{raw: string; readings: DateParts[]}> {
 function sameDate(a: DateParts, b: DateParts): boolean {
   if (a.month !== b.month || a.day !== b.day) return false;
   return a.year === null || b.year === null || a.year === b.year;
+}
+
+/** The dates in the text that are not in the list. */
+function missingDates(text: string, known: DateParts[]): string[] {
+  return parseDates(text)
+    .filter(({readings}) => !readings.some(reading => known.some(date => sameDate(reading, date))))
+    .map(({raw}) => raw);
 }
 
 // Month and weekday names are capitalized in English and never a person.
@@ -275,9 +298,12 @@ function unsourcedNames(answer: string, known: Set<string>): string[] {
     const word = match[2].replace(/[.'’-]+$/u, '');
     const before = answer.slice(0, (match.index ?? 0) + match[1].length);
     if (/(^|\n)\s*$/.test(before) || /[.!?:("'“‘\-–]\s*$/.test(before)) continue;
-    // An all-caps token is an acronym or a code such as ID, PHP, or DICT.
-    if (!/\p{Ll}/u.test(word)) continue;
     const key = wordKey(word);
+    // A short or common all-caps token is a code, such as ID or SMS. A longer
+    // one can be a company or an agency, so it needs a source.
+    if (!/\p{Ll}/u.test(word) && (key.length < 3 || /\d/.test(key) || COMMON_CODES.has(key))) {
+      continue;
+    }
     if (key.length < 2) continue;
     if (known.has(key) || known.has(prefixKey(key))) continue;
     names.push(word);
@@ -285,62 +311,137 @@ function unsourcedNames(answer: string, known: Set<string>): string[] {
   return names;
 }
 
-const NUMBER_RE = /\d+(?:\.\d+)?/g;
+const COMMON_CODES = new Set(
+  'php usd eur gbp sms usd ussd sim esim pin otp faq pdf atm apn lte vat gps url app cvv kyc iban'.split(
+    ' ',
+  ),
+);
+
+// Each date becomes one mark, so its numbers are not read as quantities.
+function markDates(text: string): string {
+  return text.replace(DATE_RE, raw => {
+    const [first] = parseDates(raw)[0]?.readings ?? [];
+    return first ? ` ${dateMark(first.month, first.day)} ` : raw;
+  });
+}
+
+// "until the end of December" states a deadline without a day. "Checked in
+// October" does not.
+const MONTH_DEADLINE = new RegExp(
+  `\\b(?:end of|by|until|till|before|after|from|to|through|starting|since)\\s+(${MONTH_NAME})(?![a-z]|\\s*\\d)`,
+  'gi',
+);
+const MONTH_WORD = new RegExp(`\\b(${MONTH_NAME})(?![a-z])`, 'gi');
+
+interface Values {
+  facts: FactIndex;
+  dates: DateParts[];
+}
+
+function supportsValues({facts, dates}: Values, sentence: string, withDates: boolean): boolean {
+  return (
+    unsupportedValues(markDates(sentence), facts).length === 0 &&
+    (!withDates || missingDates(sentence, dates).length === 0)
+  );
+}
 
 // What the retrieved records support. A token gate builds this once, because
-// rebuilding it for every streamed word reads every record again each time.
-interface GroundingSources {
-  numbers: Set<number>;
-  dates: DateParts[];
+// rebuilding it for every streamed sentence reads every record again each time.
+interface GroundingSources extends Values {
+  months: Set<number>;
   known: Set<string>;
+  text: string;
+  /** The values of each record alone, without the numbers of the question. */
+  records: Values[];
+  statements: StatementIndex;
 }
 
 function groundingSources(
   retrievedDocs: KBDocument[],
   question: string | undefined,
 ): GroundingSources {
-  const corpus = retrievedDocs
-    .map(d => `${d.title}\n${d.content}`)
-    .join('\n')
-    .toLowerCase();
+  const texts = retrievedDocs.map(d => [d.title, d.content, d.metadata?.source ?? ''].join('\n'));
+  const corpus = texts.join('\n');
+  const text = markDates(corpus);
+  const contact = `${brand.website ?? ''} ${brand.hotline}`;
+  const valuesOf = (source: string, asked = ''): Values => ({
+    facts: indexFacts(`${markDates(source)}\n${contact}`, asked),
+    dates: parseDates(source).flatMap(date => date.readings),
+  });
+  const extraWords = [
+    ...retrievedDocs.flatMap(d => [...(d.keywords ?? []), ...(d.tags ?? [])]),
+    question ?? '',
+    brand.name,
+    brand.botName,
+  ].join(' ');
+  const all = valuesOf(corpus, question);
   return {
-    numbers: new Set((corpus.match(NUMBER_RE) ?? []).map(Number)),
-    dates: parseDates(corpus).flatMap(date => date.readings),
+    ...all,
+    months: new Set([
+      ...all.dates.map(date => date.month),
+      ...[...corpus.matchAll(MONTH_WORD)].map(([, month]) => monthIndex(month)),
+    ]),
     known: knownWordKeys(retrievedDocs, question),
+    text,
+    records: texts.map(source => valuesOf(source)),
+    statements: indexStatements(text, extraWords),
   };
 }
 
+// Bullets, bold marks and a line break in a date are layout. A dial code such as
+// "**21*" stays.
+function plainText(answer: string): string {
+  return answer
+    .replace(DATE_RE, date => date.replace(/\s+/g, ' '))
+    .replace(/^[ \t]*[*•-][ \t]+/gm, '')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/\*\*(?=[\p{L}"“(])/gu, '')
+    .replace(/([\p{L}.:)!?”"])\*\*/gu, '$1');
+}
+
 function checkSources(
-  answer: string,
+  text: string,
   sources: GroundingSources,
 ): {grounded: boolean; issues: string[]} {
+  const answer = plainText(text);
   if (!isEnabled()) {
     return {grounded: true, issues: []};
   }
   const rules = getSafetyConfig().groundingRules ?? {};
   const issues: string[] = [];
 
-  // Currency amounts: PHP 299, ₱299, $10, 299 pesos. The number must match a
-  // whole number in the records, so "PHP 29" does not pass on "299" or "2029".
+  const marked = markDates(answer);
+
+  // Amounts, quantities, codes, phone numbers and links. Each needs the same
+  // value and unit in a record, so "PHP 30" does not pass on "30GB".
   if (rules.forbidUnsourcedAmounts !== false) {
-    const currencyRe = /(?:php|\$|₱|peso[s]?|usd|eur|gbp)\s*\d+(?:\.\d+)?/gi;
-    const amountsInAnswer = answer.match(currencyRe) ?? [];
-    for (const raw of amountsInAnswer) {
-      const num = raw.match(NUMBER_RE)?.[0];
-      if (!num) continue;
-      if (!sources.numbers.has(Number(num))) {
-        issues.push(`Amount "${raw}" is not present in the retrieved knowledge base`);
-      }
+    issues.push(...unsupportedValues(marked, sources.facts));
+    // "Plan 999 costs PHP 1,499" takes its price from the record of another plan.
+    const withDates = rules.forbidUnsourcedDates !== false;
+    const mixesRecords = (sentence: string) =>
+      supportsValues(sources, sentence, withDates) &&
+      !sources.records.some(record => supportsValues(record, sentence, withDates));
+    if (sentencesOf(answer).some(mixesRecords)) {
+      issues.push('No single record has all values of a sentence');
     }
+    if (reordersValues(marked, sources.text)) {
+      issues.push('Values appear in a different order than in the retrieved knowledge base');
+    }
+  }
+
+  if (rules.forbidUnsupportedStatements !== false) {
+    issues.push(...unsupportedStatements(marked, sources.statements));
   }
 
   // Dates: a record says 2026-09-25 and a model writes September 25, 2026.
   // Both forms become month, day, and year parts before the comparison.
   if (rules.forbidUnsourcedDates !== false) {
-    for (const {raw, readings} of parseDates(answer)) {
-      const found = readings.some(reading => sources.dates.some(date => sameDate(reading, date)));
-      if (!found) {
-        issues.push(`Date "${raw}" is not present in the retrieved knowledge base`);
+    for (const raw of missingDates(answer, sources.dates)) {
+      issues.push(`Date "${raw}" is not present in the retrieved knowledge base`);
+    }
+    for (const [, month] of answer.matchAll(MONTH_DEADLINE)) {
+      if (!sources.months.has(monthIndex(month))) {
+        issues.push(`Date "${month}" is not present in the retrieved knowledge base`);
       }
     }
   }
@@ -364,12 +465,11 @@ export function checkGrounding(
 }
 
 /**
- * Token gate for streamed answers. Forwards text only up to the last
- * whitespace boundary, and only while the settled prefix passes the
- * grounding check. The first unsourced amount or date stops forwarding for
- * the rest of the stream, so partial model output never shows a value that
- * the final check would reject. The caller still runs validateAnswer on the
- * complete text.
+ * Token gate for streamed answers. Forwards whole sentences, and only while
+ * they pass the grounding check. A word such as "not" can come late in a
+ * sentence, so a half sentence is not safe to show. The first failure stops
+ * forwarding for the rest of the stream. The caller still runs validateAnswer
+ * on the complete text.
  */
 export interface GroundedTokenGate {
   /** Undefined when the caller gave no consumer, so providers skip streaming work. */
@@ -398,8 +498,7 @@ export function createGroundedTokenGate(
     onToken(token: string) {
       if (halted) return;
       received += token;
-      const trailingWord = received.match(/\S*$/)?.[0] ?? '';
-      const settled = received.slice(0, received.length - trailingWord.length);
+      const settled = completeSentences(received);
       if (settled.length <= forwardedLength) return;
       if (!checkSources(settled, sources).grounded) {
         halted = true;

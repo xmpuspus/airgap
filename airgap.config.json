@@ -55,7 +55,17 @@
       "fuzzy": 0.2,
       "boostTitle": 2,
       "boostKeywords": 3,
-      "boostContent": 1
+      "boostContent": 1,
+      "model": {
+        "url": "https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/031f0d4b35536f69ab3509d4893c923264fcf253/embeddinggemma-2-UD-Q4_K_XL.gguf",
+        "filename": "embeddinggemma-2-q4.gguf",
+        "sha256": "ea905fd08e8061db77a0031cbb5096d459d7cfd2bdd0ad2ba66e483f16719493",
+        "sizeBytes": 175673856,
+        "sizeMB": 176,
+        "queryPrompt": "task: search result | query: {text}",
+        "recordPrompt": "title: {title} | text: {text}",
+        "minScore": 0.68
+      }
     }
   },
   "prompts": {
@@ -109,6 +119,7 @@
   "actions": [
     {
       "id": "balance_check",
+      "stateChanging": false,
       "label": "Check account balance",
       "keywords": [
         "my balance",
@@ -157,6 +168,7 @@
     },
     {
       "id": "outage_check",
+      "stateChanging": false,
       "label": "Check outage status",
       "keywords": ["outage status", "service outage", "outage in my area"],
       "requiresOnline": true,
@@ -168,6 +180,8 @@
       "label": "Account change request",
       "keywords": [
         "cancel my plan",
+        "cancel my subscription",
+        "close my account",
         "disconnect my",
         "deactivate my",
         "terminate my",
@@ -310,7 +324,10 @@
         "my data usage",
         "check my usage",
         "my account details",
-        "my account info"
+        "my account info",
+        "my remaining data",
+        "how much load",
+        "load ko"
       ],
       "offlineQueueEligible": true,
       "stateChanging": false,
@@ -320,7 +337,13 @@
     {
       "name": "reportOutage",
       "description": "Check for a service outage in your area",
-      "keywords": ["outage status", "service outage", "outage in my area"],
+      "keywords": [
+        "outage status",
+        "service outage",
+        "outage in my area",
+        "network down",
+        "may outage"
+      ],
       "offlineQueueEligible": true,
       "stateChanging": false,
       "vertical": "telco",
@@ -334,7 +357,9 @@
         "create ticket",
         "file a complaint",
         "file complaint",
-        "support ticket"
+        "support ticket",
+        "open a ticket",
+        "to complain about"
       ],
       "offlineQueueEligible": true,
       "stateChanging": true,
@@ -343,7 +368,7 @@
     },
     {
       "name": "activateAddon",
-      "description": "Activate a data or voice add-on",
+      "description": "Change your plan or add an add-on",
       "keywords": [
         "change my plan",
         "switch my plan",
@@ -352,6 +377,8 @@
         "change plan to",
         "switch plan to",
         "upgrade plan",
+        "upgrade to plan",
+        "move me to plan",
         "activate plan",
         "activate addon",
         "activate add-on"

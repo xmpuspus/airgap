@@ -27,7 +27,10 @@ export function selectProviderEntriesForMode(
   mode: InferenceMode,
   entries: readonly ProviderPolicyEntry[],
 ): ProviderPolicyEntry[] {
-  return mode === 'demo' ? entries.filter(entry => entry.id === 'demo') : [...entries];
+  if (mode !== 'demo') return [...entries];
+  // Document answers are part of the app, so a config can leave this entry out.
+  const documentAnswers = entries.filter(entry => entry.id === 'demo');
+  return documentAnswers.length > 0 ? documentAnswers : [{id: 'demo', enabled: true, priority: 0}];
 }
 
 export async function readConfiguredProviderCapabilities(

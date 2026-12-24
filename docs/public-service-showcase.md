@@ -72,11 +72,18 @@ paraphrase. Unsupported properties, unrelated entities, political advice, and
 missing details cannot use a nearby record. Doubt checks the loaded evidence
 again. An unreviewed URL cannot change a fact.
 
-Current records have a maintainer review deadline of 2026-11-09. After that
-date, the real clock causes a refusal until a maintainer fetches and reviews
-the sources again. The project sets this review date. The 2026 holiday record
-expires at year end. Historical records need an explicit year and stay outside
-responses about current services.
+Current records have a maintainer review deadline of 2026-11-09, which is past.
+The demo, the lab, the CLI, and the tests use the day the records were saved,
+2026-10-12, and the app shows that date. In a production mode, and with
+`ask --today` or "Use today's date" in the lab, an expired record causes a
+refusal until a maintainer reviews its source again. On 2026-12-24 a script
+could read only the SSS page again. The other sites refused it, so the dates
+stay as they are.
+
+Run `npm run kb:due -- --dir examples/government-services/knowledge` to list the
+records that expire in the next 14 days. A weekly job runs it and opens an
+issue. The 2026 holiday record expires at year end. Historical records need an
+explicit year and stay outside responses about current services.
 
 ## Apply the 2024 holiday amendment
 

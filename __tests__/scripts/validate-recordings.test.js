@@ -280,9 +280,11 @@ describe('recording manifest validation', () => {
 
     expect(flow).toMatch(/inputText: 'Create a ticket'\n- hideKeyboard\n- tapOn: 'Send message'/);
     expect(flow).not.toContain("inputText: 'Check my balance'");
-    expect(flow).toMatch(
-      /tapOn: 'Send message'\n- extendedWaitUntil:\n\s+visible: '\(\?s\)\.\*Queued: Open a support ticket\.\*'/,
-    );
+    // The request goes out only after a yes, so the flow waits for the question first.
+    const steps = ['Send message', 'only if you say yes', 'Yes, send it', 'Queued: Open a support'];
+    const positions = steps.map(step => flow.indexOf(step, flow.indexOf('Create a ticket')));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
   test('clears Android development notices after changing airplane mode', () => {
@@ -492,6 +494,7 @@ describe('recording manifest validation', () => {
     const result = withLlmMode(config, 'offline-only', 'llama-rn');
     expect(result.llm).toEqual({
       mode: 'offline-only',
+      answerStyle: 'reworded',
       supportDomain: 'government',
       providers: [{id: 'llama-rn', enabled: true, priority: 0, platform: 'all'}],
     });

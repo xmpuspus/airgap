@@ -142,6 +142,11 @@ describe('safetyLayer.checkConfidence', () => {
       expect(confidence).toBe(0.75);
     });
 
+    test('a record that search by meaning found passes, because that search has its own limit', () => {
+      const found = doc({metadata: {score: 0, closeness: 0.7}});
+      expect(checkConfidence([found])).toEqual({confident: true, confidence: 0.7});
+    });
+
     test('a weak metadata score fails', () => {
       expect(checkConfidence([doc({metadata: {score: 0.5}})]).confident).toBe(false);
     });
@@ -206,8 +211,14 @@ describe('safetyLayer.checkGrounding', () => {
       }),
     ];
     const answer = 'Bring 2 separate IDs and wait 10 working days, or 12 outside Metro Manila.';
-    expect(checkGrounding(answer, docs).grounded).toBe(true);
-    expect(checkGrounding('The mayor 5 years ago decided.', docs).grounded).toBe(true);
+    const issues = checkGrounding(answer, docs).issues.join(' ');
+    expect(issues).not.toContain('Date');
+    // The record gives 10 days only, so 12 has no source.
+    expect(issues).toMatch(/Number "12"/);
+    expect(issues).not.toMatch(/"2"|"10/);
+    const ago = checkGrounding('The mayor 5 years ago decided.', docs).issues.join(' ');
+    expect(ago).not.toContain('Date');
+    expect(ago).toMatch(/Quantity "5 years"/);
   });
 
   describe('names', () => {
@@ -285,7 +296,9 @@ describe('safetyLayer.validateAnswer', () => {
     remove();
 
     const warning = entries.find(e => e.module === 'safetyLayer' && e.level === 'warn');
-    expect(warning?.data).toEqual({issues: [expect.stringMatching(/Amount/)]});
+    expect(warning?.data).toEqual({
+      issues: [expect.stringMatching(/Amount/), 'Sentence 1 is not in the records'],
+    });
     expect(JSON.stringify(warning)).not.toContain('keep your line active');
   });
 });

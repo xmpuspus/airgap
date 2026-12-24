@@ -27,6 +27,7 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => mockBackend,
 }));
 
+import {config} from '../src/config/loader';
 import {connectivityService} from '../src/services/connectivityService';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
@@ -49,7 +50,9 @@ describe('configured action path', () => {
   it('sends an action without a dedicated method to executeAction when online', async () => {
     setOnline(true);
 
-    const response = await processMessage(PROMPT);
+    await processMessage(PROMPT);
+    expect(mockBackend.executeAction).not.toHaveBeenCalled();
+    const response = await processMessage('yes');
 
     expect(mockBackend.executeAction).toHaveBeenCalledWith(
       'prescription_refill',
@@ -61,7 +64,8 @@ describe('configured action path', () => {
 
   it('replays a queued action through the backend instead of a fixed success text', async () => {
     setOnline(false);
-    const queued = await processMessage(PROMPT);
+    await processMessage(PROMPT);
+    const queued = await processMessage('yes');
     expect(queued.source).toBe('queue');
     setOnline(true);
 
@@ -74,6 +78,18 @@ describe('configured action path', () => {
     );
     expect(result.action.status).toBe('completed');
     expect(result.response).toBe('Refill request sent.');
+  });
+
+  it('saves no action when the operator turned the outbox off', async () => {
+    setOnline(false);
+    config.features.offlineQueue = false;
+    await processMessage(PROMPT);
+    const response = await processMessage('yes');
+    config.features.offlineQueue = true;
+
+    expect(response.text).toContain('requires an internet connection');
+    expect(response.queuedActionId).toBeUndefined();
+    expect(offlineQueue.getQueue()).toEqual([]);
   });
 
   it('answers an account change at once while offline and does not queue it', async () => {

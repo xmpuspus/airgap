@@ -33,6 +33,13 @@ function isValidUrl(val: unknown): boolean {
   return typeof val === 'string' && URL_PATTERN.test(val);
 }
 
+// The round trip rejects a date such as 2026-02-31, which Date would roll over.
+function isCalendarDate(val: unknown): boolean {
+  if (typeof val !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+  const time = Date.parse(val);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === val;
+}
+
 export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: string[]} {
   const errors: string[] = [];
 
@@ -186,6 +193,36 @@ export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: stri
         errors.push(`llm.providers[${index}] restricts ${provider.id} to the wrong platform`);
       }
     });
+  }
+
+  const style = cfg.llm?.answerStyle;
+  if (style !== undefined && style !== 'records' && style !== 'reworded') {
+    errors.push(`llm.answerStyle must be "records" or "reworded", got "${style}"`);
+  }
+
+  const searchModel = cfg.knowledge?.search?.model;
+  if (searchModel) {
+    const at = 'knowledge.search.model';
+    if (!/^https:\/\/.+/.test(searchModel.url ?? '')) errors.push(`${at}.url must be an HTTPS URL`);
+    if (!/^[\w.-]+$/.test(searchModel.filename ?? '')) {
+      errors.push(`${at}.filename must be a file name`);
+    }
+    if (!/^[a-f0-9]{64}$/.test(searchModel.sha256 ?? '')) {
+      errors.push(`${at}.sha256 must be 64 hex characters`);
+    }
+    for (const field of ['queryPrompt', 'recordPrompt'] as const) {
+      if (!searchModel[field]?.includes('{text}')) {
+        errors.push(`${at}.${field} must contain {text}`);
+      }
+    }
+    if (!(searchModel.minScore >= 0 && searchModel.minScore <= 1)) {
+      errors.push(`${at}.minScore must be from 0 to 1`);
+    }
+  }
+
+  const demoDate = cfg.knowledge?.demoRecordsDate;
+  if (demoDate !== undefined && !isCalendarDate(demoDate)) {
+    errors.push(`knowledge.demoRecordsDate must be a YYYY-MM-DD date, got "${demoDate}"`);
   }
 
   if (cfg.i18n?.strings) {

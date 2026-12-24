@@ -47,7 +47,7 @@ try:
     version = importlib.metadata.version('playwright')
 except importlib.metadata.PackageNotFoundError:
     sys.exit(42)
-if version != '1.58.0':
+if version != '1.66.1':
     sys.exit(42)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:

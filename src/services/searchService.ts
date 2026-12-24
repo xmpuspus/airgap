@@ -90,9 +90,66 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
 
   mapped = applyNegationFilter(mapped, negatedTerms);
   mapped = applyCategoryBoost(mapped, query);
-  mapped = reRankResults(mapped, query);
+
+  const order = valueOrder(query);
+  if (order) {
+    const ranked = applyNegationFilter(rankCatalogue(searchQuery, order), negatedTerms);
+    // The keyword score stays on the record for the confidence check.
+    const score = (results[0] as unknown as {score?: number} | undefined)?.score;
+    mapped =
+      ranked.length > 0
+        ? ranked.map(doc => ({...doc, metadata: {...doc.metadata, score}}))
+        : sortByValue(mapped, order.getValue, order.direction);
+  }
 
   return mapped.slice(0, topK);
+}
+
+/** True for "cheapest" or "fastest", which compare values, if a record has such a value. */
+export function comparesValues(query: string): boolean {
+  const order = valueOrder(query);
+  return order !== null && getAllDocuments().some(doc => order.getValue(doc) !== null);
+}
+
+// How much an exact word match adds to the closeness in meaning. Measured on 150
+// questions over three templates: 0.05 put the right record first most often.
+const WORD_WEIGHT = 0.05;
+
+/**
+ * The records that are close enough in meaning, the best one first. Shared
+ * words move a record up a little. An empty list means that none is close enough.
+ */
+export function rankByMeaning(
+  query: string,
+  meaning: Map<string, number>,
+  options?: {topK?: number},
+): KBDocument[] {
+  const excluded = extractNegatedTerms(query);
+  const words = new Map(
+    getSearchIndex()
+      .search(excluded.length > 0 ? stripNegations(query) || query : query)
+      .map(result => [result.id as string, result.score]),
+  );
+  const bestWords = Math.max(...words.values(), Number.EPSILON);
+  const limit = config.knowledge.search?.model?.minScore ?? 0;
+  const asked = normalizeKeyword(query);
+  return applyNegationFilter(getAllDocuments(), excluded)
+    .map(doc => {
+      const closeness = meaning.get(doc.id) ?? 0;
+      const wordScore = words.get(doc.id) ?? 0;
+      return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
+    })
+    .filter(
+      // A question that equals a keyword of a record always gets that record.
+      ({doc, closeness}) =>
+        closeness >= limit || doc.keywords.some(keyword => normalizeKeyword(keyword) === asked),
+    )
+    .sort((a, b) => b.total - a.total)
+    .slice(0, options?.topK ?? defaultTopK())
+    .map(({doc, closeness, wordScore}) => ({
+      ...doc,
+      metadata: {...doc.metadata, score: wordScore, closeness},
+    }));
 }
 
 // Category intent detection — map query keywords to expected categories
@@ -161,21 +218,55 @@ function sortByValue(
   });
 }
 
-function reRankResults(results: KBDocument[], query: string): KBDocument[] {
-  if (results.length <= 1) return results;
-  const lower = query.toLowerCase();
+interface ValueOrder {
+  getValue: (doc: KBDocument) => number | null;
+  direction: 'asc' | 'desc';
+}
 
-  if (PRICE_ASC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, doc => getNumericMeta(doc, 'price'), 'asc');
-  }
+function valueOrder(query: string): ValueOrder | null {
+  const lower = query.toLowerCase();
+  const price = (doc: KBDocument) => getNumericMeta(doc, 'price');
+  if (PRICE_ASC_KEYWORDS.some(kw => lower.includes(kw))) return {getValue: price, direction: 'asc'};
   if (PRICE_DESC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, doc => getNumericMeta(doc, 'price'), 'desc');
+    return {getValue: price, direction: 'desc'};
   }
   if (SPEED_DESC_KEYWORDS.some(kw => lower.includes(kw))) {
-    return sortByValue(results, parseSpeed, 'desc');
+    return {getValue: parseSpeed, direction: 'desc'};
   }
+  return null;
+}
 
-  return results;
+// Words that say how to sort, or that carry no topic.
+const NOT_A_TOPIC = new Set(
+  [...PRICE_ASC_KEYWORDS, ...PRICE_DESC_KEYWORDS, ...SPEED_DESC_KEYWORDS]
+    .join(' ')
+    .concat(
+      ' a an and are can do does for give have i in is it me my of offer on one ones please show',
+    )
+    .concat(
+      ' tell that the there to us want what whats which with you your best price prices about',
+    )
+    .split(' '),
+);
+
+function topicWords(text: string): string[] {
+  return normalizeKeyword(text)
+    .split(' ')
+    .filter(word => word && !NOT_A_TOPIC.has(word))
+    .map(word => (word.length > 3 ? word.replace(/s$/, '') : word));
+}
+
+// Every record with a value whose text has each topic word of the question.
+function rankCatalogue(query: string, {getValue, direction}: ValueOrder): KBDocument[] {
+  const wanted = topicWords(query);
+  const fits = getAllDocuments().filter(doc => {
+    if (getValue(doc) === null) return false;
+    const words = new Set(
+      topicWords([doc.category, doc.title, doc.content, ...doc.keywords, ...doc.tags].join(' ')),
+    );
+    return wanted.every(word => words.has(word));
+  });
+  return sortByValue(fits, getValue, direction);
 }
 
 function getNumericMeta(doc: KBDocument, field: string): number | null {
@@ -192,9 +283,9 @@ function parseSpeed(doc: KBDocument): number | null {
   const speed = doc.metadata?.speed;
   if (typeof speed === 'number') return speed;
   if (typeof speed === 'string') {
-    // Extract numeric part from "100 Mbps", "50Mbps" etc.
-    const match = speed.match(/(\d+)/);
-    return match ? parseInt(match[1], 10) : null;
+    // "100 Mbps", "50Mbps" and "1 Gbps" all become a number of megabits.
+    const match = speed.match(/(\d+(?:\.\d+)?)\s*(g)?/i);
+    return match ? parseFloat(match[1]) * (match[2] ? 1000 : 1) : null;
   }
   return null;
 }

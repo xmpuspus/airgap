@@ -46,9 +46,36 @@ describe('packaged template', () => {
       ]) {
         await expect(fsp.access(path.join(templateRoot, relativePath))).resolves.toBeUndefined();
       }
+      for (const relativePath of [
+        'scripts/measure-search.mjs',
+        'validation/search-questions.json',
+        'validation/reworded-answers.json',
+      ]) {
+        await expect(fsp.access(path.join(templateRoot, relativePath))).rejects.toThrow();
+      }
     } finally {
       await fsp.rm(sentinel, {force: true});
     }
+  });
+
+  test('the published package holds each template file', async () => {
+    const packageRoot = path.resolve(__dirname, '..');
+    const [{files}] = JSON.parse(
+      execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+        cwd: packageRoot,
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+      }),
+    ) as [{files: Array<{path: string}>}];
+    const packed = new Set(files.map(file => file.path));
+    const template = path.join(packageRoot, 'template');
+    const missing = (await fsp.readdir(template, {recursive: true, withFileTypes: true}))
+      .filter(entry => entry.isFile() && entry.name !== '.gitignore')
+      .map(entry => path.relative(packageRoot, path.join(entry.parentPath, entry.name)))
+      .filter(file => !packed.has(file));
+    // npm reads the ignore files inside the template too. An Android build stops
+    // without its debug signing key.
+    expect(missing).toEqual([]);
   });
 
   test('scaffolds with network access disabled', async () => {
@@ -82,6 +109,60 @@ describe('packaged template', () => {
       );
       expect(manifest).toContain("import services from './services.json';");
       expect(manifest).not.toContain("'./plans.json'");
+      const readme = await fsp.readFile(path.join(targetDir, 'README.md'), 'utf8');
+      expect(readme).toContain('# field-help');
+      expect(readme).toContain('`water-utility` template');
+      expect(readme).not.toContain('{{');
+      await expect(
+        fsp.access(path.join(targetDir, '__tests__', 'app.test.ts')),
+      ).resolves.toBeUndefined();
+
+      const ignored = await fsp.readFile(path.join(targetDir, '.gitignore'), 'utf8');
+      expect(ignored).toContain('node_modules/');
+      expect(ignored).toContain('*.gguf');
+
+      // The native code must use the new names, or Android does not compile and
+      // iOS starts a component that JavaScript never registered.
+      const {name: component} = JSON.parse(
+        await fsp.readFile(path.join(targetDir, 'app.json'), 'utf8'),
+      ) as {name: string};
+      const native = await fsp.readdir(targetDir, {withFileTypes: true, recursive: true});
+      const started: string[] = [];
+      for (const entry of native) {
+        const file = path.join(entry.parentPath, entry.name);
+        if (!entry.isFile() || !/\.(?:kt|java|xml|gradle|swift|mjs|js|yaml)$/.test(entry.name)) {
+          continue;
+        }
+        const text = await fsp.readFile(file, 'utf8');
+        expect([path.relative(targetDir, file), /\bcom\.airgap\b/.test(text)]).toEqual([
+          path.relative(targetDir, file),
+          false,
+        ]);
+        for (const [, name] of text.matchAll(
+          /(?:withModuleName: |getMainComponentName\(\): String = )"([^"]+)"/g,
+        )) {
+          started.push(name);
+        }
+        const [, declared] = /^package (com\.[\w.]+)/m.exec(text) ?? [];
+        if (declared && /\.kt$/.test(entry.name)) {
+          expect(entry.parentPath.endsWith(declared.replaceAll('.', path.sep))).toBe(true);
+        }
+      }
+      expect(started).toEqual([component, component]);
+
+      // Each command in the new app points at a file that the app has.
+      const {scripts} = JSON.parse(
+        await fsp.readFile(path.join(targetDir, 'package.json'), 'utf8'),
+      ) as {scripts: Record<string, string>};
+      for (const [name, command] of Object.entries(scripts)) {
+        for (const [file] of command.matchAll(/(?:scripts|web|server|__tests__)\/[\w./-]+/g)) {
+          const present = await fsp.access(path.join(targetDir, file)).then(
+            () => true,
+            () => false,
+          );
+          expect([name, file, present]).toEqual([name, file, true]);
+        }
+      }
       await expect(fsp.access(path.join(targetDir, 'android', 'app', '.cxx'))).rejects.toThrow();
       await expect(fsp.access(path.join(targetDir, 'android', 'app', 'build'))).rejects.toThrow();
     } finally {

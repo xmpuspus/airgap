@@ -12,6 +12,16 @@ export interface OperatingStateInput {
   localReady?: boolean;
   cloudReady?: boolean;
   systemProviderName?: string;
+  /** True when no model rewords the records. */
+  showsRecords?: boolean;
+  /** Date of the saved records in a demo, as YYYY-MM-DD. */
+  recordsDate?: string;
+}
+
+function longDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('en-GB', {dateStyle: 'long', timeZone: 'UTC'}).format(
+    new Date(isoDate),
+  );
 }
 
 export function getOperatingStateView(input: OperatingStateInput): {
@@ -22,9 +32,20 @@ export function getOperatingStateView(input: OperatingStateInput): {
   if (input.mode === 'demo') {
     return {
       label: 'Demo',
-      detail: 'Answers show the built-in records as written. No network or model download.',
+      detail: input.recordsDate
+        ? `Answers use records saved on ${longDate(input.recordsDate)}. They can be out of date.`
+        : 'Answers show the built-in records as written. No network or model download.',
       tone: 'neutral',
     };
+  }
+  if (input.showsRecords) {
+    return input.isOnline
+      ? {label: 'Local', detail: 'Answers show the approved records as written.', tone: 'ready'}
+      : {
+          label: 'Offline',
+          detail: 'Answers still work. Online requests wait in Outbox.',
+          tone: 'warning',
+        };
   }
   if (input.systemProviderName) {
     return {

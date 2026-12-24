@@ -35,6 +35,13 @@ export function loadSourceArchive(record) {
   return source;
 }
 
+// The replay, the lab and the model runs answer as of the day the records were
+// saved, so the checks give the same result on any later day.
+export function recordsDate() {
+  const {demoRecordsDate} = readJson('examples/government-services/airgap.config.json').knowledge;
+  return new Date(demoRecordsDate);
+}
+
 export function loadPublicPolicy() {
   const config = readJson('examples/government-services/airgap.config.json');
   return {
@@ -103,16 +110,18 @@ export function judgeCase(test, answer) {
 export function replay() {
   const records = loadPublicRecords();
   const policy = loadPublicPolicy();
+  const asOf = recordsDate();
   const session = {};
   const cases = loadCases().map(test => {
-    if (test.before) answerPublicService(test.before, records, session, policy);
-    const result = answerPublicService(test.query, records, session, policy);
+    if (test.before) answerPublicService(test.before, records, session, policy, asOf);
+    const result = answerPublicService(test.query, records, session, policy, asOf);
     return {id: test.id, ...result, ...judgeCase(test, result)};
   });
   return {
     schemaVersion: 1,
     promptOrigin: 'Maintainer-written test criteria; not citizen conversations',
     executedAt: new Date().toISOString(),
+    recordsDate: asOf.toISOString().slice(0, 10),
     concurrency: 1,
     coreSha256: sha256(fs.readFileSync(path.join(root, 'src/core/publicService.ts'))),
     cases,
@@ -126,20 +135,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.stdout.write(JSON.stringify(report, null, 2) + '\n');
     if (report.cases.some(row => !row.passed)) process.exitCode = 1;
   } else if (command === 'ask') {
+    const today = process.argv.includes('--today');
+    const words = process.argv.slice(3).filter(word => word !== '--today');
     process.stdout.write(
       JSON.stringify(
         answerPublicService(
-          process.argv.slice(3).join(' '),
+          words.join(' '),
           loadPublicRecords(),
           {},
           loadPublicPolicy(),
+          today ? new Date() : recordsDate(),
         ),
         null,
         2,
       ) + '\n',
     );
   } else {
-    process.stderr.write('Usage: node scripts/public-service.mjs replay --json | ask <question>\n');
+    process.stderr.write(
+      'Usage: node scripts/public-service.mjs replay --json | ask [--today] <question>\n',
+    );
     process.exitCode = 2;
   }
 }

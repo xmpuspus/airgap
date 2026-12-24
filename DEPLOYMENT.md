@@ -95,12 +95,17 @@ The resolver orders the provider array by ascending `priority`.
 | `allowModelDownload` | Controls whether the app offers the provider model download                     |
 | `allowCloudFallback` | On a cloud entry, controls whether cloud can enter the fallback chain           |
 
-Use this as an offline production starting point.
+The provider list matters only when `llm.answerStyle` is `"reworded"`. By default the app shows each
+record as written and does not run a text model. See
+[records as written, or reworded by a model](CUSTOMIZATION.md#records-as-written-or-reworded-by-a-model).
+
+Use this as an offline starting point for an app that rewords records.
 
 ```json
 {
   "llm": {
     "mode": "offline-only",
+    "answerStyle": "reworded",
     "supportDomain": "telco",
     "providers": [
       {

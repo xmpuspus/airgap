@@ -5,7 +5,14 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import ts from 'typescript';
 import prettier from 'prettier';
-import {root, loadPublicRecords, loadPublicPolicy, readJson, sha256} from './public-service.mjs';
+import {
+  root,
+  loadPublicRecords,
+  loadPublicPolicy,
+  readJson,
+  recordsDate,
+  sha256,
+} from './public-service.mjs';
 import {judgeOutput} from './public-experiment.mjs';
 import {verifyPublicArtifacts} from './public-artifacts.mjs';
 import {answerPublicService, controlPublicModelOutput} from '../src/core/publicService.ts';
@@ -83,7 +90,7 @@ for (const question of report.criteria.questions) {
       assert.equal(row.modelCalled, variant !== 'record-only');
       assert.ok(Number.isFinite(row.elapsedMs) && row.elapsedMs > 0);
       assert.deepEqual(row.judgment, judgeOutput(question, row.answer));
-      const plan = answerPublicService(question.query, loadPublicRecords());
+      const plan = answerPublicService(question.query, loadPublicRecords(), {}, {}, recordsDate());
       assert.deepEqual(row.recordIds, plan.recordIds);
       assert.deepEqual(row.sources, plan.sources);
       if (variant === 'record-only') assert.equal(row.answer, plan.answer);

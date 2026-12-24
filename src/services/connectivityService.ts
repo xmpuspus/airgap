@@ -53,6 +53,17 @@ class ConnectivityService {
     };
   }
 
+  /** Asks the phone now. isOnline() says yes until the first event arrives. */
+  async checkOnline(): Promise<boolean> {
+    try {
+      const state = await NetInfo.fetch();
+      return !!state.isConnected && !!state.isInternetReachable;
+    } catch (err) {
+      logger.warn('Connectivity', 'checkOnline failed', {err: String(err)});
+      return false;
+    }
+  }
+
   /**
    * Returns true if the active connection is Wi-Fi (or Ethernet on
    * tablets/desktops). Used to gate model updates so we never burn a

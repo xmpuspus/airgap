@@ -26,7 +26,19 @@
     "sizeMB": 2445
   },
   "knowledge": {
-    "directory": "knowledge"
+    "directory": "knowledge",
+    "search": {
+      "model": {
+        "url": "https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/031f0d4b35536f69ab3509d4893c923264fcf253/embeddinggemma-2-UD-Q4_K_XL.gguf",
+        "filename": "embeddinggemma-2-q4.gguf",
+        "sha256": "ea905fd08e8061db77a0031cbb5096d459d7cfd2bdd0ad2ba66e483f16719493",
+        "sizeBytes": 175673856,
+        "sizeMB": 176,
+        "queryPrompt": "task: search result | query: {text}",
+        "recordPrompt": "title: {title} | text: {text}",
+        "minScore": 0.68
+      }
+    }
   },
   "prompts": {
     "system": "You are {{botName}}, a customer support assistant for {{brandName}}. Answer ONLY using the CONTEXT provided. Be concise. Use {{currency}} for amounts. Never guarantee coverage or claim outcomes. Always refer to the specific policy terms. If unsure, say: \"Please call {{hotline}} or contact your local agent for policy-specific details.\"",
@@ -105,6 +117,7 @@
     },
     {
       "id": "premium_inquiry",
+      "stateChanging": false,
       "label": "Check premium or billing",
       "keywords": [
         "my premium",

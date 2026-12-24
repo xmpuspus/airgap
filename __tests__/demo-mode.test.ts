@@ -208,10 +208,11 @@ describe('government-services answers', () => {
     readFileSync(join(__dirname, '../examples/government-services/airgap.config.json'), 'utf8'),
   );
   const configured = config as typeof config & {safety?: SafetyConfig};
-  const previous = {llm: config.llm, safety: configured.safety};
+  const previous = {llm: config.llm, safety: configured.safety, knowledge: config.knowledge};
   beforeEach(() => {
     clearConversationHistory();
     config.llm = government.llm;
+    config.knowledge = {...previous.knowledge, ...government.knowledge};
     configured.safety = government.safety;
     const directory = join(__dirname, '../examples/government-services/knowledge');
     const files = Object.fromEntries(
@@ -223,6 +224,7 @@ describe('government-services answers', () => {
   });
   afterEach(() => {
     config.llm = previous.llm;
+    config.knowledge = previous.knowledge;
     configured.safety = previous.safety;
     offlineQueue.clear();
     clearConversationHistory();
@@ -371,7 +373,10 @@ describe('government-services answers', () => {
     config.llm = previous.llm;
     offlineQueue.enqueue('account_action', 'Update my account', 'authored-request');
     config.llm = government.llm;
+    const {connectivityService} = require('../src/services/connectivityService');
+    connectivityService.isOnline.mockReturnValue(true);
     const results = await offlineQueue.processQueue();
+    connectivityService.isOnline.mockReturnValue(false);
     expect(results).toHaveLength(1);
     expect(results[0].response).toBe('');
     expect(results[0].action).toMatchObject({

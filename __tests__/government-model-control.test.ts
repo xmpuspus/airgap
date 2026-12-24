@@ -53,10 +53,16 @@ describe('government model control', () => {
   const previous = {llm: config.llm, safety: configured.safety};
 
   beforeEach(() => {
+    // A model mode uses the device date, so the test sets it to the date of the records.
+    jest.useFakeTimers({
+      now: new Date(government.knowledge.demoRecordsDate),
+      advanceTimers: true,
+    });
     clearConversationHistory();
     config.llm = {
       ...government.llm,
       mode: 'offline-only',
+      answerStyle: 'reworded',
       providers: [{id: 'llama-rn', enabled: true, priority: 0, platform: 'all'}],
     };
     configured.safety = government.safety;
@@ -70,10 +76,22 @@ describe('government model control', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     config.llm = previous.llm;
     configured.safety = previous.safety;
     clearConversationHistory();
     revertToCompiledKnowledge();
+  });
+
+  it('does not run a model when the operator wants records as written', async () => {
+    config.llm = {...config.llm, answerStyle: 'records'};
+    const reply = jest.fn(() => 'A reply that nobody asked for.');
+    registerInferenceProvider(fixtureProvider(reply));
+    const response = await processMessage('Who is the current president?');
+    expect(reply).not.toHaveBeenCalled();
+    expect(response.source).toBe('search');
+    expect(response.audit?.providerId).toBeUndefined();
+    expect(response.audit?.providerFailure).toBeUndefined();
   });
 
   it('shows the record and names an inexact copy when the model paraphrases', async () => {

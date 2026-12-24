@@ -22,6 +22,10 @@ react {
     //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    // -PbundleInDebug puts the JavaScript in the debug APK, so it runs without Metro.
+    if (project.hasProperty("bundleInDebug")) {
+        debuggableVariants = []
+    }
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -52,6 +56,15 @@ react {
 
     /* Autolinking */
     autolinkLibrariesWithApp()
+}
+
+// React Native watches only code files. Without this, a release build after an
+// edit to the configuration or the documents still has the old content.
+tasks.matching { it.name ==~ /createBundle\w+JsAndAssets/ }.configureEach {
+    inputs.files(
+        file("../../airgap.config.json"),
+        fileTree("../../src/knowledge") { include "**/*.json" }
+    ).withPropertyName("airgapContent").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 /**

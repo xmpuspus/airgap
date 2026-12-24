@@ -29,6 +29,7 @@ describe('generation availability', () => {
   beforeEach(() => {
     config.llm = {
       mode: 'offline-only',
+      answerStyle: 'reworded',
       providers: [
         {id: 'llama-rn', enabled: true, priority: 0, platform: 'all'},
         {id: 'apple-foundation-models', enabled: true, priority: 1, platform: 'all'},
@@ -62,6 +63,7 @@ describe('generation availability', () => {
   it('is false when the only provider rejects', async () => {
     config.llm = {
       mode: 'offline-only',
+      answerStyle: 'reworded',
       providers: [{id: 'llama-rn', enabled: true, priority: 0, platform: 'all'}],
     };
     registerInferenceProvider(

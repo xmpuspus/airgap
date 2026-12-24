@@ -8,6 +8,17 @@ test('reports demo as a local no-network mode', () => {
   });
 });
 
+test('names the date of the saved records in a demo that sets one', () => {
+  const view = getOperatingStateView({
+    mode: 'demo',
+    isOnline: false,
+    recordsDate: '2026-10-12',
+  });
+  expect(view.detail).toBe(
+    'Answers use records saved on 12 October 2026. They can be out of date.',
+  );
+});
+
 test('says when the on-device model is not loaded yet', () => {
   expect(getOperatingStateView({mode: 'offline-only', isOnline: true, localReady: false})).toEqual({
     label: 'Local',
@@ -18,6 +29,26 @@ test('says when the on-device model is not loaded yet', () => {
     label: 'Local',
     detail: 'Answers use local knowledge and the on-device model.',
     tone: 'ready',
+  });
+});
+
+test('says that answers are records when no model rewords them', () => {
+  const view = (isOnline: boolean) =>
+    getOperatingStateView({
+      mode: 'prefer-online',
+      isOnline,
+      cloudReady: isOnline,
+      showsRecords: true,
+    });
+  expect(view(true)).toEqual({
+    label: 'Local',
+    detail: 'Answers show the approved records as written.',
+    tone: 'ready',
+  });
+  expect(view(false)).toEqual({
+    label: 'Offline',
+    detail: 'Answers still work. Online requests wait in Outbox.',
+    tone: 'warning',
   });
 });
 

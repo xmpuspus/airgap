@@ -39,6 +39,8 @@ export interface RemoteModelManifest {
 
 export interface BackendRequestOptions {
   idempotencyKey?: string;
+  /** The person's own words, for a call whose fields the app cannot fill. */
+  request?: string;
 }
 
 export interface BackendConnector {
@@ -150,12 +152,25 @@ export class RestBackendConnector implements BackendConnector {
     this.timeoutMs = options.timeoutMs ?? 15_000;
   }
 
-  private async authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
-    const token = await getAccessToken(this.audience);
+  private async authorizedFetch<T>(
+    url: string,
+    init: RequestInit,
+    read: (response: Response) => Promise<T>,
+  ): Promise<T> {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
-    try {
-      return await fetch(url, {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    // The outbox waits for each call, so the limit covers all of it, from the
+    // access token to the end of the reply.
+    const tooLate = new Promise<never>((_resolve, reject) => {
+      timeout = setTimeout(() => {
+        controller.abort();
+        reject(Object.assign(new Error('The service did not answer'), {name: 'TimeoutError'}));
+      }, this.timeoutMs);
+    });
+    const send = async () => {
+      const token = await getAccessToken(this.audience);
+      if (controller.signal.aborted) return tooLate;
+      const response = await fetch(url, {
         ...init,
         headers: {
           'Content-Type': 'application/json',
@@ -164,6 +179,10 @@ export class RestBackendConnector implements BackendConnector {
         },
         signal: controller.signal,
       });
+      return read(response);
+    };
+    try {
+      return await Promise.race([send(), tooLate]);
     } finally {
       clearTimeout(timeout);
     }
@@ -171,15 +190,19 @@ export class RestBackendConnector implements BackendConnector {
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${path}`;
-    const res = await this.authorizedFetch(url, init);
-    if (!res.ok) {
-      throw new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
-    }
-    const contentType = res.headers.get('content-type') ?? '';
-    if (!contentType.includes('application/json')) {
-      throw new Error(`${path} returned non-JSON content-type: ${contentType}`);
-    }
-    return (await res.json()) as T;
+    return this.authorizedFetch(url, init, async res => {
+      if (!res.ok) {
+        throw new Error(`${init.method ?? 'GET'} ${path} -> HTTP ${res.status}`);
+      }
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`${path} returned non-JSON content-type: ${contentType}`);
+      }
+      const body: unknown = await res.json();
+      // Code that reads null throws a TypeError, which the outbox takes for a lost call.
+      if (!body || typeof body !== 'object') throw new Error(`${path} returned no JSON object`);
+      return body as T;
+    });
   }
 
   async checkBalance(accountId: string, options?: BackendRequestOptions): Promise<BalanceResponse> {
@@ -198,7 +221,7 @@ export class RestBackendConnector implements BackendConnector {
       `/api/v1/accounts/${encodeURIComponent(accountId)}/plan`,
       {
         method: 'POST',
-        body: JSON.stringify({planId}),
+        body: JSON.stringify({planId, request: options?.request}),
         ...this.requestOptions(options),
       },
     );
@@ -248,11 +271,12 @@ export class RestBackendConnector implements BackendConnector {
     if (downloadUrl.origin !== configuredOrigin) {
       throw new Error('bundle_url_origin_invalid');
     }
-    const response = await this.authorizedFetch(downloadUrl.toString());
-    if (!response.ok) {
-      throw new Error(`GET bundle -> HTTP ${response.status}`);
-    }
-    return new Uint8Array(await response.arrayBuffer());
+    return this.authorizedFetch(downloadUrl.toString(), {}, async response => {
+      if (!response.ok) {
+        throw new Error(`GET bundle -> HTTP ${response.status}`);
+      }
+      return new Uint8Array(await response.arrayBuffer());
+    });
   }
 
   async fetchModelManifest(): Promise<RemoteModelManifest> {

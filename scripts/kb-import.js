@@ -1,72 +1,84 @@
 #!/usr/bin/env node
 'use strict';
 
-// kb-import.js — turn a CSV (id, category, title, content, keywords, tags)
-// into one JSON file per category under src/knowledge/, then chain into
-// kb-validate.js. Parsing logic lives in scripts/lib/kb.js so the
-// kb-studio interactive flow uses the same parser.
+// kb-import.js: turn your own documents into the knowledge that the app loads.
+// Reads CSV, Markdown, text, HTML, PDF and https pages. It writes one JSON file
+// per category, then rebuilds the file list, so the app loads all of them.
 
 const fs = require('fs');
 const path = require('path');
-const {execSync} = require('child_process');
-const {csvToDocs, splitByCategory, exportToDir} = require('./lib/kb');
+const {
+  csvToDocs,
+  safeFilename,
+  saveRecords,
+  validateDocs,
+  withOwnIds,
+  writeManifest,
+} = require('./lib/kb');
+const {readDocument} = require('./lib/documents');
 
-const csvFile = process.argv[2];
-if (!csvFile) {
-  console.error('Usage: node scripts/kb-import.js <data.csv> [--out <dir>]');
+const USAGE = `Usage: npm run kb:import -- <file or https address> [more files] [--replace] [--out <dir>]
+
+  Reads .csv, .md, .txt, .html, .pdf and https pages.
+  --replace   Remove the documents that are in the app now.
+  --out       Write somewhere other than src/knowledge.`;
+
+function parseArguments(args) {
+  const inputs = [];
+  let outDir = path.resolve(__dirname, '../src/knowledge');
+  let replace = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--replace') replace = true;
+    else if (args[i] === '--out' && args[i + 1]) outDir = path.resolve(args[++i]);
+    else if (args[i].startsWith('--')) throw new Error(`Unknown option ${args[i]}\n\n${USAGE}`);
+    else inputs.push(args[i]);
+  }
+  if (inputs.length === 0) throw new Error(USAGE);
+  return {inputs, outDir, replace};
+}
+
+async function readInput(input) {
+  const isAddress = /^https?:\/\//i.test(input);
+  if (!isAddress && !fs.existsSync(input)) throw new Error(`File not found: ${input}`);
+  if (path.extname(input).toLowerCase() !== '.csv') return readDocument(input);
+  const {docs, skipped} = csvToDocs(fs.readFileSync(input, 'utf8'));
+  for (const row of skipped) console.warn(`${input} row ${row.row}: skipped, ${row.reason}`);
+  return docs;
+}
+
+async function run() {
+  const {inputs, outDir, replace} = parseArguments(process.argv.slice(2));
+  const found = [];
+  for (const input of inputs) {
+    const records = await readInput(input);
+    if (records.length === 0) throw new Error(`No text found in ${input}`);
+    found.push(...records);
+  }
+  const docs = withOwnIds(found);
+  // Check everything before a single file changes.
+  const errors = validateDocs(docs, 'import');
+  if (errors.length > 0) throw new Error(errors.join('\n'));
+
+  const {written, removed, updated} = saveRecords(docs, outDir, {replace});
+  const mine = new Set(docs.map(doc => `${safeFilename(doc.category)}.json`));
+  const older = written.filter(name => !mine.has(name));
+
+  console.log(`Imported ${docs.length} records into ${mine.size} files in ${outDir}:`);
+  for (const name of mine) console.log(`  ${name}`);
+  if (updated > 0) console.log(`They took the place of ${updated} older records.`);
+  if (removed.length > 0) console.log(`Removed: ${removed.join(', ')}`);
+  if (older.length > 0) {
+    console.log(`\nThese older files are still in the app: ${older.join(', ')}`);
+    console.log('Run the command again with --replace to remove them.');
+  }
+  // Only the app folder has a loader. A template folder needs no file list.
+  if (fs.existsSync(path.join(outDir, 'index.ts'))) {
+    writeManifest(outDir);
+    console.log('\nUpdated the file list. The app loads these records at its next start.');
+  }
+}
+
+run().catch(error => {
+  console.error(error.message);
   process.exit(1);
-}
-
-const csvPath = path.resolve(csvFile);
-if (!fs.existsSync(csvPath)) {
-  console.error(`File not found: ${csvPath}`);
-  process.exit(1);
-}
-
-const outFlagIdx = process.argv.indexOf('--out');
-const OUT_DIR =
-  outFlagIdx !== -1 && process.argv[outFlagIdx + 1]
-    ? path.resolve(process.argv[outFlagIdx + 1])
-    : path.resolve(__dirname, '../src/knowledge');
-
-function run() {
-  const raw = fs.readFileSync(csvPath, 'utf8');
-  let docs;
-  let skipped;
-  try {
-    ({docs, skipped} = csvToDocs(raw));
-  } catch (err) {
-    console.error(err.message);
-    process.exit(1);
-  }
-  for (const s of skipped) {
-    console.warn(`Row ${s.row}: skipping, ${s.reason}`);
-  }
-  if (docs.length === 0) {
-    console.error('No valid entries found in CSV');
-    process.exit(1);
-  }
-  const byCategory = splitByCategory(docs);
-  const filesCreated = exportToDir(byCategory, OUT_DIR);
-
-  console.log(
-    `Imported ${docs.length} entries into ${filesCreated.length} file${filesCreated.length === 1 ? '' : 's'}:`,
-  );
-  for (const f of filesCreated) {
-    console.log(`  ${path.relative(process.cwd(), f)}`);
-  }
-  console.log('');
-  console.log('Running validation...');
-  console.log('');
-
-  try {
-    execSync(
-      `node ${path.resolve(__dirname, 'kb-validate.js')} --dir "${OUT_DIR}"`,
-      {stdio: 'inherit'},
-    );
-  } catch {
-    process.exit(1);
-  }
-}
-
-run();
+});

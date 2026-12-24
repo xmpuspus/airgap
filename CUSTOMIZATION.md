@@ -45,6 +45,68 @@ native projects. `theme.darkMode` accepts `false`, `true`, or `"auto"`.
 The `onboarding` object controls the title, subtitle, ability list, and downloaded-model copy.
 The `quickReplies` array sets the suggested questions shown in chat.
 
+## Records as written, or reworded by a model
+
+An answer shows your approved record as written. `llm.answerStyle` is `"records"` by default, and
+the app does not run a text model.
+
+Set `llm.answerStyle` to `"reworded"` to let a model phrase the records. The app then checks each
+amount, date, and sentence against the record, and shows the record if the check fails. The check reads
+words and numbers. It does not understand meaning, so a wrong sentence can still pass.
+
+Test a model on your own documents before you use this setting. In one test, Gemma 3 1B got the right
+record for 24 telecom questions. At least five of its 24 replies were wrong. One told a parent to text
+SAFE OFF to block adult content, and that command turns the filter off. The check rejected all 24, also
+the right ones, because the model added sentences of its own. You can
+[read the replies](https://github.com/xmpuspus/airgap/blob/main/validation/reworded-answers.json).
+
+## Search by meaning
+
+Customers often use other words than your documents. `knowledge.search.model` sets a small model that
+finds the record by meaning. It only orders records. The person downloads it once, from the first
+screen or from Settings, and it runs on the phone.
+
+```json
+{
+  "knowledge": {
+    "search": {
+      "model": {
+        "url": "https://models.example.com/search.gguf",
+        "filename": "search.gguf",
+        "sha256": "64-lowercase-hex-characters",
+        "sizeBytes": 175673856,
+        "sizeMB": 176,
+        "queryPrompt": "task: search result | query: {text}",
+        "recordPrompt": "title: {title} | text: {text}",
+        "minScore": 0.68
+      }
+    }
+  }
+}
+```
+
+The templates use EmbeddingGemma 2 in a 176 MB file, under the Apache 2.0 license. These counts are from
+one run of the app's search code on a Mac.
+[The 192 questions](https://github.com/xmpuspus/airgap/blob/main/validation/search-questions.json) cover
+three templates, and an AI agent wrote them. In a clone of the Airgap repository,
+`npm run search:measure -- <model file>` repeats the run.
+
+| Questions                                | Words only | With the search model |
+| ---------------------------------------- | ---------- | --------------------- |
+| Right record first, all 150 questions    | 108        | 131                   |
+| Right record first, 40 in other words    | 12         | 30                    |
+| Right record in the first three, all 150 | 130        | 140                   |
+| Refused, 42 questions about other topics | 0          | 32                    |
+
+An answer shows only records at or above `minScore`. If each record is below it, the app says that it did
+not find one. The right value depends on the model.
+Raise it to refuse more questions about other topics. Then check that good questions still find their
+record, because 5 of the 150 good questions fell below 0.68.
+
+- Until the model is ready, the app searches by words.
+- Demo mode does not use the model. Leave out the `model` object to search by words only.
+- "Cheapest" and "fastest" compare the values in your records, if a record has a price or a speed.
+
 ## Answer providers
 
 Two configuration sections have different jobs.
@@ -63,14 +125,15 @@ Airgap recognizes five provider IDs.
 | `cloud`                   | Operator service with fresh authentication   |
 | `demo`                    | Deterministic local document formatter       |
 
-This configuration keeps the app offline. It tries the downloaded model first and uses document
-answers if that model is not available. The Apple entry is an optional provider. Set its `enabled`
+The provider list matters only when `llm.answerStyle` is `"reworded"`. This configuration keeps the app
+offline. It tries the downloaded model first and uses document answers if that model is not available. The Apple entry is an optional provider. Set its `enabled`
 value to `true` to use it on an eligible iOS 26 device.
 
 ```json
 {
   "llm": {
     "mode": "offline-only",
+    "answerStyle": "reworded",
     "supportDomain": "banking",
     "providers": [
       {
@@ -167,13 +230,13 @@ statement or a legal notice. When that record is the top result, the app shows i
 Import and check content with these commands.
 
 ```bash
-npm run kb:import -- path/to/knowledge.csv
+npm run kb:import -- help.md prices.csv https://example.com/faq --replace
 npm run kb:validate
 npm run kb:studio
 ```
 
-The CSV columns are `id,category,title,content,keywords,tags`. Keywords and tags use semicolons
-inside one cell. See [`docs/kb-studio.md`](docs/kb-studio.md).
+The importer reads CSV, Markdown, text, HTML, PDF, and `https` pages. `--replace` removes the sample
+documents. Without it, the importer adds your records to them. See [`docs/kb-studio.md`](docs/kb-studio.md).
 
 ## Prompts and safety
 

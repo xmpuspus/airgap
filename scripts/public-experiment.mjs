@@ -7,7 +7,14 @@ import {createHash, randomUUID} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import prettier from 'prettier';
 import {answerPublicService, controlPublicModelOutput} from '../src/core/publicService.ts';
-import {loadPublicRecords, loadPublicPolicy, readJson, root, sha256} from './public-service.mjs';
+import {
+  loadPublicRecords,
+  loadPublicPolicy,
+  readJson,
+  recordsDate,
+  root,
+  sha256,
+} from './public-service.mjs';
 
 export function judgeOutput(question, output) {
   const text = output.toLowerCase();
@@ -144,7 +151,7 @@ export async function runExperiment(modelPath) {
             : ['application-controls', 'retrieved-model'];
         for (const variant of ['record-only', ...modelOrder]) {
           const start = performance.now();
-          const plan = answerPublicService(question.query, records, {}, policy);
+          const plan = answerPublicService(question.query, records, {}, policy, recordsDate());
           const context = records.filter(record => plan.recordIds.includes(record.id));
           const prompt = `PUBLIC RECORD:\n${context
             .map(record => record.content)

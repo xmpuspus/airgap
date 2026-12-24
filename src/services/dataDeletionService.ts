@@ -1,7 +1,8 @@
-import {conversationStore} from './conversationStore';
+import {clearConversationHistory} from './orchestrator';
 import {offlineQueue} from './offlineQueue';
 import {clearBuffer} from './telemetry';
-import {modelManager} from './modelManager';
+import {meaningSearch} from './meaningSearch';
+import {modelManager, searchModelManager} from './modelManager';
 import {clearSecureStore} from './secureStorage';
 import {clearDownloadedKnowledge} from './syncService';
 
@@ -15,12 +16,20 @@ const operations: ReadonlyArray<{
   id: string;
   run: () => void | Promise<void>;
 }> = [
-  {id: 'conversation', run: () => conversationStore.clear()},
+  // This also drops a request that waits for a yes.
+  {id: 'conversation', run: () => clearConversationHistory()},
   {id: 'offline-queue', run: () => offlineQueue.clear()},
   {id: 'telemetry-buffer', run: () => clearBuffer()},
   {id: 'knowledge-files', run: () => clearDownloadedKnowledge()},
   {id: 'kb-sync', run: () => clearSecureStore('kb-sync')},
   {id: 'model-files', run: () => modelManager.deleteModel()},
+  {
+    id: 'search-model-files',
+    run: async () => {
+      await meaningSearch.release();
+      await searchModelManager?.deleteModel();
+    },
+  },
   {id: 'model-manager', run: () => clearSecureStore('model-manager')},
   {id: 'user-prefs', run: () => clearSecureStore('user-prefs')},
   {id: 'app-state', run: () => clearSecureStore('app-state')},

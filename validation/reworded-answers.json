@@ -1,0 +1,127 @@
+[
+  {
+    "question": "How to check prepaid balance",
+    "record": "faq-001",
+    "answer": "Here’s a helpful answer to the customer question:\n\n“To check your ACME prepaid balance, you can do the following:\n\n*   Dial *123# and press Call.\n*   You’ll receive an SMS with your current balance, data allocation, and promo status.\n*   Alternatively, you can check via the ACME app under Account > Balance, or send BAL to 2123 for a free SMS reply.”\n\n---\n\nWould you like me to expand on any of these points, or perhaps provide more detail on how to check balance via"
+  },
+  {
+    "question": "How do I check my data usage?",
+    "record": "faq-002",
+    "answer": "Here’s a helpful answer to the customer question:\n\n“You can check your data usage by dialing *123*3# or texting DATA to 2123. The ACME app also shows a detailed breakdown of your data usage, including per-app usage for the current cycle.”\n\n**In short, you can check your data usage by dialing a specific number and texting a specific code.**\n"
+  },
+  {
+    "question": "How to activate a new ACME SIM",
+    "record": "faq-003",
+    "answer": "Here’s a helpful answer to the customer question, incorporating the provided information:\n\n“To activate your new ACME SIM, follow these steps:\n\n1.  Insert the SIM card into your phone and power it on.\n2.  Wait for network registration – it typically takes up to 5 minutes.\n3.  Dial *888# to start the activation wizard.\n4.  Enter the 13-digit SIM serial number printed on the SIM card holder.\n5.  Complete the SIM registration by providing your full name, address, valid ID type"
+  },
+  {
+    "question": "eSIM setup and activation",
+    "record": "faq-004",
+    "answer": "Here’s a breakdown of the eSIM setup and activation process, based on the provided information:\n\n**Here’s a concise summary of how to set up and activate an eSIM:**\n\n1.  **Visit an ACME store** with a valid ID or use the online option at airgap.dev/esim.\n2.  **Receive a QR code** via email.\n3.  **Go to Settings > Cellular/Mobile > Add eSIM (iOS) or Settings > Connections > SIM Manager > Add eSIM (Android).**\n4.  **Scan the QR code"
+  },
+  {
+    "question": "Lost or stolen SIM replacement",
+    "record": "faq-007",
+    "answer": "Okay, here’s a response to the customer question about a lost or stolen SIM replacement, incorporating the provided information and aiming for a helpful and reassuring tone:\n\n“Okay, let’s handle this. If your SIM is lost or stolen, here’s what you need to do:\n\n*   **Immediately call 211** – This is a free service that can block your SIM to prevent unauthorized use.\n*   **Visit any ACME store** with one valid government-issued ID.\n*   **Request a SIM replacement.** The fee is PHP 50",
+    "wrong": "Says that the call to 211 is a free service. The record does not say that."
+  },
+  {
+    "question": "Voicemail setup and access",
+    "record": "faq-011",
+    "answer": "Here’s a breakdown of how to set up and access Voicemail, based on the provided text:\n\n**Setup:**\n\n*   You can activate Voicemail by dialing *888*55# or texting VOICEMAIL ON to 2123.\n*   You can also access it by dialing 211 then pressing 1, or long-pressing the 1 key on your phone dialer.\n\n**Accessing Voicemail:**\n\n*   Dial 211 then press 1 to access voicemail.\n*   Long-"
+  },
+  {
+    "question": "Mobile Number Portability",
+    "record": "faq-012",
+    "answer": "Okay, here’s a response to the customer question about Mobile Number Portability, based on the provided information:\n\n“**Mobile Number Portability (MNP) allows you to keep your existing phone number when switching to ACME. Here’s how to do it:**\n\n1.  **Ensure your current account is active and has no outstanding balance.**\n2.  **Visit an ACME store or apply online at airgap.dev/mnp.**\n3.  **Bring one valid ID and your current SIM.**\n4.  **Fill out the MNP request"
+  },
+  {
+    "question": "Call forwarding setup",
+    "record": "faq-010",
+    "answer": "Okay, here’s a helpful answer to the customer’s question about call forwarding setup, based on the provided information:\n\n“To set up call forwarding on your ACME line, you can do the following:\n\n*   **Forward all calls:** Dial **21*[destination number]# then press “Call”.\n*   **Forward when busy:** Dial **67*[destination number]# then press “Call”.**\n*   **Forward when no answer:** Dial **61*[destination number]#.**\n*   **Forward when unreachable:** Dial **62*[destination number"
+  },
+  {
+    "question": "APN settings configuration",
+    "record": "ts-apn-settings",
+    "answer": "Okay, here’s a breakdown of the APN settings configuration process, suitable for a customer question:\n\n**In short, the customer needs to:**\n\n1.  **Check their existing APN settings:** If they already have an APN (like \"airgap.internet\"), they need to verify that the fields (Name, APN, Proxy, Port, Username, Password, Server, MMSC, MMS Proxy, MMS Port, MCC, MNC, Authentication Type) are all correct.\n\n2.  **Create a new APN if necessary:** If they don’t have"
+  },
+  {
+    "question": "Pay via GCash",
+    "record": "payment-gcash",
+    "answer": "Here’s a response to the customer question “Pay via GCash” based on the provided information:\n\n“Yes, you can pay your ACME postpaid or fiber bill via GCash! You can do this by opening the GCash app, tapping ‘Pay Bills’, selecting ‘Telecommunications’, and then ‘ACME Telecom’. Just enter your ACME account number (found on your bill or in the ACME app) and the amount you wish to pay. Confirm with your MPIN, and payment is credited within 1 hour.”"
+  },
+  {
+    "question": "ACME Store Greenbelt Makati",
+    "record": "store-manila-greenbelt",
+    "answer": "Here’s a helpful response to the customer question, incorporating the information from the provided text:\n\n“ACME Store in Greenbelt Makati is a premium store specializing in postpaid premium plans, flagship device sales, and business accounts. It’s located on the Ground Floor near the main entrance and is open daily with extended hours on weekdays to cater to the business district.”\n\n---\n\n**Optional additions you could include if you have more space:**\n\n*   “You can find them at 3 Greenbelt Makati.”\n*   “They offer a wide range of services, including SIM activation,"
+  },
+  {
+    "question": "How to enable WiFi calling",
+    "record": "faq-039",
+    "answer": "Here’s a helpful answer to the customer’s question about enabling WiFi calling, based on the provided reference information:\n\n**To enable WiFi calling, you need to:**\n\n1.  **On your iPhone:** Go to Settings > Phone > WiFi Calling and turn it on.\n2.  **On your Android device:** Go to Settings > Connections > WiFi Calling and turn it on.\n\n**Important notes:**\n\n*   WiFi calling works best when your mobile signal is weak.\n*   It’s compatible with a compatible device, an active ACME SIM, and a WiFi"
+  },
+  {
+    "question": "my handset got snatched yesterday, what now",
+    "record": "faq-007",
+    "answer": "Okay, here’s a response to the customer question, incorporating the information provided and aiming for helpfulness:\n\n“Okay, that’s really frustrating! It sounds like your handset was snatched yesterday. Let’s get you sorted out. Here’s what you need to do:\n\n1.  **Immediately call 211:** This is the quickest way to request a temporary line block – it’s a temporary line to help protect your mobile number.\n2.  **Visit an ACME store:** Go to any ACME store with one valid government-issued ID.",
+    "wrong": "Says that the call gives you \"a temporary line\". The record says that it blocks your line."
+  },
+  {
+    "question": "can I keep my old digits when I move over to you",
+    "record": "faq-012",
+    "answer": "Yes, you can keep your existing digits when you move over to ACME through Mobile Number Portability. You can choose to keep your number!"
+  },
+  {
+    "question": "someone keeps texting me shady links, how do I stop them",
+    "record": "faq-040",
+    "answer": "Okay, here are a few ways to respond to that customer question, offering helpful advice and prioritizing safety:\n\n**Option 1 (Concise & Direct - Best for a quick response):**\n\n\"Hi there! That's definitely frustrating. Here’s what you can do to stop those shady links:\n\n*   **Block with \"BLOCK [Sender Number]\":** Text “[Sender Number]” to 2123 to block the messages.\n*   **Enable the ACME App's Spam Filter:** Go to Settings > Spam Protection and turn on the built-",
+    "wrong": "Leaves out the word BLOCK, so the text message does not work."
+  },
+  {
+    "question": "let my laptop borrow the internet from my phone",
+    "record": "faq-025",
+    "answer": "Okay, here’s a response addressing the customer’s question about their laptop borrowing the internet from their phone, incorporating the provided information:\n\n“That’s a really common question! Yes, your ACME plan *does* include free hotspot/tethering.  To let your laptop borrow your phone’s internet connection, you just need to enable it in your phone’s settings – it’s pretty straightforward:\n\n*   **iOS:** Go to Settings > Personal Hotspot > toggle on.\n*   **Android:** Go to Settings > Network > Hotspot & Tether"
+  },
+  {
+    "question": "stop my kid from seeing adult stuff",
+    "record": "faq-026",
+    "answer": "Okay, here are a few ways to answer the customer’s question, ranging from a concise and helpful response to a slightly more detailed one:\n\n**Option 1 (Concise & Helpful - Best for a quick response):**\n\n“To stop your child from seeing adult content, you can text ‘SAFE OFF’ to 2123 from your registered number. This will remove all restrictions.”\n\n**Option 2 (More Detailed - Good for a more thorough explanation):**\n\n“To stop your child from accessing adult content, you can use the ‘SAFE OFF’ command.",
+    "wrong": "Tells a parent to text SAFE OFF, which removes the restrictions. The record says SAFE ON."
+  },
+  {
+    "question": "ring me on another line if I do not pick up",
+    "record": "faq-010",
+    "answer": "If you don’t pick up on another line, you’ll be charged for call forwarding.",
+    "wrong": "Says that a call you do not pick up on another line costs money."
+  },
+  {
+    "question": "I want to quit for good and close everything",
+    "record": "faq-046",
+    "answer": "Okay, here’s a draft response addressing the customer’s request to close their ACME account, incorporating the information provided and aiming for a helpful and professional tone:\n\n“Thank you for reaching out to us. We understand you’d like to close your ACME account and are looking to finalize everything.\n\n**Regarding your request to close your account:**\n\n*   **Prepaid:** No cancellation is needed. Your prepaid service will deactivate after 180 days of inactivity.\n*   **Postpaid:** You can close your account by calling 123 or visiting a"
+  },
+  {
+    "question": "they shut off my line because I was late settling",
+    "record": "faq-045",
+    "answer": "Okay, here are a few options for responding to the customer, ranging from more empathetic to more direct, incorporating the information from the reference information:\n\n**Option 1 (Empathetic & Detailed - Best for most situations):**\n\n“I’m so sorry to hear that your service was disconnected due to non-payment. It’s incredibly frustrating when that happens, and I understand how upsetting it must be.  The disconnection was due to late payments, and we’ve applied a reconnection fee of PHP 500.  To help get your service back on, we’"
+  },
+  {
+    "question": "my contract ended and I want the handset freed for other carriers",
+    "record": "faq-027",
+    "answer": "Okay, here’s a draft response to the customer question, incorporating the information provided and aiming for a helpful and reassuring tone:\n\n“Hi there! I understand you’d like to unlock your device after your contract with ACME has ended. That’s definitely something we can help you with.\n\nHere’s what we can do:\n\n*   **If you purchased through an installment plan:** It’s possible your device is network-locked during the contract period. We can guide you through the process of requesting an unlock after your contract ends.\n*   **Steps to take"
+  },
+  {
+    "question": "going to Tokyo next week, what will internet cost there",
+    "record": "roaming-zone-b-apac",
+    "answer": "According to the information provided, going to Tokyo next week, pay-per-use rates will be:\n\n*   **Data:** PHP 25/MB\n*   **Calls (outgoing):** PHP 35/minute\n*   **Calls (incoming):** PHP 15/minute\n*   **Texts (outgoing):** PHP 12/text\n*   **Texts (incoming):** Free\n\nTo find the exact cost, you’ll need to check the specific provider’s website or app for Tokyo. However, the information suggests a daily rate"
+  },
+  {
+    "question": "the internet at home crawls and pages will not open",
+    "record": "ts-wifi-fiber",
+    "answer": "Okay, here’s a response addressing the customer’s question about the internet crawling and page issues, incorporating the provided troubleshooting steps and offering a helpful tone:\n\n“Hi there! I understand you’re experiencing internet crawling and page issues, and it’s frustrating when it’s not working as expected. Let’s try to get this sorted out.  It sounds like you’ve already taken some good first steps – that’s fantastic!\n\nBased on what you’ve described, here’s what we can do:\n\n*   **Check the Router Lights:** You’"
+  },
+  {
+    "question": "earn something for bringing my buddy to your network",
+    "record": "faq-018",
+    "answer": "Okay, here are a few ways to answer the customer question, ranging from concise to more detailed, incorporating the key information from the referral program:\n\n**Option 1 (Concise - good for a quick response):**\n\n“You earn something for bringing your friend to ACME! When your friend activates a new SIM and loads at least PHP 100, both of you get 2GB free data valid for 7 days.  It’s a great way to get a boost in data!”\n\n**Option 2 (More Detailed - good for a more thorough explanation):"
+  }
+]

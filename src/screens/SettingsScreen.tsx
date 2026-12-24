@@ -22,7 +22,9 @@ import {LLMModeControl} from '../components/settings/LLMModeControl';
 import {SyncSectionCard} from '../components/settings/SyncSectionCard';
 import {ProviderStatusCard} from '../components/settings/ProviderStatusCard';
 import {useInferenceProviders} from '../hooks/useInferenceProviders';
-import {getMode} from '../services/llmRouter';
+import {getMode, rewordsAnswers} from '../services/llmRouter';
+import {searchModelManager} from '../services/modelManager';
+import {SearchModelCard} from '../components/onboarding/SearchModelCard';
 import {logger} from '../services/logger';
 
 type RootStackParamList = {
@@ -82,6 +84,7 @@ export function SettingsScreen({navigation}: Props) {
   const {isDownloaded, modelSizeMB, deleteModel} = useModelDownload();
   const providerReadiness = useInferenceProviders();
   const demoMode = getMode() === 'demo';
+  const usesModel = rewordsAnswers();
 
   // 7-tap easter egg on the app version row enables the Diagnostics panel
   // for the current session only. Not persisted: closing and reopening
@@ -241,8 +244,15 @@ export function SettingsScreen({navigation}: Props) {
         />
       </View>
 
-      {/* AI Model */}
-      {!demoMode && (
+      {!demoMode && searchModelManager && (
+        <View style={styles.section}>
+          <SectionHeader title={t('searchModel.section', 'Search')} />
+          <SearchModelCard canDelete />
+        </View>
+      )}
+
+      {/* AI Model. A version that reworded answers can leave a large file behind. */}
+      {(usesModel || isDownloaded) && (
         <View style={styles.section}>
           <SectionHeader title={t('aiModel', 'AI Model')} />
           <View style={styles.card}>
@@ -296,13 +306,15 @@ export function SettingsScreen({navigation}: Props) {
         <SyncSectionCard />
       </View>
 
-      {/* AI Mode */}
-      <View style={styles.section}>
-        <SectionHeader title={t('llmMode.title', 'AI Mode')} />
-        <View style={styles.card}>
-          <LLMModeControl />
+      {/* AI Mode. It changes nothing when the app shows records as written. */}
+      {(demoMode || usesModel) && (
+        <View style={styles.section}>
+          <SectionHeader title={t('llmMode.title', 'AI Mode')} />
+          <View style={styles.card}>
+            <LLMModeControl />
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Chat */}
       <View style={styles.section}>

@@ -146,6 +146,9 @@ export function EmptyState({onQuickReply}: Props) {
         <Text style={styles.prompt}>
           {t('emptyStatePrompt', `Ask me anything about ${brand.name}`)}
         </Text>
+        <Text style={styles.notice}>
+          {t('automatedNotice', 'I am an automated assistant, not a person.')}
+        </Text>
       </Animated.View>
 
       {/* Quick replies */}
@@ -207,6 +210,13 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body,
     color: COLORS.textSecondary,
     textAlign: 'center',
+    paddingHorizontal: SPACING.xl,
+  },
+  notice: {
+    ...TYPOGRAPHY.bodySmall,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginTop: SPACING.xs,
     marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.xl,
   },

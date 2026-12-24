@@ -79,12 +79,12 @@ export async function runBench(queries: string[], opts: BenchOpts = {}): Promise
   // pulls in MMKV, react-native-fs, etc. via transitive imports, but those
   // are mocked at the jest layer and only resolved at runBench time.
   const {processMessage} = require('../services/orchestrator');
-  const {getMode} = require('../services/llmRouter');
+  const {getProviderMode} = require('../services/llmRouter');
   const {llmService} = require('../services/llmService');
   const {demoLlmService} = require('../services/demoLlmService');
   const {modelConfig} = require('../config/loader');
 
-  const mode: string = getMode();
+  const mode: string = getProviderMode();
   const isDemo = mode === 'demo';
   const device = (typeof process !== 'undefined' && process.env?.AIRGAP_BENCH_DEVICE) || 'unknown';
   const model = modelConfig?.filename ?? 'unknown';

@@ -71,6 +71,17 @@ export function getMode(): Mode {
   return isUserMode(override) ? override : configMode;
 }
 
+/** True when the operator lets a model reword the records. Else they show as written. */
+export function rewordsAnswers(): boolean {
+  if (providerHarnessActive()) return true;
+  return getMode() !== 'demo' && config.llm?.answerStyle === 'reworded';
+}
+
+/** The mode that picks the providers. Records as written need only the document provider. */
+export function getProviderMode(): Mode {
+  return rewordsAnswers() ? getMode() : 'demo';
+}
+
 export function setUserMode(mode: UserMode | null): void {
   if (mode === null) {
     userPreferences().remove(USER_LLM_MODE_KEY);
@@ -99,7 +110,7 @@ function currentLocale(): string {
 
 function activePolicy() {
   return providerPolicyFromConfig(
-    {...config.llm, mode: getMode()},
+    {...config.llm, mode: getProviderMode()},
     currentPlatform(),
     currentLocale(),
   );

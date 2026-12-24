@@ -48,10 +48,23 @@ function render(answer) {
     );
   $('export-case').disabled = false;
 }
+// The lab answers as of the day the records were saved, unless the visitor
+// picks today to see the expiry rule work.
+function answerDate() {
+  return $('use-today').checked ? new Date() : new Date(pack.recordsDate);
+}
+function showRecordsDate() {
+  const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'long', timeZone: 'UTC'}).format(
+    answerDate(),
+  );
+  $('records-date').textContent = $('use-today').checked
+    ? `Answering as of today, ${date}. The lab refuses a record past its review date.`
+    : `Answering as of ${date}, the day these records were saved. They can be out of date.`;
+}
 function ask(query) {
   const before = window.structuredClone(session);
   const start = window.performance.now();
-  const answer = answerPublicService(query, pack.records, session, pack.safety);
+  const answer = answerPublicService(query, pack.records, session, pack.safety, answerDate());
   history.push({query, answer, elapsedMs: window.performance.now() - start});
   latest = {
     schemaVersion: 1,
@@ -59,6 +72,7 @@ function ask(query) {
     createdAt: new Date().toISOString(),
     coreSha256: pack.coreSha256,
     corpusSha256: pack.corpusSha256,
+    recordsDate: answerDate().toISOString().slice(0, 10),
     before,
     history: window.structuredClone(history),
     ...answer,
@@ -103,6 +117,7 @@ $('ask-form').addEventListener('submit', event => {
   if (test?.before) ask(test.before);
   ask($('question').value);
 });
+$('use-today').addEventListener('change', showRecordsDate);
 $('doubt').addEventListener('click', () => {
   $('question').value = 'sigurado ka dyan?';
   ask($('question').value);
@@ -124,6 +139,9 @@ $('export-replay').addEventListener('click', () => download('airgap-replay.json'
 $('replay').addEventListener('click', async () => {
   $('replay').disabled = true;
   $('export-replay').disabled = true;
+  // The saved expectations belong to the saved date.
+  $('use-today').checked = false;
+  showRecordsDate();
   session = {};
   history = [];
   $('replay-results').replaceChildren();
@@ -344,6 +362,7 @@ async function load() {
       }),
     );
     renderExperiment(pack.experiment);
+    showRecordsDate();
     $(
       'identity',
     ).textContent = `Core SHA-256: ${pack.coreSha256}\nKnowledge SHA-256: ${pack.corpusSha256}`;

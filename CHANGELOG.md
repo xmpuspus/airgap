@@ -8,6 +8,24 @@ minor releases.
 
 ### Added
 
+- A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
+  works offline. You can paste your own FAQ and ask questions about it.
+- Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
+  reworded questions, up from 12. It also refused 32 of 42 questions about other topics, up from 0.
+  `npm run search:measure` repeats the test.
+- A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
+  marks a lookup that can go without one.
+- A check of each amount, date, count, and sentence in model text against the retrieved records.
+  `groundingRules.forbidUnsupportedStatements` turns the sentence check off.
+- Markdown, HTML, web page, and PDF import in `npm run kb:import` and `npm run kb:studio`. Both rebuild
+  the file list, so the app loads what you imported.
+- `npm run kb:due`, which lists the dated records that expire in the next 14 days. A weekly job runs it
+  on the government records and opens an issue. The test suite also runs weekly.
+- A notice on the first screens that an automated assistant answers, not a person.
+- A CI job that uses the Android app on an emulator, and one that creates and builds a new app.
+- `knowledge.demoRecordsDate`, the day that a dated demo uses for its records. The government demo
+  shows that date, because its records expired.
+
 - A `government-services` template with dated, sourced public records for Philippine officials,
   holidays, hotlines, and service steps, plus golden and adversarial cases that replay the
   questions from the 2026-09-21 eGovPH assistant launch. Four recordings replay ten, seven, six, and five prompts
@@ -65,6 +83,19 @@ minor releases.
 
 ### Changed
 
+- A tool without a `stateChanging` flag now waits for a yes, as an action does. Set the flag to `false`
+  for a lookup.
+- A plan change sends the person's words to the backend in a new `request` field. Before, the backend
+  got only an empty plan ID.
+- A backend reply without the text that the app shows now counts as a failure. The REST connector waits
+  15 seconds for each call, from the access token to the end of the reply.
+- "Delete all my data" also drops a request that waits for a yes, and stops a model download.
+- The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
+  did outside demo mode, set `llm.answerStyle` to `"reworded"`.
+- "Cheapest" and "fastest" compare every priced record, not only the best search matches.
+- The result of an account request shows the backend's own text. A model no longer rewords it.
+- The list of files behind the five browser recordings has only the recorded page, its data, and the
+  capture tools. A change to app code no longer needs a new recording of a page that does not use it.
 - Kept demo-mode provider status on the deterministic document-answer path.
 - The reference server sends 400 for a bad Host header and 503 for a health check without a
   knowledge root instead of exiting, and rate-limits every request before the token check.
@@ -136,6 +167,21 @@ minor releases.
 - The support service returns 500 for an unreadable model manifest.
 - The government README runs the template from source, and the readiness table moved to
   `docs/readiness.md`.
+- `npm run kb:import` and KB Studio add records to a file that is there. Before, an import could overwrite
+  it, or save the same record ID twice, and the app then did not start.
+- The app sends its saved requests when the connection is back, and adds the reply to the chat. Before, it
+  said that it would, but only the Retry button sent them. A request that an older version saved waits for
+  a tap on Retry, because that version did not ask for a yes.
+- "Report a power outage" and "Report a water outage" send the report to the backend, as `executeAction`
+  with the person's words. Before, the app only read the list of outages.
+- `features.offlineQueue: false` also stops the app from saving a request. Before, it only hid the Outbox.
+- The outbox keeps a request that arrives while it sends another one. Before, the app lost it. A person can
+  now also remove a request that waits.
+- The first screen scrolls below the status bar on Android 15.
+- An Android build after an edit to `airgap.config.json` or a knowledge file holds the new content.
+  Gradle did not watch these files, so a second build kept the old content.
+- An app from `create-airgap-bot` builds for Android and iOS. The package left out the Android debug key,
+  and the iOS project pointed at files with the old name.
 
 ### Removed
 

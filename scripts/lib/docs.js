@@ -11,6 +11,8 @@ const IGNORED_DIRECTORIES = new Set([
   'tmp',
 ]);
 
+const APP_FILES = path.join(path.sep, 'packages', 'create-airgap-bot', 'app-files');
+
 function withoutFencedCode(markdown) {
   return markdown.replace(/^(?:```|~~~)[\s\S]*?^(?:```|~~~)\s*$/gm, '');
 }
@@ -69,10 +71,12 @@ function findBrokenMarkdownLinks(root) {
   for (const sourcePath of markdownFiles(root)) {
     const source = path.relative(root, sourcePath).split(path.sep).join('/');
     const markdown = fs.readFileSync(sourcePath, 'utf8');
+    // The scaffolder copies these files into a new app, which has this repository's layout.
+    const directory = path.dirname(sourcePath).replace(APP_FILES, '');
     for (const target of extractLocalTargets(markdown)) {
       const resolvedPath = target.startsWith('/')
         ? path.join(root, target.slice(1))
-        : path.resolve(path.dirname(sourcePath), target);
+        : path.resolve(directory, target);
       if (!fs.existsSync(resolvedPath)) {
         problems.push({
           source,

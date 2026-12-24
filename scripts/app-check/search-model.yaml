@@ -1,0 +1,37 @@
+appId: com.airgap
+name: The downloaded search model finds a record that shares no words with the question
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'How this works'
+    timeout: 180000
+- scrollUntilVisible:
+    element: 'Download \(176 MB\)'
+    direction: DOWN
+    visibilityPercentage: 80
+- takeScreenshot: 11-offer
+- tapOn: 'Download \(176 MB\)'
+# The button can be at the edge of the screen, and "Search model ready" then appears below it.
+- scroll
+- extendedWaitUntil:
+    visible: 'Search model ready'
+    timeout: 900000
+- takeScreenshot: 12-downloaded
+- scrollUntilVisible:
+    element: 'Start Chatting'
+    direction: UP
+    visibilityPercentage: 80
+- tapOn: 'Start Chatting'
+- extendedWaitUntil:
+    visible: 'Support question'
+    timeout: 30000
+# "Search model ready" means that the model has read all records.
+- tapOn: 'Support question'
+- inputText: 'someone keeps texting me shady links, how do I stop them'
+- hideKeyboard
+- tapOn: 'Send message'
+- extendedWaitUntil:
+    visible: '(?s).*block spam.*'
+    timeout: 60000
+- takeScreenshot: 13-found-by-meaning

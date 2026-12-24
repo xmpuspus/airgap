@@ -8,8 +8,6 @@ import {
   TouchableOpacity,
   Text,
   Animated,
-  RefreshControl,
-  Alert,
 } from 'react-native';
 import type {NativeScrollEvent, NativeSyntheticEvent} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -25,10 +23,12 @@ import {SourceDrawerProvider} from '../hooks/useSourceDrawer';
 import {EmptyState} from '../components/chat/EmptyState';
 import {useChat} from '../hooks/useChat';
 import {useConnectivity} from '../hooks/useConnectivity';
-import {processMessage, clearConversationHistory} from '../services/orchestrator';
+import {processMessage} from '../services/orchestrator';
 import {llmService} from '../services/llmService';
-import {getMode} from '../services/llmRouter';
+import {getMode, rewordsAnswers} from '../services/llmRouter';
+import {meaningSearch} from '../services/meaningSearch';
 import {modelManager} from '../services/modelManager';
+import {startOutboxSender} from '../services/outboxSender';
 import {logger} from '../services/logger';
 import {COLORS, SPACING, RADIUS, SHADOWS, TYPOGRAPHY, TIMING} from '../constants/theme';
 import type {BubblePosition} from '../constants/theme';
@@ -37,7 +37,7 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 import {shouldShowSuggestedReplies} from './chatState';
 import {useInferenceProviders} from '../hooks/useInferenceProviders';
 import {isSystemProvider, providerDisplayName} from '../services/inference/providerPresentation';
-import {brand} from '../config/loader';
+import {brand, config} from '../config/loader';
 import {chatErrorReply} from '../utils/appChrome';
 
 type RootStackParamList = {
@@ -147,6 +147,7 @@ export function ChatScreen(_props: Props) {
     isTyping,
     setTyping,
     addUserMessage,
+    addBotMessage,
     addStreamingBotMessage,
     updateStreamingMessage,
     finalizeStreamingMessage,
@@ -179,9 +180,20 @@ export function ChatScreen(_props: Props) {
   // render must trigger a render.
   const [modelReady, setModelReady] = useState(llmService.isLoaded());
 
+  useEffect(
+    () =>
+      startOutboxSender((text, suggestedReplies) =>
+        addBotMessage(text, {source: 'system', suggestedReplies}),
+      ),
+    [addBotMessage],
+  );
+
   useEffect(() => {
-    // Demo mode skips model load entirely. Quickstart stays under 5 minutes.
-    if (getMode() === 'demo') return;
+    // Finds records by meaning if the search model is on the device. Until it is
+    // ready, and in demo mode, search by words answers.
+    meaningSearch.prepare();
+    // Only a reworded answer needs the large model.
+    if (!rewordsAnswers()) return;
     (async () => {
       if (llmService.isLoaded() || llmService.isLoading()) return;
       const downloaded = await modelManager.isModelDownloaded();
@@ -284,27 +296,6 @@ export function ChatScreen(_props: Props) {
     [showScrollButton],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(() => {
-    setIsRefreshing(true);
-    Alert.alert('Clear conversation?', 'This will remove all messages and start fresh.', [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-        onPress: () => setIsRefreshing(false),
-      },
-      {
-        text: 'Clear',
-        style: 'destructive',
-        onPress: () => {
-          clearConversationHistory();
-          setIsRefreshing(false);
-        },
-      },
-    ]);
-  }, []);
-
   const latestBotMessage = useMemo(() => {
     return messages.find(m => m.user._id === 'bot');
   }, [messages]);
@@ -348,9 +339,11 @@ export function ChatScreen(_props: Props) {
         keyboardVerticalOffset={keyboardOffset}>
         <OperatingState
           mode={getMode()}
+          showsRecords={!rewordsAnswers()}
           isOnline={isOnline}
           localReady={modelReady || llmService.isLoaded()}
           cloudReady={getMode() === 'prefer-online' && isOnline}
+          recordsDate={config.knowledge.demoRecordsDate}
           systemProviderName={
             readySystemProvider ? providerDisplayName(readySystemProvider.providerId) : undefined
           }
@@ -366,13 +359,6 @@ export function ChatScreen(_props: Props) {
           keyboardDismissMode="interactive"
           onScroll={handleScroll}
           scrollEventThrottle={100}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={handleRefresh}
-              tintColor={COLORS.textSecondary}
-            />
-          }
           ListHeaderComponent={
             <View style={styles.listHeader}>
               {isTyping && <TypingIndicator />}

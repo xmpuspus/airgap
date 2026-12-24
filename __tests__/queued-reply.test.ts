@@ -18,6 +18,12 @@ import {clearConversationHistory, processMessage} from '../src/services/orchestr
 
 const PROMPT = 'please send my carrier pigeon';
 
+// The app asks before it queues a request, so each case confirms it.
+async function sendRequest() {
+  await processMessage(PROMPT);
+  return processMessage('yes');
+}
+
 describe('queued action reply', () => {
   const original = prompts.queued;
   const pigeon = {
@@ -40,7 +46,7 @@ describe('queued action reply', () => {
   it('falls back to a built-in text when the template has none', async () => {
     prompts.queued = '';
 
-    const response = await processMessage(PROMPT);
+    const response = await sendRequest();
 
     expect(response.source).toBe('queue');
     expect(response.text).toContain('Queued: Carrier pigeon');
@@ -50,7 +56,7 @@ describe('queued action reply', () => {
   it('uses the template text when the template has one', async () => {
     prompts.queued = 'Saved for later: {{actionLabel}}';
 
-    const response = await processMessage(PROMPT);
+    const response = await sendRequest();
 
     expect(response.text).toBe('Saved for later: Carrier pigeon');
   });
@@ -59,7 +65,7 @@ describe('queued action reply', () => {
     prompts.queued = '{{actionLabel}} / {{actionLabel}}';
     pigeon.label = 'Pay $& now';
 
-    const response = await processMessage(PROMPT);
+    const response = await sendRequest();
 
     expect(response.text).toBe('Pay $& now / Pay $& now');
   });

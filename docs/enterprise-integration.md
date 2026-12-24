@@ -47,7 +47,7 @@ decision again.
 | Method | Route                           | Mobile expectation                  |
 | ------ | ------------------------------- | ----------------------------------- |
 | `GET`  | `/api/v1/accounts/{id}/balance` | Current account summary             |
-| `POST` | `/api/v1/accounts/{id}/plan`    | Idempotent plan request             |
+| `POST` | `/api/v1/accounts/{id}/plan`    | Plan request, with the user's words |
 | `POST` | `/api/v1/tickets`               | Idempotent ticket request           |
 | `GET`  | `/api/v1/outages`               | Outage status, optional location    |
 | `POST` | `/api/v1/actions/{type}`        | Operator-defined action             |
@@ -59,6 +59,10 @@ decision again.
 
 Every protected call asks the installed token provider for a fresh token. REST endpoints need
 HTTPS. State-changing calls include an `Idempotency-Key` header when the outbox supplies one.
+
+The balance reply needs a text in `balance`, `data`, and `promos`. The plan, ticket, outage, and action
+replies need a text in `message`. If one of these texts is missing or blank, the app counts the reply as
+a failure. It waits 15 seconds for each call, from the access token to the end of the reply.
 
 The reference server in [`server/`](../server/) handles only the sync, model, telemetry, and
 health routes. Add account and action routes in an operator-owned service or replace
@@ -98,6 +102,10 @@ See [`sync-architecture.md`](sync-architecture.md) for the byte-level protocol.
 Only configured state-changing tools with `offlineQueueEligible: true` enter the outbox. The app
 shows a receipt, retry state, and removal control. Connectivity starts a retry, but the server still
 owns authorization and idempotency.
+
+A saved request does not hold a user ID. If your app has a sign-out, call `offlineQueue.clear()` and
+`clearConversationHistory()` there. Then the app cannot send the request of one person with the token of
+the next. To keep requests out of the outbox, set `features.offlineQueue` to `false`.
 
 Do not queue an operation when delay changes its meaning, safety, price, or consent. Examples
 include emergency dispatch, market orders, prescription approval, and one-time authentication.

@@ -779,7 +779,7 @@ def main():
         committed_source() if args.capture else (None, None)
     )
     require(
-        importlib.metadata.version("playwright") == "1.58.0",
+        importlib.metadata.version("playwright") == "1.66.1",
         "Install scripts/public-requirements.txt",
     )
     OUT.mkdir(parents=True, exist_ok=True)

@@ -114,39 +114,34 @@ export async function rename(opts: RenameOptions): Promise<void> {
     [/applicationId\s+"com\.airgap"/g, `applicationId "${androidPackage}"`],
   ]);
 
-  // Modern RN templates keep the namespace in build.gradle, not in a package
-  // attribute here, so only leftover com.airgap mentions need a rewrite.
-  await replaceInFile(
-    path.join(targetDir, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'),
-    [['com.airgap', androidPackage]],
-  );
-
-  const oldJavaDir = path.join(targetDir, 'android', 'app', 'src', 'main', 'java', 'com', 'airgap');
-  const newJavaDir = path.join(
-    targetDir,
-    'android',
-    'app',
-    'src',
-    'main',
-    'java',
-    'com',
-    packageSlug,
-  );
-  if (oldJavaDir !== newJavaDir) {
-    await moveDir(oldJavaDir, newJavaDir);
+  // The app and its unit tests each have a folder that matches the package.
+  const androidSources = path.join(targetDir, 'android', 'app', 'src');
+  for (const sourceSet of ['main', 'test']) {
+    const packages = path.join(androidSources, sourceSet, 'java', 'com');
+    if (packageSlug !== 'airgap') {
+      await moveDir(path.join(packages, 'airgap'), path.join(packages, packageSlug));
+    }
   }
 
-  // Rewrite package declarations and component name strings in every
-  // Kotlin/Java source under the new dir.
-  if (await fileExists(newJavaDir)) {
-    const sources = await walk(newJavaDir);
-    for (const file of sources) {
-      if (file.endsWith('.kt') || file.endsWith('.java')) {
-        await replaceInFile(file, [
-          [/package\s+com\.airgap\b/g, `package ${androidPackage}`],
-          [/"Airgap"/g, `"${pascalName}"`],
-        ]);
-      }
+  // The old ID is in package lines, imports, the manifest and the device scripts.
+  // One that stays breaks the Android build or drives another app.
+  for (const directory of [androidSources, path.join(targetDir, 'scripts')]) {
+    for (const file of await walk(directory)) {
+      if (!/\.(?:kt|java|xml|mjs|js|yaml)$/.test(file)) continue;
+      await replaceInFile(file, [
+        [/\bcom\.airgap\b/g, androidPackage],
+        [/org\.reactjs\.native\.example\.Airgap\b/g, `org.reactjs.native.example.${pascalName}`],
+        ...(/\.(?:kt|java)$/.test(file)
+          ? ([[/"Airgap"/g, `"${pascalName}"`]] as Array<[RegExp, string]>)
+          : []),
+      ]);
+    }
+  }
+
+  // iOS starts the component with this name, and app.json registers the new one.
+  for (const file of await walk(path.join(targetDir, 'ios', 'Airgap'))) {
+    if (file.endsWith('.swift')) {
+      await replaceInFile(file, [[/withModuleName: "Airgap"/g, `withModuleName: "${pascalName}"`]]);
     }
   }
 
@@ -175,20 +170,16 @@ export async function rename(opts: RenameOptions): Promise<void> {
     [/target ['"]AirgapTests['"] do/g, `target '${pascalName}Tests' do`],
   ]);
 
-  // Rewrite the references inside project.pbxproj and contents.xcworkspacedata
-  // before the directories move, because the paths below use the old names.
-  const xcodeproj = path.join(targetDir, 'ios', 'Airgap.xcodeproj', 'project.pbxproj');
-  if (await fileExists(xcodeproj)) {
-    await replaceInFile(xcodeproj, [[/Airgap/g, pascalName]]);
-  }
-  const workspaceData = path.join(
-    targetDir,
-    'ios',
-    'Airgap.xcworkspace',
-    'contents.xcworkspacedata',
-  );
-  if (await fileExists(workspaceData)) {
-    await replaceInFile(workspaceData, [[/Airgap/g, pascalName]]);
+  // The project, the scheme and the workspace point at files by name, so the
+  // names in them and the names on disk change together.
+  for (const file of await walk(path.join(targetDir, 'ios'))) {
+    if (/\.(?:pbxproj|xcscheme|xcworkspacedata|storyboard)$/.test(file)) {
+      await replaceInFile(file, [[/Airgap/g, pascalName]]);
+    }
+    const name = path.basename(file);
+    if (name.startsWith('Airgap') && pascalName !== 'Airgap') {
+      await moveDir(file, path.join(path.dirname(file), name.replace('Airgap', pascalName)));
+    }
   }
 
   const iosDirs: Array<[string, string]> = [

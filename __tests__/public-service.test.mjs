@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {
-  answerPublicService,
+  answerPublicService as answerOnDate,
   assessAnswerability,
   controlPublicModelOutput,
 } from '../src/core/publicService.ts';
@@ -17,7 +17,14 @@ import {
   judgeCase,
   loadPublicPolicy,
   loadSourceArchive,
+  recordsDate,
 } from '../scripts/public-service.mjs';
+
+// Each case runs on the date of the saved records, so the result does not
+// depend on the day of the test run.
+const savedDate = recordsDate();
+const answerPublicService = (query, rows, session = {}, policy = {}) =>
+  answerOnDate(query, rows, session, policy, savedDate);
 
 const records = loadPublicRecords();
 const versions = readJson('examples/government-services/historical-revisions.json');
@@ -92,6 +99,37 @@ test('a second sequential run has the same answers and paths', () => {
     });
   };
   assert.deepEqual(run(), run());
+});
+
+test('the date decides if a sourced record is current', () => {
+  const query = 'Magkano ang passport?';
+  const {reviewBy} = records.find(record => record.id === 'fee-011').metadata;
+  const nextDay = new Date(Date.parse(reviewBy) + 24 * 60 * 60 * 1000);
+  assert.equal(answerOnDate(query, records, {}, {}, new Date(reviewBy)).answerPath, 'record');
+  const late = answerOnDate(query, records, {}, {}, nextDay);
+  assert.equal(late.answerPath, 'refusal');
+  assert.equal(late.reason, 'needs_verification');
+  // Without a date the core uses the device clock, so a deployment fails closed.
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(answerOnDate(query, records).answerPath, today > reviewBy ? 'refusal' : 'record');
+});
+
+test('the ask command uses the saved date, or today when the person asks for it', () => {
+  const question = 'Magkano ang passport?';
+  const ask = (...options) => {
+    const run = spawnSync(
+      process.execPath,
+      ['scripts/public-service.mjs', 'ask', ...options, ...question.split(' ')],
+      {cwd: root, encoding: 'utf8'},
+    );
+    assert.equal(run.status, 0, run.stderr);
+    return JSON.parse(run.stdout);
+  };
+  const policy = loadPublicPolicy();
+  const expected = date =>
+    JSON.parse(JSON.stringify(answerOnDate(question, records, {}, policy, date)));
+  assert.deepEqual(ask(), expected(recordsDate()));
+  assert.deepEqual(ask('--today'), expected(new Date()));
 });
 
 test('unknown details and empty input cannot borrow the closest record', () => {
@@ -328,6 +366,35 @@ test('bare pressure and unreviewed URLs do not replace source facts', () => {
   );
   assert.equal(unknown.answerPath, 'clarification');
   assert.equal(unknown.reason, 'unverified_correction');
+});
+
+test('the recording file list covers the recorded page and everything that builds its data', () => {
+  const lineage = readJson('validation/public-service-lineage.json');
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const page = read('web/lab.html');
+  const script = read('web/lab.js');
+  const loaded = [
+    'lab.html',
+    ...[...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]),
+    ...[...page.matchAll(/<script[^>]* src="([^"]+)"/g)].map(match => match[1]),
+    ...[...script.matchAll(/from '\.\/([^']+)'/g)].map(match => match[1]),
+    ...[...script.matchAll(/fetch\('([^']+)'/g)].map(match => match[1]),
+  ];
+  assert.ok(loaded.length >= 6, 'The page parser found too few files');
+  for (const file of loaded) assert.ok(lineage.includes(`web/${file}`), `Missing: web/${file}`);
+  for (const record of [...records, ...versions]) {
+    for (const file of [record.metadata.sourcePath, record.metadata.sourceTextPath].filter(Boolean))
+      assert.ok(lineage.includes(file), `Missing: ${file}`);
+  }
+  for (const file of [
+    'src/core/publicService.ts',
+    'scripts/build-public-service.mjs',
+    'scripts/public-browser.py',
+    'scripts/public-experiment.mjs',
+    'evidence/public-service/experiment.json',
+  ])
+    assert.ok(lineage.includes(file), `Missing: ${file}`);
+  assert.equal(new Set(lineage).size, lineage.length);
 });
 
 test('a blocklist phrase keeps every colon after the reason', () => {

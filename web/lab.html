@@ -38,7 +38,7 @@
         <section id="view-ask" class="view" aria-labelledby="ask-heading">
           <div class="two-columns">
             <div class="panel">
-              <p class="eyebrow">01 / LIVE DETERMINISTIC LOGIC</p>
+              <p class="eyebrow">LIVE DETERMINISTIC LOGIC</p>
               <h2 id="ask-heading">Try a public-service question</h2>
               <label for="case">Test case</label
               ><select id="case">
@@ -57,6 +57,11 @@
                   ><button type="button" id="clear">Clear conversation</button>
                 </div>
               </form>
+              <p id="records-date" class="subtle" role="status"></p>
+              <label class="review-label"
+                ><input type="checkbox" id="use-today" /> Use today’s date, to see the lab refuse an
+                expired record</label
+              >
               <p class="subtle">
                 Questions run in your browser. Nothing is sent to an agency. The model results tab
                 is a separate, recorded experiment.
@@ -89,7 +94,7 @@
         </section>
         <section id="view-workbench" class="view" hidden aria-labelledby="workbench-heading">
           <div class="panel">
-            <p class="eyebrow">02 / REAL HISTORICAL AMENDMENT</p>
+            <p class="eyebrow">REAL HISTORICAL AMENDMENT</p>
             <h2 id="workbench-heading">Ninoy Aquino Day, 2024</h2>
             <p>
               Proclamation 665 moved the observance from 21 August to 23 August 2024. These are
@@ -128,7 +133,7 @@
         </section>
         <section id="view-experiment" class="view" hidden aria-labelledby="experiment-heading">
           <div class="panel">
-            <p class="eyebrow">03 / RECORDED RESULTS ONLY</p>
+            <p class="eyebrow">RECORDED RESULTS ONLY</p>
             <h2 id="experiment-heading">Where did the model help?</h2>
             <p>
               Same local model, settings and source corpus across three repetitions. Record-only
@@ -149,7 +154,7 @@
         </section>
         <section id="view-kit" class="view" hidden aria-labelledby="kit-heading">
           <div class="panel">
-            <p class="eyebrow">04 / REPRODUCE THE RUN</p>
+            <p class="eyebrow">REPRODUCE THE RUN</p>
             <h2 id="kit-heading">Take the evidence with you</h2>
             <p>
               The kit builds the site, executes the replay and model experiment, drives the browser
@@ -158,8 +163,8 @@
             </p>
             <pre><code>npm run public:demo -- --model /path/to/gemma-3-1b-it.gguf</code></pre>
             <p>
-              Requires Node 22.18 or newer, Python 3, Playwright 1.58.0, Chromium, FFmpeg and a
-              local model. No API key is used.
+              Needs Node 22.18 or newer, Python 3, FFmpeg and a local model. The kit installs its
+              own browser. It does not use an API key.
             </p>
             <button id="export-pack">Download public source pack</button>
             <p id="identity" class="hash"></p>
