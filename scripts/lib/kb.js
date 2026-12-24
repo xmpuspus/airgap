@@ -202,12 +202,26 @@ function readRecords(file) {
   }
 }
 
-const sourceOf = doc => doc.metadata && doc.metadata.source;
+/**
+ * Two documents can have the same name and the same heading. The importer made
+ * these IDs, so it can give the second section another one.
+ */
+function withOwnIds(docs, taken = []) {
+  const used = new Set(taken);
+  return docs.map(doc => {
+    let {id} = doc;
+    if (doc.metadata && doc.metadata.imported) {
+      for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
+    }
+    used.add(id);
+    return {...doc, id};
+  });
+}
 
 /**
  * Writes records into a knowledge folder, one file for each category. Without
- * `replace` it merges: a new record takes the place of an old one with the same
- * ID, and of the sections that came from the same document before. A JSON file
+ * `replace` it merges. A new CSV record takes the place of an old record with
+ * the same ID. A document takes the place of its own old sections. A JSON file
  * that holds no records, such as a configuration, stays as it is.
  */
 function saveRecords(imported, outDir, {replace = false} = {}) {
@@ -224,12 +238,10 @@ function saveRecords(imported, outDir, {replace = false} = {}) {
   const files = new Map();
   let updated = 0;
   if (!replace) {
-    // The importer builds an ID from the document name. A record that a person
-    // wrote can cite the same page, and its ID does not have that form.
-    const sectionOf = doc =>
-      sourceOf(doc) && doc.id.startsWith(`${doc.category}-`)
-        ? `${doc.category} ${sourceOf(doc)}`
-        : null;
+    // A record that a person wrote can cite the same page, so only the mark of
+    // the importer says that a record is an old section.
+    const sectionOf = ({category, metadata}) =>
+      metadata && metadata.imported ? `${category} ${metadata.source}` : null;
     const sections = new Set(docs.map(sectionOf).filter(Boolean));
     const kept = new Map(
       before.map(name => {
@@ -239,16 +251,10 @@ function saveRecords(imported, outDir, {replace = false} = {}) {
         return [name, stay];
       }),
     );
-    // Two pages can have the same name and heading. Both sections stay.
-    const taken = new Map([...kept.values()].flat().map(doc => [doc.id, sourceOf(doc)]));
-    const used = new Set([...taken.keys(), ...docs.map(doc => doc.id)]);
-    docs = docs.map(doc => {
-      if (!sectionOf(doc) || !taken.has(doc.id) || !taken.get(doc.id)) return doc;
-      let id = doc.id;
-      for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
-      used.add(id);
-      return {...doc, id};
-    });
+    docs = withOwnIds(
+      docs,
+      [...kept.values()].flat().map(doc => doc.id),
+    );
     const ids = new Set(docs.map(doc => doc.id));
     for (const [name, records] of kept) {
       const stay = records.filter(doc => !ids.has(doc.id));
@@ -368,6 +374,7 @@ module.exports = {
   splitByCategory,
   exportToDir,
   saveRecords,
+  withOwnIds,
   writeManifest,
   summarizeKB,
   safeFilename,

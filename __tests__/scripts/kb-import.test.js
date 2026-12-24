@@ -88,23 +88,39 @@ describe('kb:import', () => {
   });
 
   test('keeps a record that a person wrote and that cites the imported page', () => {
+    const written = (id, content) => ({
+      ...{id, category: 'returns', title: id, content},
+      ...{keywords: [id], tags: [], metadata: {source: 'returns.md'}},
+    });
     fs.writeFileSync(
-      path.join(knowledge, 'fees.json'),
-      JSON.stringify([
-        {
-          ...{id: 'fee-002', category: 'fees', title: 'Fee', content: 'PHP 130'},
-          ...{keywords: ['fee'], tags: [], metadata: {source: 'returns.md'}},
-        },
-      ]),
+      path.join(knowledge, 'returns.json'),
+      JSON.stringify([written('returns-policy', 'PHP 130'), written('returns-refunds', 'By hand')]),
     );
-    expect(run(write('returns.md', '# Refunds\n\nIn 30 days.\n')).status).toBe(0);
-    expect(load('fees.json').map(doc => doc.id)).toEqual(['fee-002']);
+    const file = write('returns.md', '# Refunds\n\nIn 30 days.\n');
+    expect(run(file).status).toBe(0);
+    expect(run(file).status).toBe(0);
+    expect(load('returns.json').map(doc => doc.content)).toEqual([
+      'PHP 130',
+      'By hand',
+      'In 30 days.',
+    ]);
   });
 
-  test('two pages with the same name and heading both stay', () => {
+  test('two pages with the same name and heading both stay, also in one command', () => {
+    const [a, b] = ['a', 'b'].map(folder => {
+      fs.mkdirSync(path.join(dir, folder));
+      return write(`${folder}/faq.md`, `# Refunds\n\nShop ${folder}.\n`);
+    });
+    expect(run(a, b).status).toBe(0);
+    expect(load('faq.json').map(doc => doc.content)).toEqual(['Shop a.', 'Shop b.']);
+    expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+  });
+
+  test('a page keeps its records apart from another page with the same name', () => {
     const old = {
       ...{id: 'faq-refunds', category: 'faq', title: 'Refunds', content: 'Shop A: 30 days.'},
-      ...{keywords: ['refunds'], tags: [], metadata: {source: 'https://a.example/faq'}},
+      ...{keywords: ['refunds'], tags: []},
+      metadata: {source: 'https://a.example/faq', imported: true},
     };
     fs.writeFileSync(path.join(knowledge, 'faq.json'), JSON.stringify([old]));
     const file = write('faq.md', '# Refunds\n\nShop B: 7 days.\n');
@@ -185,7 +201,7 @@ describe('kb:import', () => {
     expect(load('returns.json')[0]).toMatchObject({
       title: 'Returns',
       content: 'Return an item within 30 days.',
-      metadata: {source: 'returns.md'},
+      metadata: {source: 'returns.md', imported: true},
     });
     const [delivery] = load('help.json');
     expect(delivery.title).toBe('Delivery fee');

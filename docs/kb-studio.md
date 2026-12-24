@@ -17,8 +17,9 @@ npm run kb:import -- returns.md https://example.com/delivery prices.csv --replac
 `--replace` removes the documents that are in the app now, such as the sample telecom records. Without
 it, the command keeps them and adds the new records.
 
-- A new record takes the place of an old record with the same ID.
+- A CSV row takes the place of an old record with the same ID.
 - If you import a changed document again, its new sections replace all its old ones.
+- A document never changes a record that you wrote by hand, also when that record cites the document.
 - Two pages can have the same name and the same heading. The command keeps both records, in one file.
 - The file name or the address tells the command which document it is. Rename one of two different files with the same name.
 - A JSON file that does not hold records, such as a configuration, stays as it is.
