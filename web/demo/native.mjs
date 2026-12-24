@@ -18,6 +18,7 @@ export const nativeModules = {
         return () => { removeEventListener('online', tell); removeEventListener('offline', tell); };
       },
       fetch: async () => state(),
+      refresh: async () => state(),
     };`,
 
   'react-native-fs': `export default {DocumentDirectoryPath: '', exists: async () => false};`,

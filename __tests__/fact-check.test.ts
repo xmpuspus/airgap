@@ -210,6 +210,8 @@ describe('two prices with the same number', () => {
     for (const text of [
       'The basic plan costs USD 50\n\nPer month, the premium plan costs PHP 80.',
       'The basic plan costs 50\nUSD 80 is the premium plan price.',
+      'The basic plan costs USD 50\nPer month, the premium plan costs PHP 80.',
+      'The basic plan costs USD 50 and the monthly premium plan costs PHP 80.',
     ]) {
       const answer = 'The basic plan costs USD 50 per month.';
       expect(checkGrounding(answer, [plan('both', text)]).grounded).toBe(false);
@@ -219,8 +221,10 @@ describe('two prices with the same number', () => {
       'Monthly fee for the basic plan: USD 50; the premium plan costs PHP 80 per year.',
     );
     expect(checkGrounding('The basic plan costs USD 50 per month.', [clauses]).grounded).toBe(true);
-    const wrapped = plan('basic', 'The basic plan costs USD\n50 per month.');
-    expect(checkGrounding('The basic plan costs USD 50 per month.', [wrapped]).grounded).toBe(true);
+    for (const text of ['The basic plan costs USD\n50 per month.', 'Basic: USD 50\nper month.']) {
+      const answer = 'The basic plan costs USD 50 per month.';
+      expect(checkGrounding(answer, [plan('basic', text)]).grounded).toBe(true);
+    }
     const monthly = plan('basic', 'Monthly fee of the basic plan: USD 50.');
     expect(checkGrounding('The basic plan costs USD 50 per month.', [monthly]).grounded).toBe(true);
   });
