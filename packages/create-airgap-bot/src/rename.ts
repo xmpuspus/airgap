@@ -141,9 +141,7 @@ export async function rename(opts: RenameOptions): Promise<void> {
   // iOS starts the component with this name, and app.json registers the new one.
   for (const file of await walk(path.join(targetDir, 'ios', 'Airgap'))) {
     if (file.endsWith('.swift')) {
-      await replaceInFile(file, [
-        [/withModuleName: "Airgap"/g, `withModuleName: "${pascalName}"`],
-      ]);
+      await replaceInFile(file, [[/withModuleName: "Airgap"/g, `withModuleName: "${pascalName}"`]]);
     }
   }
 
