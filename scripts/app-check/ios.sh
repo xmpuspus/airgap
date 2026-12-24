@@ -2,6 +2,7 @@
 # Builds the app, starts it on an iOS simulator, and uses it with Maestro.
 # Usage: scripts/app-check/ios.sh
 # APP_CHECK_DEVICE picks a simulator by its ID. Install the pods first.
+# The check clears the Keychain of that simulator for all apps, so do not pick one that you need.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"

@@ -91,8 +91,10 @@ minor releases.
   which Xcode 27 needs. To move an app that you made from an older version:
   - Install Android SDK 37, build tools 37.0.0, and NDK 28.2.13676358. The app still targets SDK 36.
   - Use Node 22.18 or newer, but not Node 23, 24.0 to 24.2, or 25.
-  - Run `npm install`, and then `bundle exec pod install` in `ios`.
-  - Move your own launch code from `AppDelegate.swift` to `SceneDelegate.swift`.
+  - Make a new app with `create-airgap-bot`, because the packages and both native projects changed.
+  - Copy your `airgap.config.json`, `src/knowledge`, images, and own code into the new app.
+  - Run `npm install` and `npm run generate-manifest`, and then `bundle exec pod install` in `ios`.
+  - Put your own iOS launch code into `SceneDelegate.swift`, not into `AppDelegate.swift`.
   - Check your own Android screens. The app now draws behind the system bars.
 - Moved the Android system AI bridge from the beta to ML Kit Prompt API 1.0.0.
 - A tool without a `stateChanging` flag now waits for a yes, as an action does. Set the flag to `false`
