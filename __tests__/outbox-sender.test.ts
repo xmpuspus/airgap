@@ -2,12 +2,10 @@
 
 const mockListeners = new Set<(online: boolean) => void>();
 let mockOnline = false;
-// The phone knows about a lost connection before it sends the event.
-let mockPhoneSays: boolean | undefined;
 jest.mock('../src/services/connectivityService', () => ({
   connectivityService: {
     isOnline: () => mockOnline,
-    checkOnline: async () => mockPhoneSays ?? mockOnline,
+    checkOnline: async () => mockOnline,
     addListener: (listener: (online: boolean) => void) => {
       mockListeners.add(listener);
       return () => mockListeners.delete(listener);
@@ -26,8 +24,12 @@ jest.mock('../src/services/backendConnector', () => ({
   }),
 }));
 
+import {AppState} from 'react-native';
 import {offlineQueue} from '../src/services/offlineQueue';
 import {startOutboxSender} from '../src/services/outboxSender';
+
+// The error of fetch() on a phone when no server answers.
+const NO_ANSWER = new TypeError('Network request failed');
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const connect = async (online: boolean) => {
@@ -46,7 +48,6 @@ beforeEach(() => {
   mockCreateTicket.mockResolvedValue({message: 'Ticket 42 is open.'});
   messages = [];
   mockOnline = false;
-  mockPhoneSays = undefined;
 });
 afterEach(() => stop());
 
@@ -115,7 +116,7 @@ describe('two requests, with the first one on its way', () => {
 
   test('the first one is sent again when the connection drops before the answer', async () => {
     await connect(false);
-    refuse(new Error('Network request failed'));
+    refuse(NO_ANSWER);
     await settle();
     expect(states()).toEqual(['pending', 'pending']);
     expect(messages).toEqual([]);
@@ -130,7 +131,7 @@ describe('two requests, with the first one on its way', () => {
   test('a connection that is back before the error arrives does not fail the request', async () => {
     await connect(false);
     await connect(true);
-    refuse(new Error('Network request failed'));
+    refuse(NO_ANSWER);
     await settle();
     expect(sent()).toEqual(['First', 'First', 'Second']);
     expect(states()).toEqual(['completed', 'completed']);
@@ -138,17 +139,25 @@ describe('two requests, with the first one on its way', () => {
   });
 
   test('an error that arrives before the news of the lost connection does not fail it', async () => {
-    mockPhoneSays = false;
-    refuse(new Error('Network request failed'));
+    refuse(NO_ANSWER);
     await settle();
     expect(sent()).toEqual(['First']);
     expect(states()).toEqual(['pending', 'pending']);
     expect(messages).toEqual([]);
-    mockPhoneSays = undefined;
     await connect(false);
     await connect(true);
     expect(sent()).toEqual(['First', 'First', 'Second']);
     expect(states()).toEqual(['completed', 'completed']);
+  });
+
+  test('a refusal is not sent again, also when the connection drops at that moment', async () => {
+    await connect(false);
+    await connect(true);
+    refuse(new Error('POST /api/v1/tickets -> HTTP 403'));
+    await settle();
+    expect(sent()).toEqual(['First', 'Second']);
+    expect(states()).toEqual(['failed', 'completed']);
+    expect(messages).toHaveLength(2);
   });
 
   test('a person who deletes all data gets no reply afterwards', async () => {
@@ -158,6 +167,29 @@ describe('two requests, with the first one on its way', () => {
     expect(sent()).toEqual(['First']);
     expect(messages).toEqual([]);
   });
+});
+
+test('sends again when the person opens the app after the service was down', async () => {
+  const appState = jest.spyOn(AppState, 'addEventListener');
+  const remove = jest.fn();
+  appState.mockReturnValueOnce({remove} as never);
+  mockCreateTicket.mockRejectedValueOnce(NO_ANSWER);
+  save('My router is dead');
+  stop = startOutboxSender(text => messages.push(text));
+  await connect(true);
+  expect(states()).toEqual(['pending']);
+
+  const [[event, change]] = appState.mock.calls;
+  expect(event).toBe('change');
+  change('background');
+  await settle();
+  expect(mockCreateTicket).toHaveBeenCalledTimes(1);
+  change('active');
+  await settle();
+  expect(states()).toEqual(['completed']);
+  expect(messages).toEqual(['I sent your saved request: Ticket 42 is open.']);
+  stop();
+  expect(remove).toHaveBeenCalledTimes(1);
 });
 
 test('shows the reply to a tap on Retry too', async () => {
