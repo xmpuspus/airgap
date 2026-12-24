@@ -43,6 +43,23 @@ describe('documentation links', () => {
     }
   });
 
+  test('checks the README of a new app against the layout of that app', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'airgap-docs-'));
+    const appFiles = path.join(root, 'packages', 'create-airgap-bot', 'app-files');
+    fs.mkdirSync(appFiles, {recursive: true});
+    fs.writeFileSync(path.join(root, 'DEPLOYMENT.md'), 'Deploy');
+    fs.writeFileSync(
+      path.join(appFiles, 'README.md'),
+      '[deploy](DEPLOYMENT.md) [missing](missing.md)',
+    );
+
+    try {
+      expect(findBrokenMarkdownLinks(root).map(problem => problem.target)).toEqual(['missing.md']);
+    } finally {
+      fs.rmSync(root, {recursive: true, force: true});
+    }
+  });
+
   test('all checked-in documentation references existing local paths', () => {
     expect(findBrokenMarkdownLinks(process.cwd())).toEqual([]);
   });

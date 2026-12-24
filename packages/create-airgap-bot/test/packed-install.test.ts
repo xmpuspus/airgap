@@ -82,6 +82,27 @@ describe('packaged template', () => {
       );
       expect(manifest).toContain("import services from './services.json';");
       expect(manifest).not.toContain("'./plans.json'");
+      const readme = await fsp.readFile(path.join(targetDir, 'README.md'), 'utf8');
+      expect(readme).toContain('# field-help');
+      expect(readme).toContain('`water-utility` template');
+      expect(readme).not.toContain('{{');
+      await expect(
+        fsp.access(path.join(targetDir, '__tests__', 'app.test.ts')),
+      ).resolves.toBeUndefined();
+
+      // Each command in the new app points at a file that the app has.
+      const {scripts} = JSON.parse(
+        await fsp.readFile(path.join(targetDir, 'package.json'), 'utf8'),
+      ) as {scripts: Record<string, string>};
+      for (const [name, command] of Object.entries(scripts)) {
+        for (const [file] of command.matchAll(/(?:scripts|web|server|__tests__)\/[\w./-]+/g)) {
+          const present = await fsp.access(path.join(targetDir, file)).then(
+            () => true,
+            () => false,
+          );
+          expect([name, file, present]).toEqual([name, file, true]);
+        }
+      }
       await expect(fsp.access(path.join(targetDir, 'android', 'app', '.cxx'))).rejects.toThrow();
       await expect(fsp.access(path.join(targetDir, 'android', 'app', 'build'))).rejects.toThrow();
     } finally {

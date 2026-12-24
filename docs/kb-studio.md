@@ -1,97 +1,97 @@
-# KB Studio Lite
+# Bring your own documents
 
-`scripts/kb-studio.js` is an interactive command-line walk-through that
-takes an operator from a CSV of KB entries to a populated industry
-knowledge base, then chains into the journey runner so they can see
-their answers behave end-to-end.
+Two commands turn your documents into records that the app loads. Both read CSV, Markdown, text, HTML,
+PDF, and `https` pages.
 
-It uses the same parser and validator that `kb-validate` and `kb-import`
-use, so the existing CI checks use the same rules as the studio.
+| Command             | Use it when                                                   |
+| ------------------- | ------------------------------------------------------------- |
+| `npm run kb:import` | You have the files and want one command                       |
+| `npm run kb:studio` | You want to try questions on the records before you save them |
 
-## KB Studio jobs
+## Import files with one command
 
-Use the studio for these jobs.
+```bash
+npm run kb:import -- returns.md https://example.com/delivery prices.csv --replace
+```
 
-- You want to add or refresh KB content without writing JSON by hand.
-- You teach a non-engineer the KB authoring loop.
-- You want to check whether a query finds the right document without booting the mobile app.
+`--replace` removes the documents that are in the app now, such as the sample telecom records. Without
+it, the command leaves them and lists their names.
 
-If you only need to check an existing KB directory, run
-`npm run kb:validate` instead. If you have a clean CSV and want a
-non-interactive import, use `npm run kb:import path/to/file.csv`.
+The command checks every record before it changes a file. Then it writes one JSON file for each
+document to `src/knowledge/` and rebuilds the file list, so the app loads all of them at its next
+start.
 
-## CSV format
+### Each heading becomes a record
 
-The studio expects the following case-insensitive CSV header.
+A Markdown file, a web page, or a PDF can hold many topics. The importer starts a new record at each
+heading, so an answer shows one topic. It splits a section over 1,500 characters between paragraphs.
+
+- The title has the heading and the heading above it, for example `Billing: Late fee`.
+- The keywords come from the headings. Add words that your customers use.
+- The importer stores the file name or address as the source.
+
+To read a PDF, install `pdftotext` from the poppler package. The importer does not find headings in a
+PDF, so a long PDF becomes numbered parts. It stops with a message when a PDF is a scan.
+
+Read each record before you ship it. The importer copies text and does not check that it is true.
+
+### A CSV file gives you full control
+
+Use this header. Upper and lower case both work.
 
 ```
 id,category,title,content,keywords,tags
 ```
 
-`keywords` and `tags` are semicolon-delimited so a single CSV cell can
-hold a list (`plan;data;promo`). Quoted fields can contain commas and
-newlines.
+Separate the values in `keywords` and `tags` with semicolons, for example `plan;data;promo`. A quoted
+field can contain commas and line breaks.
 
-## Walk-through
+## Try questions first with KB Studio
 
 ```
 $ npm run kb:studio
 KB Studio Lite
 
-== 1. Pick a CSV ==
-Path to CSV (relative to repo root or absolute): tmp/new-plans.csv
-Parsed 14 rows; skipped 0.
+== 1. Pick a document ==
+File (CSV, Markdown, text, HTML or PDF) or https address: library.md
+Read 2 records and skipped 0.
 
 == 2. Validate ==
 All rows pass schema validation.
 
 == 3. Preview MiniSearch hits ==
-Try a query (blank to skip): cheapest plan
-  [plan] Super Surf 99  (score 4.21)
-  [plan] AllNet 30      (score 3.84)
-  [promo] Friend Bundle (score 1.20)
+Try a query (blank to skip): late book
+  [library] Library hours: Fines  (score 5.18)
 Try a query (blank to skip):
 
 == 4. Export to industry KB ==
-Available industries:
-  1. airline
-  2. banking
-  3. electric-utility
-  4. government-services
-  5. healthcare
-  6. insurance
-  7. telco
-  8. water-utility
-  9. <custom path>
-Choose [1-9]: 7
-examples/telco/knowledge is not empty. Overwrite? [y/N] y
-Wrote 4 file(s) to examples/telco/knowledge.
-
-== 5. Run journey suite ==
-Run the industry journey suite? [Y/n] y
-[PASS] telco: 10/10 (118 KB entries)
-...
+Where do these records go?
+  1. This app (src/knowledge)
+  2. The airline template
+  ...
+Choose [1-10], or press Enter for 1:
+src/knowledge has 7 files: faq.json, payments.json, plans.json, ...
+Replace them (r), add to them (a), or stop (Enter)? r
+Wrote 1 file(s) to src/knowledge.
+Updated the file list. The app loads these records at its next start. Done.
 ```
 
-Each step is independent and resumable. If the journey suite fails,
-your KB is still on disk and you can inspect `examples/<industry>/knowledge/*.json`
-directly.
+If you choose a template, the studio can also run the question checks of that template.
 
-## Reset
+To check the records that are in the app, run `npm run kb:validate`.
 
-Make a copy before overwriting a fixture. If you need the checked-in version and have no other
-changes in that directory, inspect the diff and restore only the named path.
+## Undo a change to the documents
+
+Look at the change first, then restore only that folder.
 
 ```
-git diff -- examples/<industry>/knowledge
-git restore --source=HEAD -- examples/<industry>/knowledge
+git diff -- src/knowledge
+git restore --source=HEAD -- src/knowledge
 ```
 
-## Programmatic use
-
-The shared parser, validator, and exporter live at `scripts/lib/kb.js`.
-Other tooling can import them directly.
+## Use the parsers in your own scripts
 
 ```js
 const {csvToDocs, validateDocs, splitByCategory, exportToDir} = require('./scripts/lib/kb');
+const {markdownToDocs, readDocument} = require('./scripts/lib/documents');
 ```
