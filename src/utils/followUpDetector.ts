@@ -84,7 +84,7 @@ const FOLLOW_UP_PATTERNS = [
 const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
 // "is it online?", "can I do it online?" and "does it expire?"
 const ABOUT_IT =
-  /^(?:is|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that) [\p{L}-]+[\s?!.]*$/iu;
+  /^(?:is|are|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that|they|them) [\p{L}-]+[\s?!.]*$/iu;
 const LAST_TOPIC = new Set(['it', 'its', 'they', 'them']);
 const THIS = new Set(['this', 'that', 'these', 'those']);
 // Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
@@ -226,7 +226,9 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
     return true;
   }
 
-  if (NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed)) return false;
+  // "what about monthly fees?" has a topic, and "what is the monthly fee?" asks about the last one.
+  const namesAFee = NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed);
+  if (namesAFee && /^(?:and )?(?:what|how) about\b/i.test(trimmed)) return false;
 
   // Check follow-up patterns
   for (const pattern of FOLLOW_UP_PATTERNS) {
@@ -237,7 +239,7 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
 
   // "how do I apply?" has no topic of its own.
   const words = bigWords(trimmed);
-  return words.length > 0 && words.every(isAboutATopic);
+  return words.length > 0 && !namesAFee && words.every(isAboutATopic);
 }
 
 /**

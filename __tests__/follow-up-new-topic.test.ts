@@ -123,6 +123,8 @@ test.each([
   // Only "monthly" or "late" says which fee, so a plain fee is about the last record.
   ['is there a fee?', 'warranty', 'how long is the warranty'],
   ['how much is the fee?', 'warranty', 'how long is the warranty'],
+  ['what is the monthly fee?', 'warranty', 'how long is the warranty'],
+  ['do they charge?', 'warranty', 'how long is the warranty'],
 ])('"%s" gets the record %s', async (next, id, first = 'how long does delivery take') => {
   const general = [
     record('apply', 'How to apply', 'Fill in the form at the desk.', []),
