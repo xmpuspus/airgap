@@ -80,6 +80,17 @@ If you choose a template, the studio can also run the question checks of that te
 
 To check the records that are in the app, run `npm run kb:validate`.
 
+## Get a warning before a dated record expires
+
+Some facts are true only until a date. Put that date in the record's `metadata` as `reviewBy` or
+`validTo`, in the form `2027-01-31`. This command lists each record that is within 14 days of its date,
+and it exits with 1 if it finds one.
+
+```bash
+npm run kb:due
+npm run kb:due -- --days 30
+```
+
 ## Undo a change to the documents
 
 Look at the change first, then restore only that folder.

@@ -1,0 +1,50 @@
+name: Record dates
+
+# Opens an issue 14 days before a dated public record expires.
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-dates
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.18'
+      - name: Report the records that need a new check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Check the dated public records against their sources
+        run: |
+          status=0
+          node scripts/kb-due.js --dir examples/government-services/knowledge > due.txt || status=$?
+          cat due.txt
+          if [ "$status" -eq 0 ]; then exit 0; fi
+          # Any other failure must fail this job, not open an empty issue.
+          if [ "$status" -ne 1 ] || [ ! -s due.txt ]; then exit 1; fi
+          {
+            echo 'These records are at or near their date. After it, the app asks people to check the source.'
+            echo
+            cat due.txt
+            echo
+            echo 'Read each source again. Then update the record, its saved source, and its dates.'
+          } > body.md
+          number=$(gh issue list --state open --search "in:title $TITLE" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

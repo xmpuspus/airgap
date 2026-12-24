@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Dated records and new tool versions can break a repository that did not change.
+  schedule:
+    - cron: '0 2 * * 1'
 
 permissions:
   contents: read

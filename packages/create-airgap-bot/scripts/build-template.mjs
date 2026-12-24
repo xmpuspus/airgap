@@ -117,6 +117,7 @@ const appCommands = [
   'setup',
   'generate-manifest',
   'kb:validate',
+  'kb:due',
   'kb:import',
   'kb:studio',
 ];

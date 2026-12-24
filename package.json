@@ -37,6 +37,7 @@
     "setup": "bash scripts/setup.sh",
     "generate-manifest": "node scripts/generate-manifest.js",
     "kb:validate": "node scripts/kb-validate.js",
+    "kb:due": "node scripts/kb-due.js",
     "kb:import": "node scripts/kb-import.js",
     "kb:studio": "node scripts/kb-studio.js",
     "web:build": "node web/data/build.mjs && node web/demo/build.mjs",

@@ -233,8 +233,22 @@ function summarizeKB(kbDir) {
   return out;
 }
 
+// A dated record stops being an answer after its review date or its last valid
+// day. This lists the records that are close to that date, the oldest first.
+function dueRecords(docs, today, warnDays = 14) {
+  return docs
+    .flatMap(({id, title, metadata = {}}) => {
+      const date = [metadata.reviewBy, metadata.validTo].filter(Boolean).sort()[0];
+      if (!date || metadata.historical) return [];
+      const days = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+      return days <= warnDays ? [{id, title, date, days, source: metadata.source}] : [];
+    })
+    .sort((a, b) => a.days - b.days);
+}
+
 module.exports = {
   REQUIRED_FIELDS,
+  dueRecords,
   EXPECTED_CSV_COLUMNS,
   parseCSVRow,
   parseCSV,

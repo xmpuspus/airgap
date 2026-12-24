@@ -16,6 +16,8 @@ minor releases.
   `groundingRules.forbidUnsupportedStatements` turns the sentence check off.
 - Markdown, HTML, web page, and PDF import in `npm run kb:import` and `npm run kb:studio`. Both rebuild
   the file list, so the app loads what you imported.
+- `npm run kb:due`, which lists the dated records that expire in the next 14 days. A weekly job runs it
+  on the government records and opens an issue. The test suite also runs weekly.
 - `knowledge.demoRecordsDate`, the day that a dated demo uses for its records. The government demo
   shows that date, because its records expired.
 
