@@ -3,7 +3,7 @@ PODS:
   - hermes-engine (250829098.0.9):
     - hermes-engine/Pre-built (= 250829098.0.9)
   - hermes-engine/Pre-built (250829098.0.9)
-  - llama-rn (0.12.0-rc.3):
+  - llama-rn (0.13.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2302,8 +2302,8 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   FBLazyVector: e97c19a5a442429d1988f182a1940fb08df514da
-  hermes-engine: 12187bbc53d3862573c1a83708393bb9e2f0e2ae
-  llama-rn: 93b1d8f4404d40e0c014a95d880828cd84393f73
+  hermes-engine: 3184f4663b2a01da129cf2c6fc336e4239b51faf
+  llama-rn: e6f17da4ff8c36648c0b3a8f01f09033082e29ee
   MMKVCore: 3d16ce9f7d411e135020915fde98a056859a1efa
   NitroMmkv: 880dee1e4b343bf2f2bf010fb8c2c68490632cfd
   NitroModules: 00c15fcce98b504f21bd5b0c99276db161efcb39
@@ -2315,7 +2315,7 @@ SPEC CHECKSUMS:
   React: 1ba7d364ade7d883a1ec055bfc3606f35fdee17b
   React-callinvoker: bc2a26f8d84fb01f003fc6de6c9337b64715f95b
   React-Core: 7840d3a80b43a95c5e80ef75146bd70925ebab0f
-  React-Core-prebuilt: ca5dad316a2b150bad20f3a891436828e72179cb
+  React-Core-prebuilt: ea7b0e0438d938ad166c937e786c78acaeaba8f2
   React-CoreModules: 2eb010400b63b89e53a324ffb3c112e4c7c3ce42
   React-cxxreact: a558e92199d26f145afa9e62c4233cf8e7950efe
   React-debug: 755200a6e7f5e6e0a40ff8d215493d43cce285fc
@@ -2379,7 +2379,7 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: e96e93b493d8d86eeaee3e590ba0be53f6abe46f
   ReactCodegen: 797de5178718324c6eba3327b07f9a423fbd5787
   ReactCommon: 07572bf9e687c8a52fbe4a3641e9e3a1a477c78e
-  ReactNativeDependencies: 3e4c8581cf93ef0cf13a32e9587dcdd21fbfc05b
+  ReactNativeDependencies: 16fbbebd277988cdc547f5d649c14ef4b517852b
   RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
   RNKeychain: 667b7bd224f14055ae4cb52b41a82ad0ad70574f
   RNScreens: 6cb648bdad8fe9bee9259fe144df95b6d1d5b707
@@ -2387,4 +2387,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 15282ae084b3814ee1b4c5f63f42c8438202fa4f
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.15.2
