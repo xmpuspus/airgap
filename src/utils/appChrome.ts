@@ -14,6 +14,7 @@ export function showsOutbox(features: {offlineQueue?: boolean} | undefined): boo
 
 export function howThisWorksDefaults(syncConfigured: boolean): string[] {
   return [
+    'An automated assistant answers, not a person',
     'Encrypted conversations stay on this device',
     syncConfigured
       ? 'Downloads signed record updates when you are online'

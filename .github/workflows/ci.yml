@@ -81,7 +81,7 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
-      - run: ./gradlew testDebugUnitTest --tests '*ProviderHarnessTest'
+      - run: ./gradlew :app:testDebugUnitTest --tests '*ProviderHarnessTest'
         working-directory: android
       - run: ./gradlew assembleDebug
         working-directory: android
@@ -113,7 +113,7 @@ jobs:
         working-directory: ${{ runner.temp }}/support-app
       - run: npx tsc --noEmit && npm run lint && npm test
         working-directory: ${{ runner.temp }}/support-app
-      - run: ./gradlew assembleDebug testDebugUnitTest -PreactNativeArchitectures=x86_64
+      - run: ./gradlew assembleDebug :app:testDebugUnitTest -PreactNativeArchitectures=x86_64
         working-directory: ${{ runner.temp }}/support-app/android
 
   ios:
@@ -130,6 +130,11 @@ jobs:
       - run: npm run providers:swift:test
       - run: bundle exec pod install
         working-directory: ios
+      # Lets a maintainer without a Mac commit the lock file after an upgrade.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: podfile-lock
+          path: ios/Podfile.lock
       - run: >-
           xcodebuild -workspace ios/Airgap.xcworkspace -scheme Airgap
           -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
