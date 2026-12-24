@@ -537,7 +537,7 @@ test('after a gateway error, the answer does not ask for a second try, and the o
   assert.equal((await airgap.sendOutbox()).length, 1);
   assert.deepEqual(
     airgap.outbox().map(({status}) => status),
-    ['failed'],
+    ['waiting'],
   );
 });
 

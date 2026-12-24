@@ -103,6 +103,7 @@ const airgap = createAirgap({
 | Returns a text                                               | Leaves the outbox. `sendOutbox()` returns it |
 | Throws a `TypeError`, as `fetch` does without a connection   | Waits for the next `sendOutbox()`            |
 | Throws an error with the name `AbortError` or `TimeoutError` | Waits for the next `sendOutbox()`            |
+| Throws an error with the name `LostReplyError`               | Waits, and the outbox sends the next request |
 | Takes longer than `sendTimeoutMs` (15 seconds)               | Waits for the next `sendOutbox()`            |
 | Throws any other error                                       | Stays as `failed`, until `retry` or `remove` |
 

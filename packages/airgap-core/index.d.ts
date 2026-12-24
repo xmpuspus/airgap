@@ -55,8 +55,9 @@ export interface AirgapOptions {
   actions?: AirgapAction[];
   /**
    * Runs an action on your backend and returns the text to show. A blank text counts as a refusal.
-   * An error with the name `TypeError`, `AbortError` or `TimeoutError` means that no answer came, so
-   * a request from the outbox waits for the next `sendOutbox()`. Any other error means a refusal.
+   * An error with the name `TypeError`, `AbortError`, `TimeoutError` or `LostReplyError` means that no
+   * answer came, so a request from the outbox waits for the next `sendOutbox()`. After a
+   * `LostReplyError`, the outbox still sends the next request. Any other error means a refusal.
    */
   send?(request: AirgapRequest): Promise<string>;
   /** How long to wait for `send`, in milliseconds. The default is 15000. */

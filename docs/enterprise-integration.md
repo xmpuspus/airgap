@@ -66,8 +66,8 @@ a failure. It waits 15 seconds for each call, from the access token to the end o
 answer has its own limit of 30 seconds, which starts after the access token.
 
 After HTTP 502, 504, or 524, the app does not know if the service did the work. If the request changes
-something, the app tells the person so. In the outbox, the request gets the status `failed`. A tap on
-**Retry** sends it again with the same `Idempotency-Key`.
+something, the app tells the person so. A request in the outbox waits, and the app sends the next one.
+It sends the first one again later with the same `Idempotency-Key`.
 
 The reference server in [`server/`](../server/) handles only the sync, model, telemetry, and
 health routes. Add account and action routes in an operator-owned service or replace

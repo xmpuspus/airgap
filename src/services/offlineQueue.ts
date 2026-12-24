@@ -18,9 +18,11 @@ export function unfinishedRequestReply(): string {
   );
 }
 
-// The errors of fetch() when no answer comes in time, or when the connection drops. The
-// server can still have the request. In the outbox, the request ID lets it drop the repeat.
-const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError']);
+// A gateway answered, but it lost the reply of the server.
+const LOST_REPLY = 'LostReplyError';
+// The other three are the errors of fetch() when no answer comes in time, or when the connection
+// drops. The server can still have the request. In the outbox, the request ID lets it drop the repeat.
+const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError', LOST_REPLY]);
 
 export function unsureRequestReply(): string {
   return interpolate(
@@ -31,10 +33,8 @@ export function unsureRequestReply(): string {
 
 /** A second try of a change that is already with the service can do it twice. */
 export function failedRequestReply(error: unknown, isChange: boolean): string {
-  // A gateway error is not in NO_ANSWER. A request that causes one each time would hold up the outbox.
-  const name = error instanceof Error ? error.name : '';
-  const unsure = NO_ANSWER.has(name) || name === 'LostReplyError';
-  return isChange && unsure ? unsureRequestReply() : unfinishedRequestReply();
+  const unsure = isChange && error instanceof Error && NO_ANSWER.has(error.name);
+  return unsure ? unsureRequestReply() : unfinishedRequestReply();
 }
 
 export function accountActionReply(): string {
@@ -209,10 +209,13 @@ class OfflineQueueService {
   private async sendWaiting(): Promise<SentRequest[]> {
     const maxRetries = config.queue?.maxRetries ?? 3;
     const results: SentRequest[] = [];
+    const tried = new Set<string>();
 
     // The connection can drop between two requests. The rest then waits.
     while (connectivityService.isOnline()) {
-      const next = this.getQueue().find(a => a.status === 'pending' && a.retryCount < maxRetries);
+      const next = this.getQueue().find(
+        a => a.status === 'pending' && a.retryCount < maxRetries && !tried.has(a.id),
+      );
       if (!next) break;
       const action = {...next};
       this.update(action.id, {status: 'processing'});
@@ -228,10 +231,14 @@ class OfflineQueueService {
         };
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        if (NO_ANSWER.has((error as Error | null)?.name ?? '')) {
-          logger.warn('offlineQueue', 'no answer, the outbox waits', {errorMessage});
+        const errorName = (error as Error | null)?.name ?? '';
+        if (NO_ANSWER.has(errorName)) {
+          logger.warn('offlineQueue', 'no answer, the request waits', {errorMessage});
           this.update(action.id, {status: 'pending'});
-          break;
+          if (errorName !== LOST_REPLY) break;
+          // One request can crash the server each time. The next one must not wait for it.
+          tried.add(action.id);
+          continue;
         }
         const retryCount = action.retryCount + 1;
         logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
