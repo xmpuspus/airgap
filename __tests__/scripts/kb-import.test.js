@@ -114,13 +114,41 @@ describe('kb:import', () => {
     expect(run(a, b).status).toBe(0);
     expect(load('faq.json').map(doc => doc.content)).toEqual(['Shop a.', 'Shop b.']);
     expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+
+    // A new version of one of them leaves the other one alone.
+    write('a/faq.md', '# Refunds\n\nShop a, new.\n');
+    expect(run(a).status).toBe(0);
+    expect(
+      load('faq.json')
+        .map(doc => doc.content)
+        .sort(),
+    ).toEqual(['Shop a, new.', 'Shop b.']);
+    expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+  });
+
+  test('a CSV row keeps its ID, in either order', () => {
+    const page = write('faq.md', '# Refunds\n\nFrom the page.\n');
+    const csv = write(
+      'rows.csv',
+      `${HEADER}\nfaq-refunds,faq,Refunds,From row 1,refunds,\nfaq-refunds-2,faq,Refunds,From row 2,refunds,\n`,
+    );
+    for (const order of [
+      [page, csv],
+      [csv, page],
+    ]) {
+      expect(run(...order).status).toBe(0);
+      const byId = Object.fromEntries(load('faq.json').map(doc => [doc.id, doc.content]));
+      expect(Object.keys(byId)).toHaveLength(3);
+      expect(byId['faq-refunds']).toBe('From row 1');
+      expect(byId['faq-refunds-2']).toBe('From row 2');
+    }
   });
 
   test('a page keeps its records apart from another page with the same name', () => {
     const old = {
       ...{id: 'faq-refunds', category: 'faq', title: 'Refunds', content: 'Shop A: 30 days.'},
       ...{keywords: ['refunds'], tags: []},
-      metadata: {source: 'https://a.example/faq', imported: true},
+      metadata: {source: 'https://a.example/faq', imported: 'https://a.example/faq'},
     };
     fs.writeFileSync(path.join(knowledge, 'faq.json'), JSON.stringify([old]));
     const file = write('faq.md', '# Refunds\n\nShop B: 7 days.\n');
@@ -201,11 +229,13 @@ describe('kb:import', () => {
     expect(load('returns.json')[0]).toMatchObject({
       title: 'Returns',
       content: 'Return an item within 30 days.',
-      metadata: {source: 'returns.md', imported: true},
+      // The mark must not hold the folder, because the app ships it.
+      metadata: {source: 'returns.md', imported: expect.stringMatching(/^[0-9a-f]{12}$/)},
     });
     const [delivery] = load('help.json');
     expect(delivery.title).toBe('Delivery fee');
     expect(delivery.content).toBe('Delivery costs ₱50 & takes 2 days.');
+    expect(delivery.metadata.imported).toMatch(/^[0-9a-f]{12}$/);
     expect(manifest()).toContain("import returns from './returns.json';");
   });
 
@@ -214,6 +244,8 @@ describe('kb:import', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('.docx');
     expect(result.stderr).toContain('PDF');
+    // A person reads this, so it is one message and not a stack trace.
+    expect(result.stderr).not.toMatch(/^\s+at /m);
   });
 
   test('refuses a plain http address', () => {
@@ -221,6 +253,25 @@ describe('kb:import', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('https');
   });
+});
+
+test('generate-manifest writes the file list that this repository has', () => {
+  const root = path.join(__dirname, '../..');
+  const app = path.join(dir, 'app');
+  fs.cpSync(path.join(root, 'scripts/lib'), path.join(app, 'scripts/lib'), {recursive: true});
+  fs.copyFileSync(
+    path.join(root, 'scripts/generate-manifest.js'),
+    path.join(app, 'scripts/generate-manifest.js'),
+  );
+  fs.cpSync(path.join(root, 'src/knowledge'), path.join(app, 'src/knowledge'), {recursive: true});
+  const list = path.join(app, 'src/knowledge/manifest.ts');
+  const committed = fs.readFileSync(list, 'utf8');
+  fs.rmSync(list);
+  const result = spawnSync(process.execPath, [path.join(app, 'scripts/generate-manifest.js')], {
+    encoding: 'utf8',
+  });
+  expect(result.stderr).toBe('');
+  expect(fs.readFileSync(list, 'utf8')).toBe(committed);
 });
 
 describe('markdownToDocs', () => {

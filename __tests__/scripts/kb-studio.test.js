@@ -55,6 +55,7 @@ test('replaces the sample documents of this app with a Markdown file', async () 
     ['stop (Enter)?', 'r'],
   ]);
   expect(output).toContain('Library hours: Fines');
+  expect(output).toContain('Saved 2 record(s) to');
   expect(code).toBe(0);
   const files = fs.readdirSync(path.join(app, 'src/knowledge')).sort();
   expect(files).toEqual(['index.ts', 'library.json', 'manifest.ts']);
@@ -88,6 +89,28 @@ test('an empty document changes no file', async () => {
   expect(code).toBe(1);
   expect(output).toContain('No text found');
   expect(fs.readdirSync(path.join(app, 'src/knowledge'))).toEqual(before);
+});
+
+test('saves to a template and runs only the questions of that template', async () => {
+  for (const name of ['airline', 'banking']) {
+    fs.mkdirSync(path.join(app, 'examples', name), {recursive: true});
+    fs.writeFileSync(path.join(app, 'examples', name, 'airgap.config.json'), '{}');
+  }
+  fs.mkdirSync(path.join(app, '__tests__'));
+  fs.writeFileSync(
+    path.join(app, '__tests__/run-industry-tests.mjs'),
+    "import fs from 'node:fs';\nfs.writeFileSync('ran.json', JSON.stringify(process.argv.slice(2)));\n",
+  );
+  const {code} = await talk([
+    ['https address:', 'library.md'],
+    ['(blank to skip):', ''],
+    ['press Enter for 1:', '3'],
+    ['journey suite? [Y/n]', ''],
+  ]);
+  expect(code).toBe(0);
+  expect(fs.readdirSync(path.join(app, 'examples/banking/knowledge'))).toEqual(['library.json']);
+  const ran = JSON.parse(fs.readFileSync(path.join(app, 'ran.json'), 'utf8'));
+  expect(ran).toEqual(['--industry', 'banking']);
 });
 
 test('changes no file when the person stops', async () => {

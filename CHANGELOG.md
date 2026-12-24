@@ -173,6 +173,11 @@ minor releases.
   `docs/readiness.md`.
 - `npm run kb:import` and KB Studio add records to a file that is there. Before, an import could overwrite
   it, or save the same record ID twice, and the app then did not start.
+- The app sends its saved requests when the connection is back, and adds the reply to the chat. Before, it
+  said that it would, but only the Retry button sent them.
+- The outbox keeps a request that arrives while it sends another one. Before, the app lost it. A person can
+  now also remove a request that waits.
+- The first screen scrolls below the status bar on Android 15.
 - An Android build after an edit to `airgap.config.json` or a knowledge file holds the new content.
   Gradle did not watch these files, so a second build kept the old content.
 - An app from `create-airgap-bot` builds for Android and iOS. The package left out the Android debug key,

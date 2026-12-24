@@ -80,7 +80,7 @@
     "id": "payment-sm-bills",
     "category": "payment",
     "title": "Pay at SM Bills Payment",
-    "content": "Pay your ACME bill at SM Bills Payment counters located inside SM Supermalls, SM Hypermarkets, and SaveMore stores. Go to the SM Bills Payment counter (usually near the customer service area or business center). Fill out a ACME payment form with your account number and amount. Pay in cash. Receive a machine-validated receipt. Payment reflects within 1-2 business days. Available at all SM retail locations nationwide during mall hours. A PHP 15 service fee applies per transaction. Maximum single transaction amount is PHP 50,000.",
+    "content": "Pay your ACME bill at SM Bills Payment counters located inside SM Supermalls, SM Hypermarkets, and SaveMore stores. Go to the SM Bills Payment counter (usually near the customer service area or business center). Fill out an ACME payment form with your account number and amount. Pay in cash. Receive a machine-validated receipt. Payment reflects within 1-2 business days. Available at all SM retail locations nationwide during mall hours. A PHP 15 service fee applies per transaction. Maximum single transaction amount is PHP 50,000.",
     "keywords": [
       "SM Bills Payment",
       "SM mall",

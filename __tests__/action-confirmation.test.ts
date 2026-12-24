@@ -256,6 +256,7 @@ describe('a message that is not a request', () => {
     'how do I check my balance',
     'how do I check my data usage',
     'What is my balance and tell me how to check it myself?',
+    'My balance and how does checking it work?',
   ])('answers the how-to question %j from a record', async question => {
     const response = await processMessage(question);
     expect(mockCalls).toEqual([]);

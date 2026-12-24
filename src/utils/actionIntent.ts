@@ -20,7 +20,7 @@ const REQUEST_START =
 const PROCEDURE =
   /\b(?:how (?:do|can|should|would|to|does|long)|where (?:do|can|to)|when (?:do|can|will|does)|which|why|steps? (?:to|for)|way to|tell me how|what happens|what causes|do i (?:need|have) to|should i|can (?:a|an|the)|paano|pano|bakit|saan)\b/;
 
-const HOW_TO = /\b(?:how (?:do|can|should|to)|steps? (?:to|for)|paano|pano)\b/;
+const HOW_TO = /\b(?:how (?:do|does|can|should|to)|steps? (?:to|for)|paano|pano)\b/;
 
 // A message that opens as a question asks about an action. "Will you call me
 // back" is a request, so "will you" is not in the list.

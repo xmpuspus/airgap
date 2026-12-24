@@ -208,12 +208,12 @@ $('composer').addEventListener('submit', event => {
 
 $('template').addEventListener('change', async () => {
   if ($('template').value === OWN_TEXT) {
+    choice += 1;
     $('own-form').requestSubmit();
     return;
   }
   try {
-    await openTemplate($('template').value);
-    $('own-status').textContent = '';
+    if (await openTemplate($('template').value)) $('own-status').textContent = '';
   } catch (error) {
     $('chat-note').textContent = error.message;
   }

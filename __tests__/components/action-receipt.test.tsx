@@ -1,4 +1,42 @@
-import {getActionReceiptView} from '../../src/components/chat/ActionReceipt';
+import React from 'react';
+import {act, create, type ReactTestRenderer} from 'react-test-renderer';
+import {ActionReceipt, getActionReceiptView} from '../../src/components/chat/ActionReceipt';
+import type {QueueRecord} from '../../src/services/actionQueueTypes';
+
+const waiting: QueueRecord = {
+  id: 'queue-9',
+  type: 'tool_call',
+  toolName: 'createTicket',
+  query: 'Create a ticket',
+  createdAt: 1,
+  status: 'pending',
+  retryCount: 0,
+  chatMessageId: 'chat-9',
+};
+
+function buttons(props: React.ComponentProps<typeof ActionReceipt>) {
+  let tree: ReactTestRenderer;
+  act(() => {
+    tree = create(<ActionReceipt {...props} />);
+  });
+  const found = tree!.root.findAll(node => typeof node.props.onPress === 'function');
+  return new Map(found.map(node => [node.props.accessibilityLabel, node.props.onPress]));
+}
+
+test('a person can remove a request that still waits', () => {
+  const onRemove = jest.fn();
+  const shown = buttons({record: waiting, onRemove});
+  expect([...shown.keys()]).toEqual(['Remove action']);
+  shown.get('Remove action')();
+  expect(onRemove).toHaveBeenCalledWith('queue-9');
+  // A failed request also offers a second try.
+  const failed = buttons({record: {...waiting, status: 'failed'}, onRemove});
+  expect([...failed.keys()]).toEqual(['Retry action', 'Remove action']);
+});
+
+test('a request that is on its way has no button', () => {
+  expect(buttons({record: {...waiting, status: 'processing'}, onRemove: jest.fn()}).size).toBe(0);
+});
 
 test('shows a failed action with retry and remove controls', () => {
   expect(

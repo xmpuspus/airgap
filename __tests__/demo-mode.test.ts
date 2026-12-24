@@ -373,7 +373,10 @@ describe('government-services answers', () => {
     config.llm = previous.llm;
     offlineQueue.enqueue('account_action', 'Update my account', 'authored-request');
     config.llm = government.llm;
+    const {connectivityService} = require('../src/services/connectivityService');
+    connectivityService.isOnline.mockReturnValue(true);
     const results = await offlineQueue.processQueue();
+    connectivityService.isOnline.mockReturnValue(false);
     expect(results).toHaveLength(1);
     expect(results[0].response).toBe('');
     expect(results[0].action).toMatchObject({
