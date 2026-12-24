@@ -49,7 +49,9 @@ describe('configured action path', () => {
   it('sends an action without a dedicated method to executeAction when online', async () => {
     setOnline(true);
 
-    const response = await processMessage(PROMPT);
+    await processMessage(PROMPT);
+    expect(mockBackend.executeAction).not.toHaveBeenCalled();
+    const response = await processMessage('yes');
 
     expect(mockBackend.executeAction).toHaveBeenCalledWith(
       'prescription_refill',
@@ -61,7 +63,8 @@ describe('configured action path', () => {
 
   it('replays a queued action through the backend instead of a fixed success text', async () => {
     setOnline(false);
-    const queued = await processMessage(PROMPT);
+    await processMessage(PROMPT);
+    const queued = await processMessage('yes');
     expect(queued.source).toBe('queue');
     setOnline(true);
 

@@ -73,6 +73,7 @@
   "actions": [
     {
       "id": "balance_check",
+      "stateChanging": false,
       "label": "Check account balance",
       "keywords": [
         "my balance",
@@ -90,6 +91,9 @@
       "label": "Block lost/stolen card",
       "keywords": [
         "lost card",
+        "lost my card",
+        "stole my",
+        "lock my card",
         "stolen card",
         "block my card",
         "freeze my card",

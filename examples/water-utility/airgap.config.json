@@ -87,6 +87,7 @@
   "actions": [
     {
       "id": "balance_check",
+      "stateChanging": false,
       "label": "Check account balance",
       "keywords": [
         "my bill",

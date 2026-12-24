@@ -63,6 +63,7 @@
   "actions": [
     {
       "id": "flight_status",
+      "stateChanging": false,
       "label": "Check flight status",
       "keywords": ["my flight", "flight status", "is my flight on time", "flight delayed"],
       "requiresOnline": true,

@@ -215,6 +215,8 @@ export interface ActionItem {
   label: string;
   keywords: string[];
   requiresOnline: boolean;
+  /** False for a lookup that only reads. Any other action asks the person first. */
+  stateChanging?: boolean;
   category?: string;
   mockResponse?: string;
 }

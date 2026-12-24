@@ -3,7 +3,6 @@ import {routeGeneration, generationAvailable, getMode} from './llmRouter';
 import {ensureSourceLine} from '../utils/sourceLine';
 import {InferenceProviderError} from './inference/providerResolver';
 import type {MessageAudit} from '../types/chat';
-import type {KBDocument} from '../types/knowledge';
 import {
   accountActionReply,
   offlineQueue,
@@ -51,7 +50,8 @@ import {
   validateAnswer,
   refusalFor,
 } from './safetyLayer';
-import {findToolForQuery, executeTool, formatToolResultForLLM} from './tools';
+import {changesSomething, isNo, isYes} from '../utils/actionIntent';
+import {findToolForQuery, executeTool, type ToolDefinition} from './tools';
 import {getDegradedModePrefix, getStalenessInfo} from './syncService';
 import {recordTurn} from './telemetry';
 import {
@@ -154,6 +154,7 @@ export function clearConversationHistory(): void {
   ensureHistoryLoaded();
   conversationHistory = [];
   lastRecordAnswer = null;
+  pendingRequest = null;
   publicSession = {};
   conversationStore.clear();
 }
@@ -173,12 +174,112 @@ export async function processMessage(
   return finalizeResponse(userText, response);
 }
 
+interface ActionRequest {
+  query: string;
+  label: string;
+  tool?: ToolDefinition;
+  actionType?: string;
+}
+
+// The request that waits for a yes. It stays in memory only, so a restart
+// drops it and a later "yes" cannot send an old request.
+let pendingRequest: ActionRequest | null = null;
+
+function findActionRequest(text: string): ActionRequest | null {
+  const tool = findToolForQuery(text);
+  if (tool) return {query: text, label: tool.description, tool};
+  const actionType = requiresOnline(text) ? getOnlineActionType(text) : null;
+  if (!actionType) return null;
+  const label = actions.find(a => a.id === actionType)?.label ?? actionType;
+  return {query: text, label, actionType};
+}
+
+function needsConfirmation({tool, actionType}: ActionRequest): boolean {
+  if (tool) return tool.stateChanging === true;
+  // An account action only names the hotline and sends nothing.
+  if (actionType === 'account_action') return false;
+  return changesSomething(actions.find(a => a.id === actionType));
+}
+
+function confirmationPrompt({label, query}: ActionRequest): string {
+  return `Do you want me to send this request?\n\n**${label}**\n"${query}"\n\nI will send it only if you say yes.`;
+}
+
+// Runs a lookup, or a request that the person confirmed. The backend writes
+// the summary, so the amounts and dates in it reach the screen unchanged.
+async function runActionRequest(
+  {tool, actionType, query, label}: ActionRequest,
+  userText: string,
+  hooks: ProcessMessageHooks,
+): Promise<OrchestratorResponse> {
+  const answer = (response: OrchestratorResponse): OrchestratorResponse => {
+    addToHistory('user', userText);
+    addToHistory('bot', response.text);
+    return response;
+  };
+
+  if (tool) {
+    hooks.onToolStart?.(tool.name);
+    const toolStart = Date.now();
+    const result = await executeTool(tool, query);
+    recordToolLatency(Date.now() - toolStart);
+    recordToolCallResult(result.ok);
+    hooks.onToolEnd?.(tool.name, result.ok);
+
+    if (result.queuedActionId) {
+      return answer({
+        text: queuedReply(label),
+        source: 'queue',
+        queuedActionId: result.queuedActionId,
+        audit: {kbDocIds: [], confidence: 1, toolName: tool.name},
+      });
+    }
+    if (!result.ok) {
+      return answer({
+        text: result.summary ?? unfinishedRequestReply(),
+        source: 'refusal',
+        audit: {
+          kbDocIds: [],
+          confidence: 0,
+          toolName: tool.name,
+          refusalReason: 'ungrounded_answer',
+        },
+      });
+    }
+    return answer({
+      text: result.summary ?? 'Done.',
+      source: 'tool',
+      audit: {kbDocIds: [`tool:${tool.name}`], confidence: 1, toolName: tool.name},
+    });
+  }
+
+  // An account change needs an identity check that the outbox cannot do, so
+  // it gets its answer at once instead of a place in the queue.
+  if (actionType === 'account_action') {
+    return answer({text: accountActionReply(), source: 'system'});
+  }
+  if (!connectivityService.isOnline()) {
+    const action = offlineQueue.enqueue(actionType!, query, '');
+    return answer({text: queuedReply(label), source: 'queue', queuedActionId: action.id});
+  }
+  try {
+    const {summary} = await runBackendAction(actionType!, query);
+    return answer({text: summary, source: 'system'});
+  } catch (err) {
+    logger.warn('orchestrator', 'Online action failed', {actionType, err: String(err)});
+    return answer({text: unfinishedRequestReply(), source: 'system'});
+  }
+}
+
 async function processMessageInner(
   userText: string,
   hooks: ProcessMessageHooks,
 ): Promise<OrchestratorResponse> {
   const onToken = hooks.onToken;
   const text = userText.trim();
+  // The next message settles a waiting request. Anything but a yes drops it.
+  const waiting = pendingRequest;
+  pendingRequest = null;
 
   // Configured safety applies before every domain's retrieval or provider.
   const block = checkBlocklist(text);
@@ -297,6 +398,14 @@ async function processMessageInner(
     };
   }
 
+  if (waiting && isYes(text)) return runActionRequest(waiting, text, hooks);
+  if (waiting && isNo(text)) {
+    const response = 'I did not send it. You can ask me something else.';
+    addToHistory('user', text);
+    addToHistory('bot', response);
+    return {text: response, source: 'system'};
+  }
+
   // A greeting as the first message gets a welcome and quick replies, not a search.
   if (isGreeting(text) && conversationHistory.length === 0) {
     const response =
@@ -335,169 +444,29 @@ async function processMessageInner(
     return {text: response, source: 'system'};
   }
 
-  // Configured tools match by keyword and run against the backend. Their
-  // structured result grounds the model when one is available, or the tool
-  // summary answers directly. A query that no tool matches goes on to the
-  // action switch below.
-  const tool = findToolForQuery(text);
-  if (tool) {
-    hooks.onToolStart?.(tool.name);
-    const toolStart = Date.now();
-    const result = await executeTool(tool, text);
-    recordToolLatency(Date.now() - toolStart);
-    recordToolCallResult(result.ok);
-    hooks.onToolEnd?.(tool.name, result.ok);
-
-    if (result.queuedActionId) {
-      const actionLabel = tool.description;
-      const response = queuedReply(actionLabel);
-      addToHistory('user', text);
-      addToHistory('bot', response);
-      return {
-        text: response,
-        source: 'queue',
-        queuedActionId: result.queuedActionId,
-        audit: {kbDocIds: [], confidence: 1, toolName: tool.name},
-      };
-    }
-
-    if (!result.ok) {
-      const response = result.summary ?? refusalFor('ungrounded_answer');
-      addToHistory('user', text);
-      addToHistory('bot', response);
-      return {
-        text: response,
-        source: 'refusal',
-        audit: {
-          kbDocIds: [],
-          confidence: 0,
-          toolName: tool.name,
-          refusalReason: 'ungrounded_answer',
-        },
-      };
-    }
-
-    // Success path: run the LLM over the structured tool result as
-    // grounding. The router picks local, cloud, or demo formatter based
-    // on config.llm.mode. If no path is available, fall through to the
-    // raw summary.
-    if (await generationAvailable()) {
-      try {
-        const systemPrompt = getSystemPrompt();
-        // One pseudo-record carries the tool result into the prompt and the
-        // grounding check, so the model and the check see the same facts.
-        const toolDocs: KBDocument[] = [
-          {
-            id: `tool:${tool.name}`,
-            category: 'faq',
-            title: `Tool result: ${tool.description}`,
-            content: formatToolResultForLLM(result),
-            keywords: [],
-            tags: [],
-            metadata: {},
-          },
-        ];
-        const userMessage = buildUserMessage(text, toolDocs, conversationHistory, {
-          contextChars: recordContextChars(),
-        });
-        // Stream only text that the grounding check has already passed.
-        const gate = createGroundedTokenGate(toolDocs, onToken, {question: text});
-        const llmStart = Date.now();
-        const {
-          text: generated,
-          providerId,
-          modelIdentity,
-        } = await routeGeneration(systemPrompt, userMessage, gate.onToken);
-        recordLlmLatency(Date.now() - llmStart);
-
-        // Safety: validate the generated answer against the tool grounding.
-        // Use the pseudo-doc so unsourced-amount checks see the backend data.
-        const verdict = validateAnswer(generated, toolDocs, {question: text});
-        if (!verdict.allow || gate.halted) {
-          const refusalText = verdict.refusalText ?? refusalFor('ungrounded_answer');
-          addToHistory('user', text);
-          addToHistory('bot', refusalText);
-          return {
-            text: refusalText,
-            source: 'refusal',
-            audit: {
-              kbDocIds: [`tool:${tool.name}`],
-              confidence: verdict.confidence,
-              toolName: tool.name,
-              refusalReason: verdict.reason,
-              groundingIssues: verdict.issues,
-              providerId,
-              modelIdentity,
-            },
-          };
-        }
-
-        addToHistory('user', text);
-        addToHistory('bot', generated);
-        return {
-          text: generated,
-          source: 'tool',
-          audit: {
-            kbDocIds: [`tool:${tool.name}`],
-            confidence: verdict.confidence,
-            toolName: tool.name,
-            providerId,
-            modelIdentity,
-          },
-        };
-      } catch (err) {
-        logger.warn('orchestrator', 'Tool+LLM synthesis failed, returning raw summary', {
-          err: String(err),
-        });
-      }
-    }
-
-    // LLM unavailable: return the tool's pre-formatted summary directly.
-    const response = result.summary ?? 'Done.';
+  // Configured tools and actions match by keyword. Code picks them, never a
+  // model, and one that changes something waits for a yes.
+  const request = findActionRequest(text);
+  if (request) {
+    if (!needsConfirmation(request)) return runActionRequest(request, text, hooks);
+    pendingRequest = request;
+    const response = confirmationPrompt(request);
     addToHistory('user', text);
     addToHistory('bot', response);
     return {
       text: response,
-      source: 'tool',
-      audit: {kbDocIds: [], confidence: 1, toolName: tool.name},
+      source: 'system',
+      suggestedReplies: [
+        {title: 'Yes, send it', value: 'Yes, send it'},
+        {title: 'No', value: 'No, do not send it'},
+      ],
+      audit: {
+        kbDocIds: [],
+        confidence: 1,
+        toolName: request.tool?.name,
+        responseReason: 'awaiting_confirmation',
+      },
     };
-  }
-
-  // A config that defines actions but no tools still works through this path.
-  if (requiresOnline(text)) {
-    const actionType = getOnlineActionType(text);
-
-    // An account change needs an identity check that the outbox cannot do, so
-    // it gets its answer at once instead of a place in the queue.
-    if (actionType === 'account_action') {
-      const response = accountActionReply();
-      addToHistory('user', text);
-      addToHistory('bot', response);
-      return {text: response, source: 'system'};
-    }
-
-    if (actionType && !connectivityService.isOnline()) {
-      const action = offlineQueue.enqueue(actionType, text, '');
-      const actionLabel = actions.find(a => a.id === actionType)?.label ?? actionType;
-      const response = queuedReply(actionLabel);
-      addToHistory('user', text);
-      addToHistory('bot', response);
-      return {text: response, source: 'queue', queuedActionId: action.id};
-    }
-
-    if (actionType) {
-      let response: string;
-      try {
-        response = (await runBackendAction(actionType, text)).summary;
-      } catch (err) {
-        logger.warn('orchestrator', 'Online action failed', {actionType, err: String(err)});
-        response = unfinishedRequestReply();
-      }
-
-      addToHistory('user', text);
-      addToHistory('bot', response);
-      return {text: response, source: 'system'};
-    }
   }
 
   // A follow-up gets the earlier topic added, so the search can find the record.

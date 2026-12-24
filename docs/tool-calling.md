@@ -1,21 +1,36 @@
 # Deterministic tools and customer actions
 
 Airgap chooses backend tools with fixed keyword rules. A model does not emit a tool name,
-tool input, or authorization decision. This keeps account actions separate from answer wording and
-makes the action path testable without a model.
+tool input, or authorization decision, and it does not word the result. This keeps account actions
+separate from answer wording and makes the action path testable without a model.
 
 ## Tool choice happens before generation
 
 `processMessage()` follows this order.
 
 1. Check the safety blocklist.
-2. Match the first listed whole-word tool keyword.
-3. Run the known backend method, queue it if policy permits, or fail closed.
-4. Pass a successful structured result to the active answer provider for wording.
-5. Check sourced amounts, dates, and names before display.
+2. Find the first tool whose keyword the message asks for.
+3. If the tool changes something, show the request and wait for a yes.
+4. Run the known backend method, queue it if policy permits, or fail closed.
+5. Show the summary that the backend result gives.
 
-If no answer provider is ready, Airgap displays the tool's prepared summary. It does not lose the
-backend result because a model is absent.
+## A question or a "don't" does not start an action
+
+[`src/utils/actionIntent.ts`](../src/utils/actionIntent.ts) reads the clause around the keyword.
+
+| Message                                               | Result                                 |
+| ----------------------------------------------------- | -------------------------------------- |
+| `change my plan to 999`                               | Asks for a yes, then sends             |
+| `what is the fee to change my plan`                   | Answers from the documents             |
+| `don't file a complaint yet, what is the refund rule` | Answers from the documents             |
+| `what is my balance`                                  | Runs the lookup, because it only reads |
+| `how do I check my balance`                           | Answers from the documents             |
+
+Any reply other than a yes drops the waiting request. So does a cleared conversation or a restart.
+The outbox stores the words of the request, not the word "yes".
+
+The rules cover English and common Filipino phrases. They do not understand meaning, so a rare
+phrasing can still ask for a yes when the person did not want the action. It cannot send one.
 
 ## Tool definition
 
@@ -61,12 +76,12 @@ operator service and adds an idempotency key when the outbox supplies one.
 
 ## Offline behavior
 
-| State                                   | Result                                             |
-| --------------------------------------- | -------------------------------------------------- |
-| Read-only tool while online             | Call backend and display the result                |
-| State-changing, queue eligible, offline | Store in encrypted outbox and show a receipt       |
-| Tool marked not queue eligible, offline | Show a network-needed failure                      |
-| Backend call fails                      | Show a retry or hotline response without fake data |
+| State                                   | Result                                                |
+| --------------------------------------- | ----------------------------------------------------- |
+| Read-only tool while online             | Call backend and display the result                   |
+| State-changing, queue eligible, offline | After a yes, store in encrypted outbox with a receipt |
+| Tool marked not queue eligible, offline | Show a network-needed failure                         |
+| Backend call fails                      | Show a retry or hotline response without fake data    |
 
 Queue eligibility is an operator safety decision. Do not queue work whose price, consent,
 identity, or urgency can change while the device is offline.

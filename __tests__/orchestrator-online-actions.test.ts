@@ -88,7 +88,8 @@ describe('online actions', () => {
   it('says the request did not complete for an action it has no handler for', async () => {
     mockActionType = 'pigeon_post';
 
-    const response = await processMessage(PROMPT);
+    await processMessage(PROMPT);
+    const response = await processMessage('yes');
 
     expect(response.text).toContain('I could not complete that request');
     expect(response.text).not.toContain('Let me look into that');

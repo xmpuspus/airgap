@@ -105,6 +105,7 @@
     },
     {
       "id": "premium_inquiry",
+      "stateChanging": false,
       "label": "Check premium or billing",
       "keywords": [
         "my premium",

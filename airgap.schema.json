@@ -502,11 +502,16 @@
             "items": {
               "type": "string"
             },
-            "description": "Substring patterns that trigger this action"
+            "description": "Whole-word phrases that name this action. A question about the action, or a negation, does not start it."
           },
           "requiresOnline": {
             "type": "boolean",
             "description": "If true, action is queued when offline"
+          },
+          "stateChanging": {
+            "type": "boolean",
+            "default": true,
+            "description": "Set false for a lookup that only reads. The app asks the person before it sends any other action."
           },
           "category": {
             "type": "string",

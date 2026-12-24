@@ -109,6 +109,7 @@
   "actions": [
     {
       "id": "balance_check",
+      "stateChanging": false,
       "label": "Check account balance",
       "keywords": [
         "my balance",
@@ -157,6 +158,7 @@
     },
     {
       "id": "outage_check",
+      "stateChanging": false,
       "label": "Check outage status",
       "keywords": ["outage status", "service outage", "outage in my area"],
       "requiresOnline": true,
@@ -168,6 +170,8 @@
       "label": "Account change request",
       "keywords": [
         "cancel my plan",
+        "cancel my subscription",
+        "close my account",
         "disconnect my",
         "deactivate my",
         "terminate my",
@@ -310,7 +314,10 @@
         "my data usage",
         "check my usage",
         "my account details",
-        "my account info"
+        "my account info",
+        "my remaining data",
+        "how much load",
+        "load ko"
       ],
       "offlineQueueEligible": true,
       "stateChanging": false,
@@ -320,7 +327,13 @@
     {
       "name": "reportOutage",
       "description": "Check for a service outage in your area",
-      "keywords": ["outage status", "service outage", "outage in my area"],
+      "keywords": [
+        "outage status",
+        "service outage",
+        "outage in my area",
+        "network down",
+        "may outage"
+      ],
       "offlineQueueEligible": true,
       "stateChanging": false,
       "vertical": "telco",
@@ -334,7 +347,9 @@
         "create ticket",
         "file a complaint",
         "file complaint",
-        "support ticket"
+        "support ticket",
+        "open a ticket",
+        "to complain about"
       ],
       "offlineQueueEligible": true,
       "stateChanging": true,
@@ -352,6 +367,8 @@
         "change plan to",
         "switch plan to",
         "upgrade plan",
+        "upgrade to plan",
+        "move me to plan",
         "activate plan",
         "activate addon",
         "activate add-on"

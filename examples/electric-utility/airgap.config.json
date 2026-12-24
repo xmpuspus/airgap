@@ -87,6 +87,7 @@
   "actions": [
     {
       "id": "balance_check",
+      "stateChanging": false,
       "label": "Check account balance",
       "keywords": [
         "my bill",
@@ -215,7 +216,15 @@
     {
       "name": "reportOutage",
       "description": "Report a power outage at your address",
-      "keywords": ["power outage", "no power", "report outage", "electricity out"],
+      "keywords": [
+        "power outage",
+        "no power",
+        "report outage",
+        "electricity out",
+        "electricity is out",
+        "electricity is gone",
+        "walang kuryente"
+      ],
       "offlineQueueEligible": true,
       "stateChanging": true,
       "vertical": "electric",
