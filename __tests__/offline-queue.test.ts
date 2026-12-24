@@ -7,11 +7,7 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => ({executeAction: mockExecuteAction}),
 }));
 jest.mock('../src/services/connectivityService', () => ({
-  connectivityService: {
-    isOnline: () => true,
-    checkOnline: async () => true,
-    addListener: () => () => undefined,
-  },
+  connectivityService: {isOnline: () => true},
 }));
 jest.mock('../src/config/loader', () => ({
   config: {queue: {maxRetries: 3}},
@@ -38,6 +34,21 @@ describe('offline action queue', () => {
     expect(result.action.errorCode).toBe('backend_error');
     expect(result.action.retryCount).toBe(1);
   });
+
+  test.each(['TypeError', 'AbortError', 'TimeoutError'])(
+    'a request without an answer (%s) waits, however often it happens',
+    async name => {
+      const {id} = offlineQueue.enqueue('tool_call', 'Create a ticket', 'chat-1', 'create_ticket');
+      mockExecuteAction.mockRejectedValue(Object.assign(new Error('no answer'), {name}));
+      for (let i = 1; i < 5; i++) {
+        expect(await offlineQueue.processQueue()).toEqual([]);
+        expect(mockExecuteAction).toHaveBeenCalledTimes(i);
+        expect(offlineQueue.getQueue()).toMatchObject([{id, status: 'pending', retryCount: 0}]);
+      }
+      mockExecuteAction.mockResolvedValue({message: 'Ticket created'});
+      expect(await offlineQueue.processQueue()).toHaveLength(1);
+    },
+  );
 
   describe('while the first request is on its way', () => {
     let answer: (result: {message: string}) => void;

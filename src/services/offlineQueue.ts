@@ -90,6 +90,10 @@ async function executeQueuedAction(action: QueueRecord): Promise<string> {
   return result.summary;
 }
 
+// The errors of fetch() when no server answers in time. The server can still have
+// the request, and the request ID lets it drop the repeat.
+const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError']);
+
 export interface SentRequest {
   action: QueueRecord;
   /** The reply of the service. Empty when it refused the request. */
@@ -182,11 +186,6 @@ class OfflineQueueService {
       this.update(action.id, {status: 'processing'});
       let outcome: Partial<QueueRecord>;
       let response = '';
-      // The connection can be back before the error of a broken request arrives.
-      let dropped = false;
-      const stopWatching = connectivityService.addListener(online => {
-        if (!online) dropped = true;
-      });
       try {
         response = await executeQueuedAction(action);
         outcome = {
@@ -196,15 +195,12 @@ class OfflineQueueService {
           errorMessage: undefined,
         };
       } catch (error) {
-        // It can also arrive before the event of the lost connection, so ask the phone.
-        const online = await connectivityService.checkOnline();
-        if (dropped || !online) {
-          // Not an answer of the service. The request ID lets the server drop a repeat.
-          this.update(action.id, {status: 'pending'});
-          if (!online) break;
-          continue;
-        }
         const errorMessage = error instanceof Error ? error.message : String(error);
+        if (NO_ANSWER.has((error as Error | null)?.name ?? '')) {
+          logger.warn('offlineQueue', 'no answer, the outbox waits', {errorMessage});
+          this.update(action.id, {status: 'pending'});
+          break;
+        }
         const retryCount = action.retryCount + 1;
         logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
         outcome = {
@@ -214,8 +210,6 @@ class OfflineQueueService {
           errorCode:
             errorMessage === 'no_agency_integration' ? 'no_agency_integration' : 'backend_error',
         };
-      } finally {
-        stopWatching();
       }
       // Outside the try, so a storage fault cannot turn a sent request into a failed one.
       const done = this.update(action.id, outcome);
