@@ -1,5 +1,14 @@
 import React, {useEffect, useRef} from 'react';
-import {View, Text, Image, TouchableOpacity, ScrollView, StyleSheet, Animated} from 'react-native';
+import {
+  Animated,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {DownloadProgress} from '../components/onboarding/DownloadProgress';
@@ -222,10 +231,10 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
     navigation.replace('Chat');
   };
 
-  return (
+  const page = (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.screenContent, {paddingTop: insets.top + SPACING.xl}]}
+      contentContainerStyle={[styles.screenContent, {paddingTop: SPACING.xl}]}
       bounces={false}
       showsVerticalScrollIndicator={false}>
       <View style={styles.bgGradientTop} />
@@ -381,6 +390,15 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
       </Animated.View>
     </ScrollView>
   );
+
+  // Android 15 draws the app under a clear status bar, so the page needs its own.
+  return (
+    <View style={styles.screen}>
+      <StatusBar barStyle="light-content" />
+      <View testID="status-bar-space" style={[styles.statusBar, {height: insets.top}]} />
+      {page}
+    </View>
+  );
 }
 
 export default OnboardingScreen;
@@ -392,6 +410,9 @@ const styles = StyleSheet.create({
   },
   screenContent: {
     flexGrow: 1,
+  },
+  statusBar: {
+    backgroundColor: COLORS.primaryDark,
   },
   bgGradientTop: {
     position: 'absolute',

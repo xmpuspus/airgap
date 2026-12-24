@@ -53,6 +53,12 @@ describe('model manager file checks', () => {
     expect(mockUnlink).toHaveBeenCalledWith('/tmp/airgap-model-test/models/model.gguf');
   });
 
+  test('gives the size in the unit of the download button', async () => {
+    mockExists.mockResolvedValue(true);
+    mockStat.mockResolvedValue({size: 175673856});
+    expect(Math.round(await modelManager.getModelSizeMB())).toBe(176);
+  });
+
   test('a second download request joins the first one', async () => {
     mockExists.mockResolvedValue(false);
     let finish: (result: {statusCode: number}) => void = () => undefined;

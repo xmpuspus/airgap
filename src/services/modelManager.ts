@@ -247,7 +247,8 @@ export class ModelManager {
       return 0;
     }
     const stat = await RNFS.stat(path);
-    return Number(stat.size) / (1024 * 1024);
+    // The configuration and the download button count in millions of bytes too.
+    return Number(stat.size) / 1_000_000;
   }
 
   /**
