@@ -16,7 +16,7 @@ import {getSecureStore} from './secureStorage';
 
 const STORE_KEY = 'search_vectors';
 // Below this many characters, a failure is not about length.
-const SHORTEST_PART = 1000;
+const SHORTEST_PART = 500;
 
 interface SavedVectors {
   model: string;
@@ -97,8 +97,15 @@ class MeaningSearch {
           .replace('{title}', () => record.title)
           .replace('{text}', () => record.content);
         const key = `${fnv1a32(text)}:${text.length}`;
-        current[key] = saved[key] ?? (await this.embedRecord(text));
-        vectors.set(record.id, current[key]);
+        const vector =
+          saved[key] ??
+          (await this.embed(text).catch(err => {
+            if (text.length < SHORTEST_PART) throw err;
+            return null;
+          }));
+        if (vector) current[key] = vector;
+        // A part is not saved, because the fault can be gone at the next start.
+        vectors.set(record.id, vector ?? (await this.embedPart(text)));
       }
       if (this.releases !== started) return false;
       getSecureStore('model-manager').set(
@@ -124,12 +131,13 @@ class MeaningSearch {
 
   // The model refuses a text that is longer than its context. The first part of
   // a long record still says what it is about, so one record cannot stop the rest.
-  private async embedRecord(text: string): Promise<number[]> {
+  private async embedPart(text: string): Promise<number[]> {
+    const part = text.slice(0, Math.ceil(text.length / 2));
     try {
-      return await this.embed(text);
+      return await this.embed(part);
     } catch (err) {
-      if (!this.context || text.length < SHORTEST_PART) throw err;
-      return this.embedRecord(text.slice(0, Math.floor(text.length / 2)));
+      if (!this.context || part.length < SHORTEST_PART) throw err;
+      return this.embedPart(part);
     }
   }
 

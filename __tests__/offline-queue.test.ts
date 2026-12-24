@@ -6,12 +6,16 @@ jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').s
 jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => ({executeAction: mockExecuteAction}),
 }));
+jest.mock('../src/services/connectivityService', () => ({
+  connectivityService: {isOnline: () => true},
+}));
 jest.mock('../src/config/loader', () => ({
   config: {queue: {maxRetries: 3}},
   actions: [],
   interpolate: (value: string) => value,
 }));
 
+import * as uuid from 'uuid';
 import {offlineQueue} from '../src/services/offlineQueue';
 
 describe('offline action queue', () => {
@@ -29,6 +33,56 @@ describe('offline action queue', () => {
     expect(result.action.status).toBe('failed');
     expect(result.action.errorCode).toBe('backend_error');
     expect(result.action.retryCount).toBe(1);
+  });
+
+  describe('while the first request is on its way', () => {
+    let answer: (result: {message: string}) => void;
+    let sending: ReturnType<typeof offlineQueue.processQueue>;
+    beforeEach(() => {
+      (uuid.v4 as jest.Mock).mockReturnValueOnce('first').mockReturnValueOnce('second');
+      offlineQueue.enqueue('tool_call', 'First', 'chat-1', 'one');
+      offlineQueue.enqueue('tool_call', 'Second', 'chat-1', 'two');
+      mockExecuteAction.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+      mockExecuteAction.mockResolvedValue({message: 'Done'});
+      sending = offlineQueue.processQueue();
+    });
+
+    test('a request that the person removes is not sent', async () => {
+      offlineQueue.remove('second');
+      answer({message: 'Done'});
+      expect((await sending).map(({action}) => action.id)).toEqual(['first']);
+      expect(mockExecuteAction).toHaveBeenCalledTimes(1);
+      expect(offlineQueue.getQueue().map(({id, status}) => [id, status])).toEqual([
+        ['first', 'completed'],
+      ]);
+    });
+
+    test('a late tap on Remove keeps the receipt of a request that is on its way', async () => {
+      offlineQueue.remove('first');
+      answer({message: 'Done'});
+      expect((await sending).map(({action}) => action.status)).toEqual(['completed', 'completed']);
+    });
+
+    test('a new request is not lost, and goes out last', async () => {
+      (uuid.v4 as jest.Mock).mockReturnValueOnce('third');
+      offlineQueue.enqueue('tool_call', 'Third', 'chat-1', 'three');
+      answer({message: 'Done'});
+      await sending;
+      expect(offlineQueue.getQueue().map(({id, status}) => [id, status])).toEqual([
+        ['first', 'completed'],
+        ['second', 'completed'],
+        ['third', 'completed'],
+      ]);
+      expect(mockExecuteAction.mock.calls.map(([tool]) => tool)).toEqual(['one', 'two', 'three']);
+    });
+
+    test('a cleared outbox stays empty', async () => {
+      offlineQueue.clear();
+      answer({message: 'Done'});
+      expect(await sending).toEqual([]);
+      expect(mockExecuteAction).toHaveBeenCalledTimes(1);
+      expect(offlineQueue.getQueue()).toEqual([]);
+    });
   });
 
   test('does not retry a failed record in the same cycle', async () => {

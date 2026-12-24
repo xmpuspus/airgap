@@ -1,6 +1,7 @@
 import {v4 as uuidv4} from 'uuid';
 import {config, brand, interpolate} from '../config/loader';
 import {getBackendConnector, type BackendRequestOptions} from './backendConnector';
+import {connectivityService} from './connectivityService';
 import {logger} from './logger';
 import {getSecureStore} from './secureStorage';
 import {isGovernmentDomain, type QueueRecord} from './actionQueueTypes';
@@ -84,14 +85,21 @@ export async function runBackendAction(
 
 async function executeQueuedAction(action: QueueRecord): Promise<string> {
   if (isGovernmentDomain()) throw new Error('no_agency_integration');
-  const result = await runBackendAction(action.toolName ?? action.type, action.query, {
-    idempotencyKey: action.id,
-  });
+  const method = action.backendMethod ?? action.toolName ?? action.type;
+  const result = await runBackendAction(method, action.query, {idempotencyKey: action.id});
   return result.summary;
+}
+
+export interface SentRequest {
+  action: QueueRecord;
+  /** The reply of the service. Empty when it refused the request. */
+  response: string;
 }
 
 class OfflineQueueService {
   private listeners = new Set<(records: QueueRecord[]) => void>();
+  private sentListeners = new Set<(sent: SentRequest) => void>();
+  private lastPass: Promise<void> | null = null;
   private loaded = false;
 
   getQueue(): QueueRecord[] {
@@ -119,12 +127,19 @@ class OfflineQueueService {
     for (const listener of this.listeners) listener(queue.map(record => ({...record})));
   }
 
-  enqueue(type: string, query: string, chatMessageId: string, toolName?: string): QueueRecord {
+  enqueue(
+    type: string,
+    query: string,
+    chatMessageId: string,
+    toolName?: string,
+    backendMethod?: string,
+  ): QueueRecord {
     if (isGovernmentDomain()) throw new Error('no_agency_integration');
     const action: QueueRecord = {
       id: uuidv4(),
       type,
       toolName,
+      backendMethod,
       query,
       createdAt: Date.now(),
       status: 'pending',
@@ -137,42 +152,83 @@ class OfflineQueueService {
     return action;
   }
 
-  async processQueue(): Promise<{action: QueueRecord; response: string}[]> {
-    const queue = this.getQueue();
+  /**
+   * Sends the waiting requests one after the other, in the order of the person.
+   * A second call waits for the first, so two passes never overlap.
+   */
+  processQueue(): Promise<SentRequest[]> {
+    const pass = this.lastPass ? this.lastPass.then(() => this.sendWaiting()) : this.sendWaiting();
+    const ended = pass
+      .catch(() => undefined)
+      .then(() => {
+        if (this.lastPass === ended) this.lastPass = null;
+      });
+    this.lastPass = ended;
+    return pass;
+  }
+
+  private async sendWaiting(): Promise<SentRequest[]> {
     const maxRetries = config.queue?.maxRetries ?? 3;
-    const pending = queue.filter(a => a.status === 'pending' && a.retryCount < maxRetries);
-    const results: {action: QueueRecord; response: string}[] = [];
+    const results: SentRequest[] = [];
 
-    for (const action of pending) {
-      action.status = 'processing';
-      this.saveQueue(queue);
-
+    // The connection can drop between two requests. The rest then waits.
+    while (connectivityService.isOnline()) {
+      const next = this.getQueue().find(a => a.status === 'pending' && a.retryCount < maxRetries);
+      if (!next) break;
+      const action = {...next};
+      this.update(action.id, {status: 'processing'});
+      let outcome: Partial<QueueRecord>;
+      let response = '';
       try {
-        const response = await executeQueuedAction(action);
-        action.status = 'completed';
-        action.completedAt = Date.now();
-        delete action.errorCode;
-        delete action.errorMessage;
-        this.saveQueue(queue);
-        results.push({action, response});
+        response = await executeQueuedAction(action);
+        outcome = {
+          status: 'completed',
+          completedAt: Date.now(),
+          errorCode: undefined,
+          errorMessage: undefined,
+        };
       } catch (error) {
-        action.status = 'failed';
-        action.retryCount += 1;
-        action.errorMessage = error instanceof Error ? error.message : String(error);
-        action.errorCode =
-          action.errorMessage === 'no_agency_integration'
-            ? 'no_agency_integration'
-            : 'backend_error';
-        logger.warn('offlineQueue', 'backend execution failed', {
-          type: action.type,
-          retryCount: action.retryCount,
-        });
-        this.saveQueue(queue);
-        results.push({action, response: ''});
+        if (!connectivityService.isOnline()) {
+          // Not an answer of the service. The request ID lets the server drop a repeat.
+          this.update(action.id, {status: 'pending'});
+          break;
+        }
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        const retryCount = action.retryCount + 1;
+        logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
+        outcome = {
+          status: 'failed',
+          retryCount,
+          errorMessage,
+          errorCode:
+            errorMessage === 'no_agency_integration' ? 'no_agency_integration' : 'backend_error',
+        };
       }
+      // Outside the try, so a storage fault cannot turn a sent request into a failed one.
+      const done = this.update(action.id, outcome);
+      if (!done) continue;
+      results.push({action: done, response});
+      for (const listener of this.sentListeners) listener({action: done, response});
     }
 
     return results;
+  }
+
+  /** Tells the listener about each answer of the service, also after a Retry. */
+  onSent(listener: (sent: SentRequest) => void): () => void {
+    this.sentListeners.add(listener);
+    return () => this.sentListeners.delete(listener);
+  }
+
+  // Reads the saved queue each time, because the person can add or remove a
+  // request while another one is on its way. Null when the record is gone.
+  private update(id: string, change: Partial<QueueRecord>): QueueRecord | null {
+    const queue = this.getQueue();
+    const record = queue.find(candidate => candidate.id === id);
+    if (!record) return null;
+    Object.assign(record, change);
+    this.saveQueue(queue);
+    return record;
   }
 
   retry(id: string): QueueRecord {
@@ -190,7 +246,10 @@ class OfflineQueueService {
   }
 
   remove(id: string): void {
-    this.saveQueue(this.getQueue().filter(record => record.id !== id));
+    // A request that is on its way keeps its receipt, because the server can have it.
+    this.saveQueue(
+      this.getQueue().filter(record => record.id !== id || record.status === 'processing'),
+    );
   }
 
   subscribe(listener: (records: QueueRecord[]) => void): () => void {

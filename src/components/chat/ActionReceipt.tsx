@@ -4,6 +4,11 @@ import type {QueueRecord} from '../../services/actionQueueTypes';
 import {COLORS, SPACING, RADIUS, TYPOGRAPHY} from '../../constants/theme';
 import {toolDisplayName} from './toolDisplayName';
 
+const ACTIONS: Partial<Record<QueueRecord['status'], string[]>> = {
+  pending: ['Remove'],
+  failed: ['Retry', 'Remove'],
+};
+
 export function getActionReceiptView(record: QueueRecord) {
   const title = toolDisplayName(record.toolName ?? record.type);
   if (record.status === 'failed' && record.errorCode === 'no_agency_integration') {
@@ -24,7 +29,7 @@ export function getActionReceiptView(record: QueueRecord) {
     title,
     statusLabel: status[0],
     detail: status[1],
-    actions: record.status === 'failed' ? ['Retry', 'Remove'] : [],
+    actions: ACTIONS[record.status] ?? [],
   };
 }
 
@@ -46,7 +51,7 @@ export function ActionReceipt({
         <Text style={[styles.status, failed && styles.failedStatus]}>{view.statusLabel}</Text>
       </View>
       <Text style={styles.detail}>{view.detail}</Text>
-      {failed && (
+      {onRemove && view.actions.length > 0 && (
         <View style={styles.actions}>
           {view.actions.includes('Retry') && (
             <Pressable
@@ -59,7 +64,7 @@ export function ActionReceipt({
           )}
           <Pressable
             style={styles.remove}
-            onPress={() => onRemove?.(record.id)}
+            onPress={() => onRemove(record.id)}
             accessibilityLabel="Remove action"
             accessibilityRole="button">
             <Text style={styles.removeText}>Remove</Text>

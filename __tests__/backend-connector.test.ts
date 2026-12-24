@@ -1,5 +1,8 @@
 jest.mock('../src/services/secureStorage', () => require('./helpers/rn-mocks').secureStorage());
 jest.mock('uuid', () => ({v4: () => 'test-id'}));
+jest.mock('../src/services/connectivityService', () => ({
+  connectivityService: {isOnline: () => true},
+}));
 
 import {
   clearAccessTokenProviderForTests,

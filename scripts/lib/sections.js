@@ -67,7 +67,8 @@ function plainInline(text) {
     .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, '$2');
 }
 
-function markdownToDocs(markdown, {name, source}) {
+/** `origin` tells two documents apart when both have the same name and source. */
+function markdownToDocs(markdown, {name, source, origin = source}) {
   const category = slug(name) || 'documents';
   const sections = [];
   let headings = [];
@@ -115,7 +116,7 @@ function markdownToDocs(markdown, {name, source}) {
         content: part,
         keywords: keywordsFrom(titles.join(' ') || name),
         tags: [category],
-        metadata: {source},
+        metadata: {source, imported: origin},
       };
     });
   });

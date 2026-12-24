@@ -190,6 +190,17 @@ test('a record that is too long for the model is compared by its first part', as
   }
 });
 
+test('a short fault does not leave half a record in the saved numbers', async () => {
+  const text = `${'More words follow. '.repeat(100)} About roaming.`;
+  load([doc('long', 'Long terms', text)]);
+  mockEmbedding.mockRejectedValueOnce(new Error('native failure'));
+  expect(await meaningSearch.prepare()).toBe(true);
+
+  await meaningSearch.release();
+  expect(await meaningSearch.prepare()).toBe(true);
+  expect(ids(await findRecords('overseas'))).toEqual(['long']);
+});
+
 test('the app computes each record once, and again only after a change', async () => {
   await meaningSearch.prepare();
   expect(mockEmbedding).toHaveBeenCalledTimes(records.length);

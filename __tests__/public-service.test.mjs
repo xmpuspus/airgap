@@ -114,6 +114,24 @@ test('the date decides if a sourced record is current', () => {
   assert.equal(answerOnDate(query, records).answerPath, today > reviewBy ? 'refusal' : 'record');
 });
 
+test('the ask command uses the saved date, or today when the person asks for it', () => {
+  const question = 'Magkano ang passport?';
+  const ask = (...options) => {
+    const run = spawnSync(
+      process.execPath,
+      ['scripts/public-service.mjs', 'ask', ...options, ...question.split(' ')],
+      {cwd: root, encoding: 'utf8'},
+    );
+    assert.equal(run.status, 0, run.stderr);
+    return JSON.parse(run.stdout);
+  };
+  const policy = loadPublicPolicy();
+  const expected = date =>
+    JSON.parse(JSON.stringify(answerOnDate(question, records, {}, policy, date)));
+  assert.deepEqual(ask(), expected(recordsDate()));
+  assert.deepEqual(ask('--today'), expected(new Date()));
+});
+
 test('unknown details and empty input cannot borrow the closest record', () => {
   for (const query of [
     'How do I repair my washing machine?',

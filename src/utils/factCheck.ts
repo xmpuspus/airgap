@@ -14,6 +14,7 @@ const CURRENCIES: Array<[string, RegExp]> = [
   ['eur', /^(?:eur|€)$/],
   ['gbp', /^(?:gbp|£)$/],
 ];
+const BROKEN_PRICE = new RegExp(`(${CURRENCY})[ \\t]*\\n[ \\t]*(?=\\d)`, 'gi');
 const AMOUNT = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?';
 const PERIOD = '(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|kwh|gb|mb|text|call|sms)';
 
@@ -75,6 +76,9 @@ function unitName(raw: string): string {
   const unit = raw.toLowerCase();
   return UNITS.find(([, pattern]) => pattern.test(unit))?.[0] ?? unit;
 }
+
+// "Daily" and "annual" do not start with the name of their period.
+const PERIOD_STEMS: Record<string, string> = {day: 'da(?:y|il)', year: '(?:year|annual)'};
 
 function periodName(raw: string | undefined): string | undefined {
   return raw ? unitName(raw).replace(/s$/, '') : undefined;
@@ -163,8 +167,8 @@ const FACT_NAME: Record<Fact['kind'], string> = {
 
 export interface FactIndex {
   byKind: Map<string, Set<string>>;
-  rates: Map<string, Set<string>>;
-  currencies: Map<string, Set<string>>;
+  /** Each price by its number, because "PHP 50 a month" does not support "USD 50 a month". */
+  prices: Map<string, Array<Pick<Fact, 'currency' | 'rate'> & {sentence: string}>>;
   numbers: Set<string>;
   questionNumbers: Set<string>;
 }
@@ -172,8 +176,7 @@ export interface FactIndex {
 export function indexFacts(recordText: string, question = ''): FactIndex {
   const index: FactIndex = {
     byKind: new Map(),
-    rates: new Map(),
-    currencies: new Map(),
+    prices: new Map(),
     numbers: new Set(),
     questionNumbers: new Set(factsOf(question).map(fact => fact.key.split(' ')[0])),
   };
@@ -185,13 +188,18 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     const known = index.byKind.get(fact.kind) ?? new Set();
     index.byKind.set(fact.kind, known.add(fact.key));
     index.numbers.add(fact.key.split(' ')[0]);
-    if (fact.rate) {
-      const rates = index.rates.get(fact.key) ?? new Set();
-      index.rates.set(fact.key, rates.add(fact.rate));
-    }
-    if (fact.currency) {
-      const currencies = index.currencies.get(fact.key) ?? new Set();
-      index.currencies.set(fact.key, currencies.add(fact.currency));
+  }
+  // A line can break inside a price, as in "USD" and then "50".
+  const text = recordText.replace(BROKEN_PRICE, '$1 ');
+  // sentencesOf() reads "50." as a list number, and a price often ends that way.
+  for (const part of text.split(/(?<=[.!?;])\s+|\n+/)) {
+    const prices = factsOf(part).filter(fact => fact.kind === 'money');
+    // "Monthly fee: PHP 999" gives a period in other words. In a part with two
+    // plans, the period can belong to the other one.
+    const ownPeriod = prices.every(price => !price.rate);
+    for (const {key, currency, rate} of prices) {
+      const price = {currency, rate, sentence: ownPeriod ? part.toLowerCase() : ''};
+      index.prices.set(key, [...(index.prices.get(key) ?? []), price]);
     }
   }
   return index;
@@ -211,12 +219,14 @@ export function unsupportedValues(answer: string, index: FactIndex): string[] {
     if (fact.kind === 'number' && !supported) {
       supported = index.numbers.has(fact.key) || index.questionNumbers.has(fact.key);
     }
-    if (supported && fact.rate) {
-      const rates = index.rates.get(fact.key);
-      supported = !rates || rates.has(fact.rate);
-    }
-    if (supported && fact.currency) {
-      supported = index.currencies.get(fact.key)?.has(fact.currency) ?? false;
+    if (fact.kind === 'money') {
+      // A record can give the period in other words, as in "Monthly fee: PHP 999".
+      const period = new RegExp(`\\b${PERIOD_STEMS[fact.rate ?? ''] ?? fact.rate}`);
+      supported = (index.prices.get(fact.key) ?? []).some(
+        ({currency, rate, sentence}) =>
+          currency === fact.currency &&
+          (!fact.rate || (rate ? rate === fact.rate : period.test(sentence))),
+      );
     }
     if (!supported) {
       issues.push(

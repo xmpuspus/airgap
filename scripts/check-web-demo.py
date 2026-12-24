@@ -125,6 +125,96 @@ def check_size(browser, base, width, height, shots):
     return {"width": width, "templates": len(names)}
 
 
+def check_home_link(browser, base):
+    """The template list on the home page opens the demo of the chosen company."""
+    page = browser.new_page()
+    page.goto(f"{base}/index.html", wait_until="networkidle")
+    page.locator("#vertical").select_option("banking")
+    link = page.locator("#try-template")
+    expect(link).to_have_attribute("href", "demo.html?template=banking")
+    link.click()
+    expect(page.locator("body[data-template='banking'] .message.bot")).to_have_count(1)
+    page.close()
+
+
+def check_lab_date(browser, base):
+    """The lab says which date it uses for its answers."""
+    page = browser.new_page()
+    page.goto(f"{base}/lab.html", wait_until="networkidle")
+    note = page.locator("#records-date")
+    expect(note).to_contain_text("the day these records were saved")
+    page.locator("#use-today").check()
+    expect(note).to_contain_text("Answering as of today")
+    page.locator("#use-today").uncheck()
+    expect(note).to_contain_text("the day these records were saved")
+    page.close()
+
+
+def check_fast_switching(browser, base):
+    """A late answer or a late file must not change the chat that is on the page."""
+    # The service worker would answer before the page route can hold a file.
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    held = []
+    page.route("**/dist/banking.js", held.append)
+    page.goto(f"{base}/demo.html", wait_until="networkidle")
+    expect(page.locator("#bot-name")).to_have_text("Alice")
+
+    def hold_banking():
+        with page.expect_request("**/dist/banking.js"):
+            page.locator("#template").select_option("banking")
+        page.wait_for_timeout(100)
+
+    # A file that fails late does not change the note of the company on the page.
+    hold_banking()
+    page.locator("#own-text").fill(FAQ)
+    page.get_by_role("button", name="Use this text").click()
+    expect(page.locator("#own-status")).to_contain_text("2 topics")
+    held.pop().abort()
+    page.wait_for_timeout(300)
+    expect(page.locator("#chat-note")).to_contain_text("Answers come from")
+    expect(page.locator("#own-status")).to_contain_text("2 topics")
+
+    # "Your own text" without text is a choice too, so the late file does not win.
+    hold_banking()
+    page.locator("#own-text").fill("")
+    page.locator("#template").select_option("your-text")
+    expect(page.locator("#own-status")).to_have_text("Paste some text first.")
+    held.pop().abort()
+    page.wait_for_timeout(300)
+    expect(page.locator("#chat-note")).to_contain_text("Answers come from")
+    expect(page.locator("#own-status")).to_have_text("Paste some text first.")
+
+    hold_banking()
+    page.locator("#template").select_option("telco")
+    with page.expect_response("**/dist/banking.js"):
+        held[0].continue_()
+    page.wait_for_timeout(300)
+    expect(page.locator("#bot-name")).to_have_text("Alice")
+    expect(ask(page, "cheapest plan")).to_contain_text("PHP 50")
+
+    page.locator("#template").select_option("airline")
+    expect(page.locator("body[data-template='airline'] .message.bot")).to_have_count(1)
+    # window.airgap is the engine that loaded last.
+    page.evaluate(
+        """() => {
+          const {ask} = window.airgap;
+          window.airgap.ask = async text => {
+            const answer = await ask(text);
+            await new Promise(done => setTimeout(done, 400));
+            return answer;
+          };
+        }"""
+    )
+    page.locator("#question").fill("What is the baggage allowance?")
+    page.keyboard.press("Enter")
+    page.locator("#template").select_option("telco")
+    page.locator("#template").select_option("airline")
+    page.wait_for_timeout(700)
+    expect(page.locator(".message")).to_have_count(1)
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", type=pathlib.Path)
@@ -145,6 +235,9 @@ def main():
             check_size(browser, base, width, height, args.shots)
             for width, height in [(1440, 900), (375, 812)]
         ]
+        check_fast_switching(browser, base)
+        check_home_link(browser, base)
+        check_lab_date(browser, base)
         browser.close()
     if server:
         server.shutdown()

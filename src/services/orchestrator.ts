@@ -455,7 +455,9 @@ async function processMessageInner(
     }
     const changed =
       current.length < records.length ||
-      current.some((record, i) => record.content !== records[i].content);
+      current.some(
+        ({title, content}, i) => title !== records[i].title || content !== records[i].content,
+      );
     if (changed) lastRecordAnswer = {text: formatSearchResults(current), records: current};
     else lastRecordAnswer = previousRecordAnswer;
     const response = `${

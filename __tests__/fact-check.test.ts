@@ -7,7 +7,12 @@ jest.mock('react-native-mmkv', () => require('./helpers/rn-mocks').rnMmkv());
 
 import {existsSync, readFileSync, readdirSync} from 'fs';
 import {join} from 'path';
-import {checkGrounding, createGroundedTokenGate} from '../src/services/safetyLayer';
+import {config} from '../src/config/loader';
+import {
+  checkGrounding,
+  createGroundedTokenGate,
+  type SafetyConfig,
+} from '../src/services/safetyLayer';
 import {getAllDocuments} from '../src/knowledge';
 import type {KBDocument} from '../src/types/knowledge';
 
@@ -144,6 +149,80 @@ describe.each(templates)('the %s records', template => {
     }
     expect(missed).toEqual([]);
     if (template !== 'government-services') expect(changed).toBeGreaterThan(20);
+  });
+});
+
+describe('without the sentence check', () => {
+  const safety = (config as unknown as {safety: SafetyConfig}).safety;
+  const original = safety.groundingRules;
+  beforeEach(() => {
+    safety.groundingRules = {...original, forbidUnsupportedStatements: false};
+  });
+  afterEach(() => {
+    safety.groundingRules = original;
+  });
+
+  it.each([
+    ['Name "PLDT"', 'faq-007', 'any ACME store', 'any PLDT store'],
+    ['Date "December"', 'promo-summer-data-fest', 'June 30, 2026', 'the end of December'],
+  ])('still reports %s', (issue, id, from, to) => {
+    const source = record(id);
+    const {issues} = checkGrounding(source.content.replace(from, to), [source]);
+    expect(issues.join('\n')).toContain(issue);
+  });
+
+  it('allows a sentence that is not in the records', () => {
+    const answer = 'We hope that this helps you with your question today.';
+    expect(checkGrounding(answer, [record('faq-007')]).grounded).toBe(true);
+  });
+});
+
+describe('two prices with the same number', () => {
+  const plan = (id: string, content: string) => ({...record('faq-007'), id, content});
+  const plans = [
+    plan('basic', 'The basic plan costs PHP 50 per month.'),
+    plan('premium', 'The premium plan costs USD 50 per year.'),
+  ];
+
+  it('fail when an answer mixes the currency of one with the period of the other', () => {
+    expect(checkGrounding('The basic plan costs USD 50 per month.', plans).grounded).toBe(false);
+    expect(checkGrounding('The basic plan costs PHP 50 per month.', plans).grounded).toBe(true);
+  });
+
+  it('fail when an answer adds a period that neither record gives', () => {
+    const once = [
+      plan('basic', 'The basic plan costs USD 50.'),
+      plan('premium', 'PHP 50 per year.'),
+    ];
+    expect(checkGrounding('The basic plan costs USD 50 per month.', once).grounded).toBe(false);
+    const [basic] = once;
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [basic]).grounded).toBe(false);
+    const both = plan(
+      'both',
+      'The basic plan costs USD 50. The monthly premium plan costs USD 80.',
+    );
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [both]).grounded).toBe(false);
+    const joined = plan(
+      'both',
+      'The basic plan costs USD 50; the premium plan costs PHP 50 per month.',
+    );
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [joined]).grounded).toBe(false);
+    for (const text of [
+      'The basic plan costs USD 50\n\nPer month, the premium plan costs PHP 80.',
+      'The basic plan costs 50\nUSD 80 is the premium plan price.',
+    ]) {
+      const answer = 'The basic plan costs USD 50 per month.';
+      expect(checkGrounding(answer, [plan('both', text)]).grounded).toBe(false);
+    }
+    const clauses = plan(
+      'both',
+      'Monthly fee for the basic plan: USD 50; the premium plan costs PHP 80 per year.',
+    );
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [clauses]).grounded).toBe(true);
+    const wrapped = plan('basic', 'The basic plan costs USD\n50 per month.');
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [wrapped]).grounded).toBe(true);
+    const monthly = plan('basic', 'Monthly fee of the basic plan: USD 50.');
+    expect(checkGrounding('The basic plan costs USD 50 per month.', [monthly]).grounded).toBe(true);
   });
 });
 

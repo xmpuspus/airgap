@@ -23,12 +23,24 @@ export interface ModelUpdateResult {
 
 type ModelFile = Pick<ModelSection, 'url' | 'filename' | 'sha256' | 'sizeBytes' | 'sizeMB'>;
 
+const DOWNLOAD_STOPPED = 'Model download stopped';
+
+interface Download {
+  /** Null until the native download starts. */
+  jobId: number | null;
+  progress: number;
+  listeners: Set<(progress: number) => void>;
+  stopped: boolean;
+  stop: () => void;
+  /** A step that can move or remove a file, so a delete waits for it. */
+  fileStep?: Promise<void>;
+  done: Promise<void>;
+}
+
 export class ModelManager {
   private modelsDir = `${RNFS.DocumentDirectoryPath}/models`;
-  private download: Promise<void> | null = null;
-  private jobId: number | null = null;
-  private progress = 0;
-  private listeners = new Set<(progress: number) => void>();
+  private download: Download | null = null;
+  private deleting: Promise<void> = Promise.resolve();
 
   constructor(readonly file: ModelFile, private downloadedKey: string) {}
 
@@ -100,24 +112,44 @@ export class ModelManager {
 
   /** Downloads the file once. A second caller joins the download that runs. */
   downloadModel(onProgress: (progress: number) => void): Promise<void> {
-    if (!this.download) {
-      this.progress = 0;
-      this.listeners.clear();
-      this.download = this.fetchFile(progress => {
-        this.progress = progress;
-        for (const listener of this.listeners) listener(progress);
-      }).finally(() => {
-        this.download = null;
-        this.jobId = null;
-      });
-    } else {
-      onProgress(this.progress);
+    if (this.download) {
+      onProgress(this.download.progress);
+      this.download.listeners.add(onProgress);
+      return this.download.done;
     }
-    this.listeners.add(onProgress);
-    return this.download;
+    const download: Download = {
+      jobId: null,
+      progress: 0,
+      listeners: new Set([onProgress]),
+      stopped: false,
+      stop: () => undefined,
+      done: Promise.resolve(),
+    };
+    this.download = download;
+    // iOS does not report the end of a stopped download, so a delete ends it here.
+    const stopped = new Promise<never>((_resolve, reject) => {
+      download.stop = () => {
+        download.stopped = true;
+        reject(new Error(DOWNLOAD_STOPPED));
+      };
+    });
+    download.done = Promise.race([this.fetchFile(download), stopped]).finally(() => {
+      if (this.download === download) this.download = null;
+    });
+    return download.done;
   }
 
-  private async fetchFile(onProgress: (progress: number) => void): Promise<void> {
+  private async fetchFile(download: Download): Promise<void> {
+    const onProgress = (progress: number) => {
+      if (download.stopped) return;
+      download.progress = progress;
+      for (const listener of download.listeners) listener(progress);
+    };
+    const checkNotStopped = () => {
+      if (download.stopped) throw new Error(DOWNLOAD_STOPPED);
+    };
+    // Both use the same two paths, so a download waits for a delete to end.
+    await this.deleting;
     const dirExists = await RNFS.exists(this.modelsDir);
     if (!dirExists) {
       await RNFS.mkdir(this.modelsDir);
@@ -127,8 +159,14 @@ export class ModelManager {
     const partialPath = this.getPartialPath();
 
     const alreadyExists = await RNFS.exists(destPath);
+    checkNotStopped();
     if (alreadyExists) {
-      if (await this.isModelDownloaded()) {
+      const check = this.isModelDownloaded();
+      download.fileStep = check.then(
+        () => undefined,
+        () => undefined,
+      );
+      if (await check) {
         onProgress(1);
         return;
       }
@@ -136,8 +174,10 @@ export class ModelManager {
 
     // A partial file has no trusted server resume contract. Restart it.
     const partialExists = await RNFS.exists(partialPath);
+    checkNotStopped();
     if (partialExists) await RNFS.unlink(partialPath);
 
+    checkNotStopped();
     const {jobId, promise} = RNFS.downloadFile({
       fromUrl: this.file.url,
       toFile: partialPath,
@@ -150,24 +190,44 @@ export class ModelManager {
       },
     });
 
-    this.jobId = jobId;
+    download.jobId = jobId;
     const result = await promise;
+    checkNotStopped();
 
     if (result.statusCode !== 200) {
       await RNFS.unlink(partialPath).catch(() => undefined);
       throw new Error(`Model download failed with status ${result.statusCode}`);
     }
 
-    await this.verifyChecksum(partialPath);
-    await RNFS.moveFile(partialPath, destPath);
+    download.fileStep = (async () => {
+      await this.verifyChecksum(partialPath);
+      checkNotStopped();
+      await RNFS.moveFile(partialPath, destPath);
+    })();
+    await download.fileStep;
+    checkNotStopped();
     logger.info('ModelManager', 'Model download complete', {path: destPath});
 
     modelStorage().set(this.downloadedKey, true);
     onProgress(1);
   }
 
-  async deleteModel(): Promise<void> {
-    if (this.jobId !== null) RNFS.stopDownload(this.jobId);
+  deleteModel(): Promise<void> {
+    const {download} = this;
+    if (download) {
+      if (download.jobId !== null) RNFS.stopDownload(download.jobId);
+      download.stop();
+      this.download = null;
+    }
+    const removed = this.deleting.then(() => this.removeFiles(download?.fileStep));
+    this.deleting = removed.catch(() => undefined);
+    return removed;
+  }
+
+  private async removeFiles(fileStep?: Promise<void>): Promise<void> {
+    // A move that runs would put the model back after the delete, and a late
+    // check could remove the file of the next download.
+    await fileStep?.catch(() => undefined);
     const path = this.getModelPath();
     const partialPath = this.getPartialPath();
 
@@ -192,7 +252,8 @@ export class ModelManager {
       return 0;
     }
     const stat = await RNFS.stat(path);
-    return Number(stat.size) / (1024 * 1024);
+    // The configuration and the download button count in millions of bytes too.
+    return Number(stat.size) / 1_000_000;
   }
 
   /**

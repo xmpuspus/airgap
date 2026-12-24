@@ -203,12 +203,30 @@ function readRecords(file) {
 }
 
 /**
+ * Two documents can have the same name and the same heading. The importer made
+ * these IDs, so it can give the second section another one. A CSV row keeps the
+ * ID that a person gave it.
+ */
+function withOwnIds(docs, taken = []) {
+  const isSection = doc => Boolean(doc.metadata && doc.metadata.imported);
+  const used = new Set([...taken, ...docs.filter(doc => !isSection(doc)).map(doc => doc.id)]);
+  return docs.map(doc => {
+    if (!isSection(doc)) return doc;
+    let {id} = doc;
+    for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
+    used.add(id);
+    return {...doc, id};
+  });
+}
+
+/**
  * Writes records into a knowledge folder, one file for each category. Without
- * `replace` it merges: a new record takes the place of an old one with the same
- * ID, and of the sections that came from the same document before. A JSON file
+ * `replace` it merges. A new CSV record takes the place of an old record with
+ * the same ID. A document takes the place of its own old sections. A JSON file
  * that holds no records, such as a configuration, stays as it is.
  */
-function saveRecords(docs, outDir, {replace = false} = {}) {
+function saveRecords(imported, outDir, {replace = false} = {}) {
+  let docs = imported;
   if (docs.length === 0) throw new Error('No records to save');
   const present = listJson(outDir);
   const before = present.filter(name => readRecords(path.join(outDir, name)));
@@ -218,16 +236,30 @@ function saveRecords(docs, outDir, {replace = false} = {}) {
       throw new Error(`${path.join(outDir, name)} is not a knowledge file, so no file changed.`);
     }
   }
-  const ids = new Set(docs.map(doc => doc.id));
-  const sourceOf = doc => doc.metadata && doc.metadata.source;
-  const sources = new Set(docs.map(sourceOf).filter(Boolean));
   const files = new Map();
   let updated = 0;
   if (!replace) {
-    for (const name of before) {
-      const old = readRecords(path.join(outDir, name));
-      const stay = old.filter(doc => !ids.has(doc.id) && !sources.has(sourceOf(doc)));
-      updated += old.length - stay.length;
+    // A record that a person wrote can cite the same page, so only the mark of
+    // the importer says that a record is an old section.
+    const sectionOf = ({category, metadata}) =>
+      metadata && metadata.imported ? `${category} ${metadata.imported}` : null;
+    const sections = new Set(docs.map(sectionOf).filter(Boolean));
+    const kept = new Map(
+      before.map(name => {
+        const old = readRecords(path.join(outDir, name));
+        const stay = old.filter(doc => !sections.has(sectionOf(doc)));
+        updated += old.length - stay.length;
+        return [name, stay];
+      }),
+    );
+    docs = withOwnIds(
+      docs,
+      [...kept.values()].flat().map(doc => doc.id),
+    );
+    const ids = new Set(docs.map(doc => doc.id));
+    for (const [name, records] of kept) {
+      const stay = records.filter(doc => !ids.has(doc.id));
+      updated += records.length - stay.length;
       files.set(name, stay);
     }
   }
@@ -252,21 +284,36 @@ function saveRecords(docs, outDir, {replace = false} = {}) {
 }
 
 const RESERVED =
-  /^(?:arguments|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|with|yield)$/;
+  /^(?:arguments|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|knowledgeFiles|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|with|yield)$/;
 
 // Metro bundles only files that code imports, so the app needs this list.
 function writeManifest(knowledgeDir) {
-  const files = listJson(knowledgeDir);
+  // The app reads each listed file as records, so another JSON file stays out.
+  const files = listJson(knowledgeDir).filter(file => {
+    try {
+      return Array.isArray(JSON.parse(fs.readFileSync(path.join(knowledgeDir, file), 'utf8')));
+    } catch {
+      // A broken file must stop the build, not disappear from the app.
+      return true;
+    }
+  });
   // A file name can hold a dash, start with a digit or be a word of the
   // language. An identifier cannot, and two files need two identifiers.
   const names = [];
-  files.forEach((file, i) => {
-    const name = path
+  for (const file of files) {
+    const base = path
       .basename(file, '.json')
       .replace(/[^a-zA-Z0-9]+(.)?/g, (_all, next) => (next ? next.toUpperCase() : ''));
-    const usable = /^[a-zA-Z]/.test(name) && !RESERVED.test(name) && !names.includes(name);
-    names.push(usable ? name : `file${i}${name}`);
-  });
+    let name = base;
+    for (
+      let count = 1;
+      !/^[a-zA-Z]/.test(name) || RESERVED.test(name) || names.includes(name);
+      count++
+    ) {
+      name = `file${count}${base}`;
+    }
+    names.push(name);
+  }
   const imports = files.map((file, i) => `import ${names[i]} from './${file}';`);
   const content = [
     '/**',
@@ -328,6 +375,7 @@ module.exports = {
   splitByCategory,
   exportToDir,
   saveRecords,
+  withOwnIds,
   writeManifest,
   summarizeKB,
   safeFilename,
