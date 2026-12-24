@@ -196,21 +196,6 @@ describe('model manager file checks', () => {
     expect(mockDownloadFile).not.toHaveBeenCalled();
   });
 
-  test('a stopped download does not start a check of the model that was there', async () => {
-    let answer: (exists: boolean) => void = () => undefined;
-    mockExists.mockResolvedValue(false);
-    mockExists.mockResolvedValueOnce(true);
-    mockExists.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
-    const failure = modelManager.downloadModel(() => undefined).catch(String);
-    await new Promise(resolve => setImmediate(resolve));
-    await modelManager.deleteModel();
-    answer(true);
-    expect(await failure).toContain('stopped');
-    await new Promise(resolve => setImmediate(resolve));
-    expect(mockStat).not.toHaveBeenCalled();
-    expect(mockHash).not.toHaveBeenCalled();
-  });
-
   test('a check that fails gives one error, and no second one that nobody handles', async () => {
     const unhandled = jest.fn();
     process.on('unhandledRejection', unhandled);
@@ -262,6 +247,48 @@ describe('model manager file checks', () => {
     expect(await failure).toContain('stopped');
     await new Promise(resolve => setImmediate(resolve));
     expect([...files]).toEqual([]);
+  });
+
+  test('a stopped download does not start a check of the model that is there', async () => {
+    keepFiles(MODEL);
+    const exists = mockExists.getMockImplementation()!;
+    let answer: (exists: boolean) => void = () => undefined;
+    let held = false;
+    mockExists.mockImplementation((path: string) => {
+      if (path !== MODEL || held) return exists(path);
+      held = true;
+      return new Promise(resolve => (answer = resolve));
+    });
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    // The delete is slow, so the model is still there when the answer arrives.
+    let removed: () => void = () => undefined;
+    mockUnlink.mockImplementationOnce(
+      () => new Promise(resolve => (removed = () => resolve(undefined))),
+    );
+    const deleted = modelManager.deleteModel();
+    await new Promise(resolve => setImmediate(resolve));
+    answer(true);
+    expect(await failure).toContain('stopped');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockHash).not.toHaveBeenCalled();
+    removed();
+    await deleted;
+  });
+
+  test('a delete while the old partial file goes away starts no download', async () => {
+    keepFiles(`${MODEL}.partial`);
+    let removed: () => void = () => undefined;
+    mockUnlink.mockImplementationOnce(
+      () => new Promise(resolve => (removed = () => resolve(undefined))),
+    );
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    const deleted = modelManager.deleteModel();
+    removed();
+    await deleted;
+    expect(await failure).toContain('stopped');
+    expect(mockDownloadFile).not.toHaveBeenCalled();
   });
 
   test('a stopped download does not check or remove the file of the next one', async () => {
