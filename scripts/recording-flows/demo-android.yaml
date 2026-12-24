@@ -47,6 +47,11 @@ name: Airgap Android release recording
 - hideKeyboard
 - tapOn: 'Send message'
 - extendedWaitUntil:
+    visible: '(?s).*I will send it only if you say yes.*'
+    timeout: 20000
+- takeScreenshot: ${SHOT_PREFIX}-confirmation
+- tapOn: 'Yes, send it'
+- extendedWaitUntil:
     visible: '(?s).*Queued: Open a support ticket.*'
     timeout: 20000
 - takeScreenshot: ${SHOT_PREFIX}-action-receipt

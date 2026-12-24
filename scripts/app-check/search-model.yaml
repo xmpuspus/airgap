@@ -1,0 +1,42 @@
+appId: com.airgap
+name: The downloaded search model finds a record that shares no words with the question
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'How this works'
+    timeout: 180000
+- scrollUntilVisible:
+    element: 'Download \(176 MB\)'
+    direction: DOWN
+    visibilityPercentage: 80
+- takeScreenshot: 11-offer
+- tapOn: 'Download \(176 MB\)'
+- extendedWaitUntil:
+    visible: 'Search model ready'
+    timeout: 400000
+- takeScreenshot: 12-downloaded
+- scrollUntilVisible:
+    element: 'Start Chatting'
+    direction: UP
+    visibilityPercentage: 80
+- tapOn: 'Start Chatting'
+- extendedWaitUntil:
+    visible: 'Support question'
+    timeout: 30000
+# The app reads all records with the model first. Until then it searches by words.
+- repeat:
+    times: 20
+    while:
+      notVisible: '(?s).*block spam.*'
+    commands:
+      - tapOn: 'Support question'
+      - inputText: 'someone keeps texting me shady links, how do I stop them'
+      - hideKeyboard
+      - tapOn: 'Send message'
+      - extendedWaitUntil:
+          visible: '(?s).*block spam.*'
+          timeout: 25000
+          optional: true
+- assertVisible: '(?s).*block spam.*'
+- takeScreenshot: 13-found-by-meaning

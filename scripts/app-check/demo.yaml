@@ -1,0 +1,48 @@
+appId: com.airgap
+name: The demo answers, asks before it sends, and queues offline
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'How this works'
+    timeout: 180000
+- scrollUntilVisible:
+    element:
+      text: 'Try Offline Demo'
+      index: 1
+    direction: DOWN
+    visibilityPercentage: 80
+- takeScreenshot: 01-first-screen
+- tapOn:
+    text: 'Try Offline Demo'
+    index: 1
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'DEMO'
+    timeout: 20000
+- tapOn: 'Check plans'
+- extendedWaitUntil:
+    visible: 'Document answer'
+    timeout: 60000
+- takeScreenshot: 02-answer
+- setAirplaneMode: enabled
+- tapOn: 'Support question'
+- inputText: 'Create a ticket'
+- hideKeyboard
+- tapOn: 'Send message'
+- extendedWaitUntil:
+    visible: '(?s).*I will send it only if you say yes.*'
+    timeout: 20000
+- takeScreenshot: 03-asks-first
+- tapOn: 'Yes, send it'
+- extendedWaitUntil:
+    visible: '(?s).*Queued: Open a support ticket.*'
+    timeout: 20000
+- tapOn:
+    text: 'Open Outbox'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'Pending'
+    timeout: 10000
+- takeScreenshot: 04-outbox
+- setAirplaneMode: disabled
