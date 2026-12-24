@@ -90,9 +90,13 @@ service must read the plan from the words, or ask the person.
 | Tool marked not queue eligible, offline | Show a network-needed failure                         |
 | Backend call fails                      | Show a retry or hotline response without fake data    |
 
-The app sends its saved requests when it starts online, and each time that the connection is back. It adds
-the reply of your service to the chat. A request that your service refuses stays in the outbox with a
-Retry button.
+The app sends its saved requests when it starts online, when the connection is back, and when the person
+returns to the app. It adds the reply of your service to the chat.
+
+- If your service refuses a request, it stays in the outbox with a Retry button.
+- If your service does not answer, the request waits, and the app sends it again with the same request ID.
+  A custom connector must then throw the error of `fetch`: a `TypeError`, an `AbortError`, or a
+  `TimeoutError`.
 
 Queue eligibility is an operator safety decision. Do not queue work whose price, consent,
 identity, or urgency can change while the device is offline.

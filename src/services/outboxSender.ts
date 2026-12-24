@@ -1,12 +1,13 @@
+import {AppState} from 'react-native';
 import {t} from '../utils/i18n';
 import {connectivityService} from './connectivityService';
 import {logger} from './logger';
 import {offlineQueue} from './offlineQueue';
 
 /**
- * Sends the saved requests when the app starts online, and each time that the
- * connection is back. `tell` gets each reply for the person, also the reply to
- * a tap on Retry. Returns a stop function.
+ * Sends the saved requests when the app starts online, when the connection is
+ * back, and when the person returns to the app. `tell` gets each reply for the
+ * person, also the reply to a tap on Retry. Returns a stop function.
  */
 export function startOutboxSender(tell: (text: string) => void): () => void {
   let stopped = false;
@@ -26,6 +27,10 @@ export function startOutboxSender(tell: (text: string) => void): () => void {
   const unsubscribe = connectivityService.addListener(online => {
     if (online) send();
   });
+  // A service that was down does not change the connection of the phone.
+  const appState = AppState.addEventListener('change', state => {
+    if (state === 'active') send();
+  });
   connectivityService.checkOnline().then(online => {
     if (online && !stopped) send();
   });
@@ -34,5 +39,6 @@ export function startOutboxSender(tell: (text: string) => void): () => void {
     stopped = true;
     stopListening();
     unsubscribe();
+    appState.remove();
   };
 }
