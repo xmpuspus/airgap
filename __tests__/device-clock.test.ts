@@ -65,6 +65,7 @@ describe('isClockQuestion', () => {
     'what date does my warranty end',
     'Anong oras kayo bukas?',
     'is the store open today',
+    'what time exactly?',
   ])('does not match %s', question => {
     expect(isClockQuestion(question)).toBe(false);
   });

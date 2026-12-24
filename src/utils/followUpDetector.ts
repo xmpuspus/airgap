@@ -82,21 +82,22 @@ const FOLLOW_UP_PATTERNS = [
 
 // The start of a follow-up, which says nothing about its topic.
 const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
-const POINTS_BACK = /\b(?:it|its|that|this|they|them|those|these)\b/i;
+const LAST_TOPIC = new Set(['it', 'its', 'they', 'them']);
+const THIS = new Set(['this', 'that', 'these', 'those']);
 // Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
 const WORDS_ABOUT_A_TOPIC = new Set(
   (
     'price cost fee rate requirement step detail info information duration deadline option ' +
     'alternative cheap cheaper cheapest fast faster fastest good better best big bigger small ' +
-    'smaller first second third last one monthly total exact many much long often far soon late ' +
+    'smaller first second third last one monthly total exact exactly many much long often far soon late ' +
     'early free available include included need needed required qualify eligible apply work happen ' +
     'both either any other else more again mean understand clarify explain elaborate really sure ' +
     'yes yeah yep ok okay no nope nah not huh next anything something mentioned above get got ' +
     'take time limit whats hows dont cant wont isnt arent doesnt didnt'
   ).split(' '),
 );
-// "are there any monthly fees?" has a topic, although each word can also ask about the last one.
-const CAN_BE_THE_TOPIC = new Set(['fee', 'rate', 'price', 'cost', 'requirement']);
+// "are there any monthly fees?" has a topic, and "is there a fee?" asks about the last one.
+const NAMES_A_FEE = /\b(?:monthly|yearly|annual|late|early) (?:fee|rate|price|cost|charge)s?\b/i;
 // "is there a cheaper one?" is about the last topic and not about the record on the screen.
 const ASKS_FOR_ANOTHER =
   /\b(?:more|else|other|another|next|alternatives?|options?|cheap\w*|fast\w*|better|best|big\w*|small\w*|first|second|third|last|versus|vs)\b/i;
@@ -126,9 +127,22 @@ const topicWords = (text: string) =>
     .filter(word => !isAboutATopic(word))
     .map(stem);
 
+/** True if the question speaks of the last topic, as "it" does. In "this store", "this" does not. */
+function pointsBack(text: string): boolean {
+  const words = text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  return words.some((word, i) => {
+    const next = words[i + 1];
+    const isAlone = next === undefined || isSmallWord(next) || isAboutATopic(next);
+    return LAST_TOPIC.has(word) || (THIS.has(word) && isAlone);
+  });
+}
+
 /** True for "how do I apply?" if a record has the title "How to apply". It is then the topic. */
 export function asksForTitle(query: string, records: KBDocument[]): boolean {
-  if (POINTS_BACK.test(query)) return false;
+  if (pointsBack(query)) return false;
   const asked = new Set(bigWords(query).map(stem));
   return records.some(({title}) => {
     const words = bigWords(title).map(stem);
@@ -158,10 +172,8 @@ export function recordsForFollowUp(
     return words.some(word => text.includes(word));
   });
   if (fitting.length > 0) return fitting;
-  // In "can it break?", "it" is the last topic. In "what about gift cards, are they free?" and in
-  // "what is the wifi password for this store", it is not.
-  const sameTopic = words.length === 1 && POINTS_BACK.test(asked) && !/about/i.test(start);
-  return sameTopic ? onScreen : [];
+  // In "what about gift cards, do they expire?", "they" is the new topic.
+  return pointsBack(asked) && !/about/i.test(start) ? onScreen : [];
 }
 
 /**
@@ -196,8 +208,7 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
 
   // "how do I apply?" has no topic of its own.
   const words = bigWords(trimmed);
-  const hasTopic =
-    !POINTS_BACK.test(trimmed) && words.some(word => CAN_BE_THE_TOPIC.has(stem(word)));
+  const hasTopic = NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed);
   return words.length > 0 && !hasTopic && words.every(isAboutATopic);
 }
 

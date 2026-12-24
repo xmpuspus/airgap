@@ -118,8 +118,11 @@ describe('tool execution', () => {
     );
   });
 
-  it('asks for a second try after no answer only when the tool reads', async () => {
-    const noAnswer = Object.assign(new Error('late'), {name: 'TimeoutError'});
+  it.each([
+    ['the time limit', Object.assign(new Error('late'), {name: 'TimeoutError'})],
+    // fetch() throws this also when the connection drops after the service got the request.
+    ['a lost connection', new TypeError('Network request failed')],
+  ])('after %s, asks for a second try only when the tool reads', async (_name, noAnswer) => {
     mockBackend.executeAction.mockRejectedValue(noAnswer);
 
     const change = await executeTool(tool({}), QUERY);

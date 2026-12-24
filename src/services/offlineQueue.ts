@@ -18,11 +18,9 @@ export function unfinishedRequestReply(): string {
   );
 }
 
-// The errors after a time limit. The server can still have the request.
-const TOO_LATE = ['AbortError', 'TimeoutError'];
-// With the TypeError of fetch() without a connection. The outbox sends such a request
-// again, and the request ID lets the server drop the repeat.
-const NO_ANSWER = new Set([...TOO_LATE, 'TypeError']);
+// The errors of fetch() when no answer comes in time, or when the connection drops. The
+// server can still have the request. In the outbox, the request ID lets it drop the repeat.
+const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError']);
 
 export function unsureRequestReply(): string {
   return interpolate(
@@ -33,7 +31,7 @@ export function unsureRequestReply(): string {
 
 /** A second try of a change that is already with the service can do it twice. */
 export function failedRequestReply(error: unknown, isChange: boolean): string {
-  const unsure = isChange && error instanceof Error && TOO_LATE.includes(error.name);
+  const unsure = isChange && error instanceof Error && NO_ANSWER.has(error.name);
   return unsure ? unsureRequestReply() : unfinishedRequestReply();
 }
 
@@ -132,13 +130,13 @@ class OfflineQueueService {
   getQueue(): QueueRecord[] {
     const raw = queueStorage().getString(QUEUE_KEY);
     if (!raw) return [];
-    let queue: QueueRecord[];
+    let saved: unknown;
     try {
-      queue = JSON.parse(raw);
+      saved = JSON.parse(raw);
     } catch {
       return [];
     }
-    if (!Array.isArray(queue)) return [];
+    const queue: QueueRecord[] = Array.isArray(saved) ? saved.filter(Boolean) : [];
     if (!this.loaded) {
       // A record still marked processing at the first load lost its call when
       // the app stopped, so it runs again on the next cycle. Older versions saved

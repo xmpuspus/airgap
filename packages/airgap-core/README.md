@@ -87,8 +87,8 @@ const airgap = createAirgap({
 - `send` must return a text to show. The package counts a blank text as a refusal.
 - With a connection, a request goes out at once and does not have a `requestId`. If it fails, `answer.kind` is
   `failed` and the outbox does not keep it.
-- If `send` runs past the time limit, your backend can still get the request later. After a change,
-  `answer.text` then tells the person to call and check before they ask again.
+- After the time limit, or if the connection drops, your backend can still have the request. If it was a
+  change, `answer.text` tells the person to call and check before they ask again.
 - Give each action its own `id`. `createAirgap` throws an error for two actions with one `id`.
 - Show `answer.replies` as buttons only under the last answer. "Yes" always belongs to the last question.
 - Without a connection, the request goes to the outbox. Call `airgap.sendOutbox()` when the connection is back.

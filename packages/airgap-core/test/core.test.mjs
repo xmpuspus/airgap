@@ -449,7 +449,9 @@ test('broken data in the storage does not stop the app', async () => {
   const airgap = createAirgap({...base, storage, isOnline: () => false});
   await airgap.ask('cancel my order');
   await airgap.ask('yes');
-  for (const broken of ['not json', '"text"', '{}', 'null', '7']) {
+  // The package saves each value as a JSON text, so the inner value can be broken too.
+  const inner = ['not json', '{}', 'null', '7', '[null]'];
+  for (const broken of [...inner, ...inner.map(value => JSON.stringify(value))]) {
     for (const key of storage.saved.keys()) storage.saved.set(key, broken);
     const next = createAirgap({...base, storage});
     assert.deepEqual(next.outbox(), []);
@@ -474,6 +476,30 @@ test('an answer that arrives after clear() leaves the new conversation alone', a
   reply('Order 7 arrives today.');
   await old;
   assert.equal((await airgap.ask('yes')).text, 'Cancelled 1');
+});
+
+test('an answer that arrives after clear() leaves the new turns and the last record', async () => {
+  const storage = memoryStorage();
+  const waiting = [];
+  const send = () => new Promise(resolve => waiting.push(resolve));
+  const airgap = createAirgap({...base, storage, send});
+  const next = () => new Promise(resolve => setImmediate(resolve));
+  const old = airgap.ask('where is my order');
+  await next();
+  airgap.clear();
+  // The person asks the same again, and the new answer comes first.
+  const again = airgap.ask('where is my order');
+  await next();
+  waiting[1]('Order 8 arrives today.');
+  await again;
+  await airgap.ask('delivery');
+  waiting[0]('Order 7 arrives today.');
+  await old;
+  const saved = JSON.stringify([...storage.saved]);
+  assert.match(saved, /where is my order/);
+  assert.match(saved, /Order 8/);
+  assert.doesNotMatch(saved, /Order 7/);
+  assert.match((await airgap.ask('are you sure?')).text, /Delivery takes 2 days/);
 });
 
 test('after the time limit, the answer does not ask for a second try of a change', async () => {

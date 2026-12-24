@@ -108,8 +108,9 @@ minor releases.
 - A short new question such as "gift cards" no longer gets the record of the question before it.
 - "Is it free?" and "How do I apply?" stay on the record that the app showed last. Before, a new search
   could change to another record.
-- After a time limit, the app does not know if the backend got a change, and it now says so. Before, it
+- After a time limit or a lost connection, the app says that a change can still go through. Before, it
   asked the person to try again, and the backend could do the change twice.
+- On an iPhone, the header shows the bot name and the status. The company name did not fit next to them.
 - "Thanks" after an answer gets a reply. Before, the app said that it did not find a record.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.

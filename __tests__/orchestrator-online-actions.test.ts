@@ -15,7 +15,13 @@ jest.mock('../src/utils/onlineCheck', () => ({
   getOnlineActionType: () => mockActionType,
 }));
 
-const mockBackend = {checkBalance: jest.fn(), changePlan: jest.fn()};
+const mockBackend = {
+  checkBalance: jest.fn(),
+  changePlan: jest.fn(),
+  executeAction: jest.fn(async () => {
+    throw new Error('HTTP 404');
+  }),
+};
 jest.mock('../src/services/backendConnector', () => ({
   ...jest.requireActual('../src/services/backendConnector'),
   getBackendConnector: () => mockBackend,

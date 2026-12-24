@@ -60,7 +60,7 @@ export const nativeModules = {
           return undefined;
         }
       };
-      const keys = () => read('keys') ?? [];
+      const keys = () => [read('keys')].flat().filter(key => typeof key === 'string');
       const store = {
         getString: read, getNumber: read, getBoolean: read,
         contains: key => read(key) !== undefined,

@@ -179,10 +179,15 @@ export function clearConversationHistory(): void {
  */
 export function dropLateAnswer(question: string, answer: string): void {
   ensureHistoryLoaded();
-  conversationHistory = conversationHistory.filter(({role, text}) =>
-    role === 'user' ? text !== question.trim() : !answer.endsWith(text),
-  );
-  lastRecordAnswer = null;
+  const last = (role: ConversationTurn['role'], isLate: (text: string) => boolean) =>
+    conversationHistory.map(turn => turn.role === role && isLate(turn.text)).lastIndexOf(true);
+  // The person can ask the same again after the clear, so only the newest two turns go.
+  const late = [
+    last('user', text => text === question.trim()),
+    last('bot', text => answer.endsWith(text)),
+  ];
+  conversationHistory = conversationHistory.filter((_turn, i) => !late.includes(i));
+  if (lastRecordAnswer && answer.endsWith(lastRecordAnswer.text)) lastRecordAnswer = null;
   saveHistory();
 }
 
@@ -229,7 +234,9 @@ function needsConfirmation({tool, actionType}: ActionRequest): boolean {
   if (tool) return changesSomething(tool);
   // An account action only names the hotline and sends nothing.
   if (actionType === 'account_action') return false;
-  return changesSomething(actions.find(a => a.id === actionType));
+  // A config can give a lookup and a change the same id by mistake.
+  const sameId = actions.filter(a => a.id === actionType);
+  return sameId.length === 0 || sameId.some(changesSomething);
 }
 
 interface Question {

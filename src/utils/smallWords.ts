@@ -11,16 +11,21 @@ const SMALL_WORDS = new Set(
   ).split(' '),
 );
 
-// After these words, "us" is the company or the people, as in "help us".
-const NOT_A_COUNTRY =
-  /\b(?:about|with|of|for|by|let|help|helps|tell|give|gives|show|send|contact|call|calls|email|text|message|reach|visit|join|follow|ask|meet|find|charge|between|like|than|remind|notify|update)\s+$/i;
-const LONGEST_BEFORE = 12;
+// "us" is the company or the people, as in "help us" and "send it to us". It is a country only
+// at the start of a question, or next to a word about a place or a journey.
+const BEFORE_A_COUNTRY =
+  /(?:^|\b(?:the|in|roaming|(?:roaming|travel\w*|ship\w*|fly\w*|flights?|trip|calls?|going) (?:to|for)))\s*$/i;
+const AFTER_A_COUNTRY = /^\s+(?:roaming|visa|dollars?|numbers?|travel|trip|shipping|sim)\b/i;
+const NEAR = 24;
 
 /** Writes the country in "roaming in us" as "US", so that it differs from "help us". */
 export const markCountry = (text: string) =>
   text.replace(/\bus\b/gi, (us, at: number) => {
-    const before = text.slice(Math.max(0, at - LONGEST_BEFORE), at);
-    return us !== 'US' && NOT_A_COUNTRY.test(before) ? 'us' : 'US';
+    const isCountry =
+      us === 'US' ||
+      BEFORE_A_COUNTRY.test(text.slice(Math.max(0, at - NEAR), at)) ||
+      AFTER_A_COUNTRY.test(text.slice(at + us.length, at + NEAR));
+    return isCountry ? 'US' : 'us';
   });
 
 export const isSmallWord = (word: string) => word !== 'US' && SMALL_WORDS.has(word.toLowerCase());

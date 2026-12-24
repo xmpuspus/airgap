@@ -88,6 +88,9 @@ test.each([
   'ok',
   'what days does it come?',
   'can it break?',
+  'what if it gets damaged during transit?',
+  'can you explain it to us?',
+  'what time exactly?',
 ])('after a question about shipping, "%s" stays on that topic', async next => {
   expect((await second('how does shipping work', next))?.[0]).toBe('delivery');
 });
@@ -114,7 +117,10 @@ test.each([
   ['what are your rates?', 'rates'],
   ['is there a late fee for it?', 'delivery'],
   ['how much is it?', 'delivery'],
-])('"%s" gets the general record of that name', async (next, id) => {
+  // Only "monthly" or "late" says which fee, so a plain fee is about the last record.
+  ['is there a fee?', 'warranty', 'how long is the warranty'],
+  ['how much is the fee?', 'warranty', 'how long is the warranty'],
+])('"%s" gets the record %s', async (next, id, first = 'how long does delivery take') => {
   const general = [
     record('apply', 'How to apply', 'Fill in the form at the desk.', []),
     record('late', 'Late fees', 'A late item costs 1 dollar for each day.', []),
@@ -125,7 +131,7 @@ test.each([
   const files = {'all.json': JSON.stringify([...RECORDS, ...general])};
   replaceKnowledgeFromBundle(JSON.stringify({files}));
   try {
-    expect((await second('how long does delivery take', next))?.[0]).toBe(id);
+    expect((await second(first, next))?.[0]).toBe(id);
   } finally {
     load();
   }

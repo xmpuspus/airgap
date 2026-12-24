@@ -202,6 +202,18 @@ describe('a request that holds a question word or a "not"', () => {
   });
 });
 
+it('asks first when a lookup has the same id as the change', async () => {
+  const lookup = {id: 'plan_change', label: 'My plan', keywords: ['which plan do I have']};
+  config.actions.unshift({...lookup, requiresOnline: true, stateChanging: false});
+  try {
+    const asked = await processMessage('change my plan to 999');
+    expect(asked.audit?.responseReason).toBe('awaiting_confirmation');
+    expect(mockCalls).toEqual([]);
+  } finally {
+    config.actions.shift();
+  }
+});
+
 describe('a tool with no stateChanging flag', () => {
   const tools = (config as unknown as {tools: ToolDefinition[]}).tools;
   afterEach(() => {

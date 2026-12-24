@@ -73,9 +73,16 @@ it('finds the right plan, balance and country in the telecom records', () => {
       expect(searchKB(question)[0].title).toContain('USA');
     }
     expect(searchKB('Are you with us?')).toEqual([]);
-    expect(searchKB('can you help us?').map(({title}) => title)).not.toContain(
-      searchKB('US roaming')[0].title,
-    );
+    for (const question of [
+      'can you help us?',
+      'can you assist us?',
+      'what can you offer us?',
+      'can you get back to us?',
+      'do you deliver to us?',
+    ]) {
+      const titles = searchKB(question).map(({title}) => title);
+      expect([question, ...titles]).not.toContain(searchKB('US roaming')[0].title);
+    }
     expect(searchKB('How do I check my prepaid balance?')[0].title).toBe(
       'How to check prepaid balance',
     );

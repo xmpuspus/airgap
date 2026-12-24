@@ -152,8 +152,6 @@ class MeaningSearch {
     if (!model) return null;
     try {
       const wanted = await this.embed(model.queryPrompt.replace('{text}', () => question));
-      // The numbers belong to the old records if a sync came in between.
-      if (!this.isReady()) return null;
       return new Map(
         [...this.vectors].map(([id, vector]) => [
           id,
@@ -181,6 +179,9 @@ export const meaningSearch = new MeaningSearch();
 
 /** The records for a question. Without a ready model, search by words finds them. */
 export async function findRecords(query: string, options?: {topK?: number}): Promise<KBDocument[]> {
+  const records = getAllDocuments();
   const scores = comparesValues(query) ? null : await meaningSearch.scores(query);
-  return scores ? rankByMeaning(query, scores, options) : searchKB(query, options);
+  // The scores belong to the old records if a sync came in between.
+  const fits = scores !== null && records === getAllDocuments();
+  return fits ? rankByMeaning(query, scores, options) : searchKB(query, options);
 }

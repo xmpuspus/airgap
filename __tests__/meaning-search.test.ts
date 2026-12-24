@@ -210,9 +210,20 @@ test('a short fault does not leave half a record in the saved numbers', async ()
 
 test('a sync during a question does not rank the new records with the old numbers', async () => {
   await meaningSearch.prepare();
+  const giftCards = [doc('bill', 'Gift cards', 'A gift card has no end date.')];
   const question = findRecords('owe money');
-  load([doc('bill', 'Gift cards', 'A gift card has no end date.')]);
+  load(giftCards);
   expect(await question).toEqual([]);
+
+  // The sync can also come after the app compared the question with the old records.
+  load(records);
+  await meaningSearch.prepare();
+  const compare = jest.spyOn(meaningSearch, 'scores').mockImplementationOnce(async () => {
+    load(giftCards);
+    return new Map([['bill', 1]]);
+  });
+  expect(await findRecords('owe money')).toEqual([]);
+  compare.mockRestore();
 });
 
 test('the app computes each record once, and again only after a change', async () => {

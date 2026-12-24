@@ -149,7 +149,7 @@ export function rankByMeaning(
       const wordScore = words.get(doc.id) ?? 0;
       // A question that equals the title or a keyword of a record always gets that record.
       const named = [doc.title, ...doc.keywords].some(name => normalizeKeyword(name) === asked);
-      const total = (named ? 2 : 0) + closeness + (WORD_WEIGHT * wordScore) / bestWords;
+      const total = (named ? 3 : 0) + closeness + (WORD_WEIGHT * wordScore) / bestWords;
       return {doc, closeness, wordScore, named, total};
     })
     .filter(({closeness, named}) => named || closeness >= limit)
