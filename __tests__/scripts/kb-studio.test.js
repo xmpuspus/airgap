@@ -55,6 +55,7 @@ test('replaces the sample documents of this app with a Markdown file', async () 
     ['stop (Enter)?', 'r'],
   ]);
   expect(output).toContain('Library hours: Fines');
+  expect(output).toContain('Saved 2 record(s) to');
   expect(code).toBe(0);
   const files = fs.readdirSync(path.join(app, 'src/knowledge')).sort();
   expect(files).toEqual(['index.ts', 'library.json', 'manifest.ts']);

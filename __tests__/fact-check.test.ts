@@ -7,7 +7,12 @@ jest.mock('react-native-mmkv', () => require('./helpers/rn-mocks').rnMmkv());
 
 import {existsSync, readFileSync, readdirSync} from 'fs';
 import {join} from 'path';
-import {checkGrounding, createGroundedTokenGate} from '../src/services/safetyLayer';
+import {config} from '../src/config/loader';
+import {
+  checkGrounding,
+  createGroundedTokenGate,
+  type SafetyConfig,
+} from '../src/services/safetyLayer';
 import {getAllDocuments} from '../src/knowledge';
 import type {KBDocument} from '../src/types/knowledge';
 
@@ -144,6 +149,31 @@ describe.each(templates)('the %s records', template => {
     }
     expect(missed).toEqual([]);
     if (template !== 'government-services') expect(changed).toBeGreaterThan(20);
+  });
+});
+
+describe('without the sentence check', () => {
+  const safety = (config as unknown as {safety: SafetyConfig}).safety;
+  const original = safety.groundingRules;
+  beforeEach(() => {
+    safety.groundingRules = {...original, forbidUnsupportedStatements: false};
+  });
+  afterEach(() => {
+    safety.groundingRules = original;
+  });
+
+  it.each([
+    ['Name "PLDT"', 'faq-007', 'any ACME store', 'any PLDT store'],
+    ['Date "December"', 'promo-summer-data-fest', 'June 30, 2026', 'the end of December'],
+  ])('still reports %s', (issue, id, from, to) => {
+    const source = record(id);
+    const {issues} = checkGrounding(source.content.replace(from, to), [source]);
+    expect(issues.join('\n')).toContain(issue);
+  });
+
+  it('allows a sentence that is not in the records', () => {
+    const answer = 'We hope that this helps you with your question today.';
+    expect(checkGrounding(answer, [record('faq-007')]).grounded).toBe(true);
   });
 });
 

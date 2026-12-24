@@ -244,6 +244,8 @@ describe('kb:import', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('.docx');
     expect(result.stderr).toContain('PDF');
+    // A person reads this, so it is one message and not a stack trace.
+    expect(result.stderr).not.toMatch(/^\s+at /m);
   });
 
   test('refuses a plain http address', () => {
@@ -251,6 +253,25 @@ describe('kb:import', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('https');
   });
+});
+
+test('generate-manifest writes the file list that this repository has', () => {
+  const root = path.join(__dirname, '../..');
+  const app = path.join(dir, 'app');
+  fs.cpSync(path.join(root, 'scripts/lib'), path.join(app, 'scripts/lib'), {recursive: true});
+  fs.copyFileSync(
+    path.join(root, 'scripts/generate-manifest.js'),
+    path.join(app, 'scripts/generate-manifest.js'),
+  );
+  fs.cpSync(path.join(root, 'src/knowledge'), path.join(app, 'src/knowledge'), {recursive: true});
+  const list = path.join(app, 'src/knowledge/manifest.ts');
+  const committed = fs.readFileSync(list, 'utf8');
+  fs.rmSync(list);
+  const result = spawnSync(process.execPath, [path.join(app, 'scripts/generate-manifest.js')], {
+    encoding: 'utf8',
+  });
+  expect(result.stderr).toBe('');
+  expect(fs.readFileSync(list, 'utf8')).toBe(committed);
 });
 
 describe('markdownToDocs', () => {

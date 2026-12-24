@@ -151,7 +151,6 @@ export class ModelManager {
     // Both use the same two paths, so a download waits for a delete to end.
     await this.deleting;
     const dirExists = await RNFS.exists(this.modelsDir);
-    checkNotStopped();
     if (!dirExists) {
       await RNFS.mkdir(this.modelsDir);
     }

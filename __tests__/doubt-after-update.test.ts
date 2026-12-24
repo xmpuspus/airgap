@@ -9,7 +9,7 @@ jest.mock('uuid', () => ({v4: () => 'test-id'}));
 import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
 import {clearConversationHistory, processMessage} from '../src/services/orchestrator';
 
-const load = (content: string, id = 'fee', title = 'Transfer fee') =>
+const load = (content: string, id = 'fee', title = 'Transfer fee', metadata = {}) =>
   replaceKnowledgeFromBundle(
     JSON.stringify({
       files: {
@@ -21,7 +21,7 @@ const load = (content: string, id = 'fee', title = 'Transfer fee') =>
             content,
             keywords: ['transfer fee'],
             tags: [],
-            metadata: {},
+            metadata,
           },
         ]),
       },
@@ -37,6 +37,15 @@ test('a doubt repeats the record while it stays the same', async () => {
   const again = await processMessage('are you sure?');
   expect(again.text).toContain('The record has not changed');
   expect(again.text).toContain('10 pesos');
+});
+
+test('a doubt repeats a record that must stay word for word', async () => {
+  load('A transfer costs 10 pesos.', 'fee', 'Transfer fee', {verbatim: true});
+  await processMessage('transfer fee');
+  const again = await processMessage('are you sure?');
+  expect(again.text).toContain('The record has not changed');
+  expect(again.text).toContain('10 pesos');
+  expect(again.audit?.kbDocIds).toEqual(['fee']);
 });
 
 test('a doubt after a sync shows a title that changed', async () => {

@@ -125,6 +125,18 @@ def check_size(browser, base, width, height, shots):
     return {"width": width, "templates": len(names)}
 
 
+def check_home_link(browser, base):
+    """The template list on the home page opens the demo of the chosen company."""
+    page = browser.new_page()
+    page.goto(f"{base}/index.html", wait_until="networkidle")
+    page.locator("#vertical").select_option("banking")
+    link = page.locator("#try-template")
+    expect(link).to_have_attribute("href", "demo.html?template=banking")
+    link.click()
+    expect(page.locator("body[data-template='banking'] .message.bot")).to_have_count(1)
+    page.close()
+
+
 def check_fast_switching(browser, base):
     """A late answer or a late file must not change the chat that is on the page."""
     # The service worker would answer before the page route can hold a file.
@@ -201,6 +213,7 @@ def main():
             for width, height in [(1440, 900), (375, 812)]
         ]
         check_fast_switching(browser, base)
+        check_home_link(browser, base)
         browser.close()
     if server:
         server.shutdown()

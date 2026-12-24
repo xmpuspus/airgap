@@ -142,6 +142,11 @@ describe('safetyLayer.checkConfidence', () => {
       expect(confidence).toBe(0.75);
     });
 
+    test('a record that search by meaning found passes, because that search has its own limit', () => {
+      const found = doc({metadata: {score: 0, closeness: 0.7}});
+      expect(checkConfidence([found])).toEqual({confident: true, confidence: 0.7});
+    });
+
     test('a weak metadata score fails', () => {
       expect(checkConfidence([doc({metadata: {score: 0.5}})]).confident).toBe(false);
     });

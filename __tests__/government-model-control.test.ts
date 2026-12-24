@@ -83,6 +83,17 @@ describe('government model control', () => {
     revertToCompiledKnowledge();
   });
 
+  it('does not run a model when the operator wants records as written', async () => {
+    config.llm = {...config.llm, answerStyle: 'records'};
+    const reply = jest.fn(() => 'A reply that nobody asked for.');
+    registerInferenceProvider(fixtureProvider(reply));
+    const response = await processMessage('Who is the current president?');
+    expect(reply).not.toHaveBeenCalled();
+    expect(response.source).toBe('search');
+    expect(response.audit?.providerId).toBeUndefined();
+    expect(response.audit?.providerFailure).toBeUndefined();
+  });
+
   it('shows the record and names an inexact copy when the model paraphrases', async () => {
     registerInferenceProvider(
       fixtureProvider(() => 'Ferdinand R. Marcos Jr. is the President of the Philippines.'),

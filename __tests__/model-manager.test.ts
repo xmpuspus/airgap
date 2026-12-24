@@ -33,10 +33,74 @@ jest.mock('../src/config/loader', () => ({
     sizeMB: 1,
     sha256: 'expected-sha',
   },
-  config: {backend: {}},
+  config: {
+    backend: {},
+    knowledge: {
+      search: {
+        model: {
+          filename: 'search.gguf',
+          url: 'https://models.example/search.gguf',
+          sizeBytes: 50,
+          sha256: 'search-sha',
+        },
+      },
+    },
+  },
 }));
 
-import {modelManager} from '../src/services/modelManager';
+import {ModelManager, modelManager, searchModelManager} from '../src/services/modelManager';
+import {getSecureStore} from '../src/services/secureStorage';
+
+describe('the search model', () => {
+  const PATH = '/tmp/airgap-model-test/models/search.gguf';
+  const flags = () =>
+    ['model_downloaded', 'search_model_downloaded'].map(key =>
+      getSecureStore('model-manager').getBoolean(key),
+    );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getSecureStore('model-manager').clearAll();
+    mockExists.mockImplementation(async (path: string) => path === PATH);
+    mockStat.mockResolvedValue({size: 50});
+    mockHash.mockResolvedValue('search-sha');
+  });
+
+  test('has its own file, size, checksum and state', async () => {
+    await expect(searchModelManager!.isModelDownloaded()).resolves.toBe(true);
+    expect(mockHash).toHaveBeenCalledWith(PATH, 'sha256');
+    expect(flags()).toEqual([undefined, true]);
+
+    mockExists.mockResolvedValue(false);
+    await expect(searchModelManager!.isModelDownloaded()).resolves.toBe(false);
+    expect(flags()).toEqual([undefined, false]);
+  });
+
+  test('is not used when the checksum of the file is wrong', async () => {
+    mockHash.mockResolvedValue('expected-sha');
+    await expect(searchModelManager!.isModelDownloaded()).resolves.toBe(false);
+    expect(flags()).toEqual([undefined, false]);
+    expect(mockUnlink).toHaveBeenCalledWith(PATH);
+  });
+
+  test('names its own size when a download is too short', async () => {
+    mockExists.mockResolvedValue(false);
+    mockStat.mockResolvedValue({size: 100});
+    mockDownloadFile.mockReturnValueOnce({jobId: 1, promise: Promise.resolve({statusCode: 200})});
+    await expect(searchModelManager!.downloadModel(() => undefined)).rejects.toThrow(
+      'expected 50 bytes, got 100',
+    );
+  });
+
+  test('a model without a size in the configuration needs only its checksum', async () => {
+    const manager = new ModelManager(
+      {...searchModelManager!.file, sizeBytes: undefined},
+      'search_model_downloaded',
+    );
+    mockStat.mockResolvedValue({size: 7});
+    await expect(manager.isModelDownloaded()).resolves.toBe(true);
+  });
+});
 
 describe('model manager file checks', () => {
   beforeEach(() => {
@@ -172,6 +236,62 @@ describe('model manager file checks', () => {
     expect(await failure).toContain('stopped');
     await new Promise(resolve => setImmediate(resolve));
     expect([...files]).toEqual([]);
+  });
+
+  test('a stopped download does not check or remove the file of the next one', async () => {
+    const files = keepFiles();
+    let finishFirst: (result: {statusCode: number}) => void = () => undefined;
+    mockDownloadFile.mockImplementationOnce(() => ({
+      jobId: 13,
+      promise: new Promise(resolve => (finishFirst = resolve)),
+    }));
+    const first = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    await modelManager.deleteModel();
+
+    let finishSecond: (result: {statusCode: number}) => void = () => undefined;
+    mockDownloadFile.mockImplementationOnce(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 14, promise: new Promise(resolve => (finishSecond = resolve))};
+    });
+    const second = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    finishFirst({statusCode: 200});
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockHash).not.toHaveBeenCalled();
+    finishSecond({statusCode: 200});
+    await second;
+    expect(await first).toContain('stopped');
+    expect([...files]).toEqual([MODEL]);
+  });
+
+  test('a stopped download does not remove the partial file of the next one', async () => {
+    const files = keepFiles();
+    let answer: (exists: boolean) => void = () => undefined;
+    const exists = mockExists.getMockImplementation()!;
+    let held = false;
+    mockExists.mockImplementation((path: string) => {
+      if (!path.endsWith('.partial') || held) return exists(path);
+      held = true;
+      return new Promise(resolve => (answer = resolve));
+    });
+    const first = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    await modelManager.deleteModel();
+
+    let finish: (result: {statusCode: number}) => void = () => undefined;
+    mockDownloadFile.mockImplementationOnce(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 15, promise: new Promise(resolve => (finish = resolve))};
+    });
+    const second = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    answer(true);
+    await new Promise(resolve => setImmediate(resolve));
+    expect([...files]).toEqual([`${MODEL}.partial`]);
+    finish({statusCode: 200});
+    await second;
+    expect(await first).toContain('stopped');
   });
 
   test('a late check of a stopped download does not remove the next file', async () => {

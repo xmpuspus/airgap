@@ -79,14 +79,35 @@ describe('model readiness', () => {
   test('an app that shows records needs no download, and offers the search model', async () => {
     mockGetMode.mockReturnValue('prefer-offline');
     mockRewords.mockReturnValue(false);
+    const {llm} = config;
+    config.llm = {...llm, cloud: {enabled: true}};
     const text = await render();
+    config.llm = llm;
     mockRewords.mockReturnValue(true);
     expect(text).toContain('Answers are ready');
-    expect(text).toContain('Start Chatting');
+    // One start button, also with a large model on the phone and a service set up.
+    expect(text.match(/Start Chatting/g)).toHaveLength(1);
+    expect(text).not.toContain('Use Set-Up Service');
     expect(text).toContain('Download (176 MB)');
     expect(text).not.toContain('Demo');
     expect(text).not.toContain('Install Local AI');
   });
+});
+
+test('a screen reader says the same words as the start button', async () => {
+  for (const [rewords, mode, label] of [
+    [true, 'demo', 'Try Offline Demo'],
+    [false, 'prefer-offline', 'Start Chatting'],
+  ] as const) {
+    mockGetMode.mockReturnValue(mode);
+    mockRewords.mockReturnValue(rewords);
+    let tree: ReturnType<typeof create>;
+    await act(async () => {
+      tree = create(<OnboardingScreen {...({navigation: {replace: jest.fn()}} as any)} />);
+    });
+    expect(tree!.root.findAllByProps({accessibilityLabel: label}).length).toBeGreaterThan(0);
+  }
+  mockRewords.mockReturnValue(true);
 });
 
 test('the page scrolls below the status bar, not under it', async () => {

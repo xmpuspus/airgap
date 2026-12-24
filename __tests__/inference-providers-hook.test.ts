@@ -162,4 +162,8 @@ test('shows only document answers when demo mode owns the active provider chain'
     {id: 'demo', enabled: true, priority: 30, platform: 'all'},
   ]);
   expect(selectProviderEntriesForMode('offline-only', entries)).toEqual(entries);
+  // The configuration can leave document answers out. The app always has them.
+  expect(selectProviderEntriesForMode('demo', entries.slice(0, 2))).toEqual([
+    {id: 'demo', enabled: true, priority: 0},
+  ]);
 });
