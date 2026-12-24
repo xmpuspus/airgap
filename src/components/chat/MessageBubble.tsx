@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   flashOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0,
   },
   refusalBubble: {

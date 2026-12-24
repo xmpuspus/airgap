@@ -164,7 +164,7 @@ const appleNativeBridge = NativeModules.AppleFoundationModelsModule as
   | AppleNativeBridge
   | undefined;
 const appleEvents = appleNativeBridge
-  ? (new NativeEventEmitter(appleNativeBridge as never) as AppleEventSource)
+  ? (new NativeEventEmitter(appleNativeBridge as never) as unknown as AppleEventSource)
   : undefined;
 
 export const appleFoundationModelsProvider = createAppleFoundationModelsProvider(
