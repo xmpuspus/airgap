@@ -4,60 +4,54 @@ on:
   push:
     tags:
       - 'create-airgap-bot-v*'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  pack:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/create-airgap-bot
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Setup Node
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22.11'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: npm ci
-        # A step-level path is relative to the workspace root, not to the
-        # job default above.
-        working-directory: .
-
-      - name: Type check
-        run: npx tsc --noEmit
-
-      - name: Build
-        run: npm run build
-
-      - name: Run tests
-        run: npm test
-
-      - name: Test packed offline scaffold
+          node-version: '22.18'
+      - name: Check that the tag has the version of the package
+        run: test "$GITHUB_REF_NAME" = "create-airgap-bot-v$(node -p "require('./packages/create-airgap-bot/package.json').version")"
+      - run: npm ci
+      - name: Type check and build
+        run: npx tsc --noEmit && npm run build
+        working-directory: packages/create-airgap-bot
+      - name: Test the packed scaffold offline
         run: npm run cli:pack:test
-        # A step-level path is relative to the workspace root, not to the
-        # job default above.
-        working-directory: .
-
-      - name: Conflict check
+      - name: Check that the npm name still belongs to this project
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # The gh CLI is preinstalled on ubuntu-latest. Conflict-check exits
-          # non-zero if the npm name or repo namespace is already taken.
-          npm run conflict-check
+        run: npm run conflict-check --workspace create-airgap-bot
+      - run: npm pack --workspace create-airgap-bot
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: create-airgap-bot-*.tgz
+          if-no-files-found: error
 
-      - name: Dry-run publish
-        run: npm publish --dry-run
-
-      - name: Publish to npm
-        env:
+  # The npm token is only in this job, which does not run code of a dependency.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.18'
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+      - env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: npm publish ./create-airgap-bot-*.tgz --access public --provenance

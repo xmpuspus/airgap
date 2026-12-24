@@ -1,4 +1,6 @@
+import type {KBDocument} from '../types/knowledge';
 import type {ConversationTurn} from './promptBuilder';
+import {isSmallWord, markCountry} from './smallWords';
 
 // Topic keywords that signal a new standalone query even when short.
 // If a 1-3 word query contains one of these, it's a new topic, not a follow-up.
@@ -67,8 +69,9 @@ const FOLLOW_UP_PATTERNS = [
   /\b(any alternatives|other options|something else|another plan)\b/i,
 
   // Clarification
-  /^(what do you mean|i don't understand|can you clarify|huh\??|what\??)/i,
-  /^(sorry|wait|actually|but)/i,
+  /^(what do you mean|i don't understand|can you clarify)/i,
+  /^(huh|what)\b/i,
+  /^(sorry|wait|actually|but)\b/i,
 
   // Yes/no responses (following a question from the bot)
   /^(yes|yeah|yep|sure|ok|okay|no|nope|nah|not really)$/i,
@@ -76,6 +79,127 @@ const FOLLOW_UP_PATTERNS = [
   // Short queries that likely reference previous context
   /^(how much|what price|how long|when|where|which)\?*$/i,
 ];
+
+// The start of a follow-up, which says nothing about its topic.
+const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
+// "is it online?", "can I do it online?" and "does it expire?"
+const ABOUT_IT =
+  /^(?:is|are|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that|they|them) [\p{L}-]+[\s?!.]*$/iu;
+const LAST_TOPIC = new Set(['it', 'its', 'they', 'them']);
+const THIS = new Set(['this', 'that', 'these', 'those']);
+// Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
+const WORDS_ABOUT_A_TOPIC = new Set(
+  (
+    'price cost fee rate requirement step detail info information duration deadline option ' +
+    'alternative cheap cheaper cheapest fast faster fastest good better best big bigger small ' +
+    'smaller first second third last one monthly total exact exactly many much long often far soon late ' +
+    'early free available include included need needed required qualify eligible apply work happen ' +
+    'both either any other else more again mean understand clarify explain elaborate really sure ' +
+    'yes yeah yep ok okay no nope nah not huh next anything something mentioned above get got ' +
+    'take time limit whats hows dont cant wont isnt arent doesnt didnt'
+  ).split(' '),
+);
+// "are there any monthly fees?" has a topic, and "is there a fee?" asks about the last one.
+const NAMES_A_FEE = /\b(?:monthly|yearly|annual|late|early) (?:fee|rate|price|cost|charge)s?\b/i;
+// "is there a cheaper one?" is about the last topic and not about the record on the screen.
+const ASKS_FOR_ANOTHER =
+  /\b(?:more|else|other|another|next|alternatives?|options?|cheap\w*|fast\w*|better|best|big\w*|small\w*|first|second|third|last|versus|vs)\b/i;
+
+const stem = (word: string) => word.toLowerCase().replace(/ies$/, 'y').replace(/s$/, '');
+const isAboutATopic = (word: string) =>
+  WORDS_ABOUT_A_TOPIC.has(word.toLowerCase()) || WORDS_ABOUT_A_TOPIC.has(stem(word));
+
+const SHORT_FORMS = new Set(['s', 're', 've', 'll', 'd', 'm']);
+
+/** "don't" says nothing about a topic, and "what's" is the word "what". */
+function withoutShortForm(token: string): string[] {
+  const parts = token.split(/['’]/).filter(Boolean);
+  const end = parts.length === 2 ? parts[1].toLowerCase() : '';
+  if (end === 't') return [];
+  return SHORT_FORMS.has(end) ? [parts[0]] : parts;
+}
+
+const bigWords = (text: string) =>
+  markCountry(text)
+    .split(/[^\p{L}\p{N}'’]+/u)
+    .flatMap(withoutShortForm)
+    .filter(word => !isSmallWord(word));
+
+const topicWords = (text: string) =>
+  bigWords(text)
+    .filter(word => !isAboutATopic(word))
+    .map(stem);
+
+/** True if the question speaks of the last topic, as "it" does. In "this store", "this" does not. */
+function pointsBack(text: string): boolean {
+  const words = text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  return words.some((word, i) => {
+    const next = words[i + 1];
+    const isAlone =
+      next === undefined || SHORT_FORMS.has(next) || isSmallWord(next) || isAboutATopic(next);
+    return LAST_TOPIC.has(word) || (THIS.has(word) && isAlone);
+  });
+}
+
+/** True for "how do I apply?" if a record has the title "How to apply". It is then the topic. */
+export function asksForTitle(query: string, records: KBDocument[]): boolean {
+  if (pointsBack(query)) return false;
+  const asked = new Set(bigWords(query).map(stem));
+  return records.some(({title}) => {
+    const words = bigWords(title).map(stem);
+    return words.length > 0 && words.every(word => asked.has(word));
+  });
+}
+
+interface FollowUpRecords {
+  /** What the search finds for the question together with the last topic. */
+  withTopic: KBDocument[];
+  /** What the last answer showed. */
+  shown?: KBDocument[];
+  /** Searches for the question alone. */
+  findAlone: () => Promise<KBDocument[]>;
+}
+
+/**
+ * The records that a follow-up may show. "gift cards" after a question about refunds only
+ * looks like a follow-up, so a record must have one of its words. "Is it free?" has no topic
+ * of its own, so it is about the records that the last answer showed.
+ */
+export async function recordsForFollowUp(
+  query: string,
+  {withTopic, shown = [], findAlone}: FollowUpRecords,
+): Promise<KBDocument[]> {
+  const [start = ''] = START.exec(query.trim()) ?? [];
+  const asked = query.trim().slice(start.length);
+  const words = topicWords(asked);
+  const onScreen = shown.length > 0 ? shown : withTopic;
+  if (words.length === 0) {
+    const another = ASKS_FOR_ANOTHER.test(asked) && withTopic.length > 0;
+    const records = another ? withTopic : onScreen;
+    return records.length > 0 ? records : findAlone();
+  }
+  const fits = ({title, content, keywords}: KBDocument) => {
+    const text = topicWords([title, content, ...keywords].join(' '));
+    return words.some(word => text.includes(word));
+  };
+  // In "is it online?", "it" is the last topic. In "what about gift cards, do they expire?",
+  // "they" is the new one.
+  const stays = onScreen.length > 0 && pointsBack(asked) && !/about/i.test(start);
+  if (stays && ABOUT_IT.test(asked)) return onScreen;
+  // After a delivery question, "what if it is damaged?" is for a record with the title "Damaged
+  // items". One word in the text of another record is too little.
+  const needsName = stays && words.length === 1;
+  const replaces = (record: KBDocument) => fits(needsName ? {...record, content: ''} : record);
+  const fitting = withTopic.filter(replaces);
+  if (fitting.length > 0) return fitting;
+  const alone = await findAlone();
+  if (!stays) return alone;
+  const better = alone.filter(replaces);
+  return better.length > 0 ? better : onScreen;
+}
 
 /**
  * Detect if the current query is a follow-up to the previous conversation.
@@ -102,12 +226,20 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
     return true;
   }
 
+  // "what about monthly fees?" has a topic, and "what is the monthly fee?" asks about the last one.
+  const namesAFee = NAMES_A_FEE.test(trimmed) && !pointsBack(trimmed);
+  if (namesAFee && /^(?:and )?(?:what|how) about\b/i.test(trimmed)) return false;
+
   // Check follow-up patterns
   for (const pattern of FOLLOW_UP_PATTERNS) {
     if (pattern.test(trimmed)) return true;
   }
 
-  return false;
+  if (ABOUT_IT.test(trimmed)) return true;
+
+  // "how do I apply?" has no topic of its own.
+  const words = bigWords(trimmed);
+  return words.length > 0 && !namesAFee && words.every(isAboutATopic);
 }
 
 /**

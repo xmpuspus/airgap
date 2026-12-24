@@ -37,10 +37,13 @@ const Stack = createNativeStackNavigator();
 
 // The Outbox and Settings buttons, with the margins of the header.
 const HEADER_ACTIONS_WIDTH = 184;
+const TABLET_WIDTH = 600;
 
 function HeaderTitle() {
   const {width, fontScale} = useWindowDimensions();
   const compact = getHeaderLayout(width, fontScale) === 'compact';
+  // The status can be a warning, so on an iPhone the company name makes room for it.
+  const showsCompany = Platform.OS !== 'ios' || width >= TABLET_WIDTH;
 
   return (
     <View
@@ -68,10 +71,14 @@ function HeaderTitle() {
         </Text>
         {!compact && (
           <View style={headerStyles.subRow}>
-            <Text style={headerStyles.brandLabel} numberOfLines={1}>
-              {brand.name}
-            </Text>
-            <View style={headerStyles.subDivider} />
+            {showsCompany && (
+              <>
+                <Text style={headerStyles.brandLabel} numberOfLines={1}>
+                  {brand.name}
+                </Text>
+                <View style={headerStyles.subDivider} />
+              </>
+            )}
             <StalenessChip />
           </View>
         )}

@@ -208,6 +208,31 @@ test('a short fault does not leave half a record in the saved numbers', async ()
   expect(ids(await findRecords('overseas'))).toEqual(['long']);
 });
 
+test('a sync during a question does not rank the new records with the old numbers', async () => {
+  await meaningSearch.prepare();
+  const giftCards = [doc('bill', 'Gift cards', 'A gift card has no end date.')];
+  const question = findRecords('owe money');
+  load(giftCards);
+  expect(await question).toEqual([]);
+
+  // The sync can also come after the app compared the question with the old records.
+  load(records);
+  await meaningSearch.prepare();
+  const compare = jest.spyOn(meaningSearch, 'scores').mockImplementationOnce(async () => {
+    load(giftCards);
+    return new Map([['bill', 1]]);
+  });
+  expect(await findRecords('owe money')).toEqual([]);
+  compare.mockRestore();
+});
+
+test('a model that stops during a question leaves the search by words', async () => {
+  await meaningSearch.prepare();
+  const question = findRecords('see the bill');
+  await meaningSearch.release();
+  expect(ids(await question)).toEqual(['bill']);
+});
+
 test('the app computes each record once, and again only after a change', async () => {
   await meaningSearch.prepare();
   expect(mockEmbedding).toHaveBeenCalledTimes(records.length);
@@ -233,6 +258,17 @@ test('a failing model leaves the search by words in place', async () => {
   mockInitLlama.mockRejectedValueOnce(new Error('out of memory'));
   expect(await meaningSearch.prepare()).toBe(false);
   expect(ids(await findRecords('bill'))).toEqual(['bill']);
+});
+
+test.each([
+  ['no numbers', []],
+  ['too few numbers', [1, 0]],
+  ['too many numbers', [1, 0, 0, 0, 0, 0]],
+  ['a broken number', [NaN, 0, 0, 0, 1]],
+])('a model that returns %s leaves the search by words', async (_name, embedding) => {
+  await meaningSearch.prepare();
+  mockEmbedding.mockResolvedValueOnce({embedding});
+  expect(ids(await findRecords('see the bill'))).toEqual(['bill']);
 });
 
 test('two callers at the same time load the model once', async () => {

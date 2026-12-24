@@ -1,6 +1,7 @@
 import type {KBCategory, KBDocument} from '../types/knowledge';
 import {getSearchIndex, getAllDocuments, getDocumentById} from '../knowledge';
 import {config} from '../config/loader';
+import {isSmallWord, markCountry} from '../utils/smallWords';
 
 // Read at call time so a template or a test can change the depth after load.
 function defaultTopK(): number {
@@ -60,6 +61,33 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
   });
 }
 
+// Enough for the zone with the USA to pass the other roaming zones, and too little for it to
+// come first for "what can you offer us?".
+const COUNTRY_LIFT = 1.25;
+
+/** Finds records by the words of a query. A query that is a record's keyword keeps its small words. */
+function searchWords(query: string) {
+  if (matchesKnowledgeKeyword(query)) return getSearchIndex().search(query);
+  const question = markCountry(query);
+  const results = getSearchIndex().search(question, {
+    processTerm: term => (isSmallWord(term) ? null : term.toLowerCase()),
+  });
+  if (!/\bus\b/i.test(question)) return results;
+  // "us" can be the country in "roaming rates for us" or the people in "can you help us".
+  // So it moves a record up, but it does not find a record alone.
+  const withUs = new Set(
+    getSearchIndex()
+      .search('us')
+      .map(({id}) => id),
+  );
+  return results
+    .map(result => {
+      const lift = withUs.has(result.id) ? COUNTRY_LIFT : 1;
+      return Object.assign({}, result, {score: result.score * lift});
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
 export function searchKB(query: string, options?: {topK?: number}): KBDocument[] {
   const topK = options?.topK ?? defaultTopK();
 
@@ -67,7 +95,7 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
   const negatedTerms = extractNegatedTerms(query);
   const searchQuery = negatedTerms.length > 0 ? stripNegations(query) : query;
 
-  const results = getSearchIndex().search(searchQuery || query);
+  const results = searchWords(searchQuery || query);
 
   let mapped: KBDocument[] = results.slice(0, topK * 2).map(result => {
     // Preserve the BM25 score on the metadata field so the safety layer
@@ -126,9 +154,10 @@ export function rankByMeaning(
 ): KBDocument[] {
   const excluded = extractNegatedTerms(query);
   const words = new Map(
-    getSearchIndex()
-      .search(excluded.length > 0 ? stripNegations(query) || query : query)
-      .map(result => [result.id as string, result.score]),
+    searchWords(excluded.length > 0 ? stripNegations(query) || query : query).map(result => [
+      result.id as string,
+      result.score,
+    ]),
   );
   const bestWords = Math.max(...words.values(), Number.EPSILON);
   const limit = config.knowledge.search?.model?.minScore ?? 0;
@@ -137,13 +166,12 @@ export function rankByMeaning(
     .map(doc => {
       const closeness = meaning.get(doc.id) ?? 0;
       const wordScore = words.get(doc.id) ?? 0;
-      return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
+      // A question that equals the title or a keyword of a record always gets that record.
+      const named = [doc.title, ...doc.keywords].some(name => normalizeKeyword(name) === asked);
+      const total = (named ? 3 : 0) + closeness + (WORD_WEIGHT * wordScore) / bestWords;
+      return {doc, closeness, wordScore, named, total};
     })
-    .filter(
-      // A question that equals a keyword of a record always gets that record.
-      ({doc, closeness}) =>
-        closeness >= limit || doc.keywords.some(keyword => normalizeKeyword(keyword) === asked),
-    )
+    .filter(({closeness, named}) => named || closeness >= limit)
     .sort((a, b) => b.total - a.total)
     .slice(0, options?.topK ?? defaultTopK())
     .map(({doc, closeness, wordScore}) => ({
@@ -172,18 +200,25 @@ function hasWord(text: string, word: string): boolean {
   return new RegExp(`\\b${word}\\b`).test(text);
 }
 
+// A record moves up for its category only if its words score at least half as well as the best.
+// Without this, "how do I check my prepaid balance" gets a prepaid plan.
+const BOOST_FROM = 0.5;
+
 /**
  * Boost results whose category matches the detected query intent.
  * Moves matching-category results to the front without dropping others.
  */
 function applyCategoryBoost(results: KBDocument[], query: string): KBDocument[] {
   const lower = query.toLowerCase();
+  const score = (doc: KBDocument) => Number(doc.metadata?.score ?? 0);
+  const best = Math.max(...results.map(score));
   for (const signal of CATEGORY_SIGNALS) {
     if (signal.keywords.some(kw => hasWord(lower, kw))) {
-      const matching = results.filter(r => r.category === signal.category);
-      const rest = results.filter(r => r.category !== signal.category);
+      const matching = results.filter(
+        r => r.category === signal.category && score(r) >= BOOST_FROM * best,
+      );
       if (matching.length > 0) {
-        return [...matching, ...rest];
+        return [...matching, ...results.filter(r => !matching.includes(r))];
       }
     }
   }
@@ -307,15 +342,17 @@ let keywordDocs: KBDocument[] | null = null;
 let keywordSet = new Set<string>();
 
 /**
- * True when the whole query equals a keyword of some record. The follow-up
- * detector treats every short question as a follow-up, so a template-defined
- * keyword such as "sino ka" is the one signal that a short question is a new topic.
+ * True when the whole query equals a title or a keyword of some record. The
+ * follow-up detector treats every short question as a follow-up, so a keyword such
+ * as "sino ka" or a title such as "About us" shows that it is a new topic.
  */
 export function matchesKnowledgeKeyword(query: string): boolean {
   const docs = getAllDocuments();
   if (docs !== keywordDocs) {
     keywordDocs = docs;
-    keywordSet = new Set(docs.flatMap(doc => doc.keywords.map(normalizeKeyword)));
+    keywordSet = new Set(
+      docs.flatMap(({title, keywords}) => [title, ...keywords].map(normalizeKeyword)),
+    );
   }
   const normalized = normalizeKeyword(query);
   return normalized.length > 0 && keywordSet.has(normalized);

@@ -12,7 +12,8 @@ and backend entrypoints refuse agency calls before they queue work or call a pro
 
 ## Start with the replay and browser
 
-Use Node 22.18 or newer and Python 3. Run these commands from the repository root.
+Use Python 3 and Node 22.18 or newer, but not Node 23, 24.0 to 24.2, or 25. Run these commands from the
+repository root.
 
 ```bash
 npm ci

@@ -18,6 +18,26 @@ export function unfinishedRequestReply(): string {
   );
 }
 
+// A gateway answered, but it lost the reply of the server.
+const LOST_REPLY = 'LostReplyError';
+// The other three are the errors of fetch() when no answer comes in time, or when the connection
+// drops. The server can still have the request. In the outbox, the request ID lets it drop the repeat.
+const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError', LOST_REPLY]);
+// An app can throw something that is not an Error.
+const nameOf = (error: unknown) => (error as Error | null)?.name ?? '';
+
+export function unsureRequestReply(): string {
+  return interpolate(
+    'I got no answer, so I do not know if your request went through. Call {{hotline}} to check it before you ask again.',
+    config,
+  );
+}
+
+/** A second try of a change that is already with the service can do it twice. */
+export function failedRequestReply(error: unknown, isChange: boolean): string {
+  return isChange && NO_ANSWER.has(nameOf(error)) ? unsureRequestReply() : unfinishedRequestReply();
+}
+
 export function accountActionReply(): string {
   // hotlineLabel is optional, and an empty one would leave "()" in the text.
   const hotline = brand.hotlineLabel ? '{{hotline}} ({{hotlineLabel}})' : '{{hotline}}';
@@ -98,10 +118,6 @@ async function executeQueuedAction(action: QueueRecord): Promise<string> {
   return result.summary;
 }
 
-// The errors of fetch() when no server answers in time. The server can still have
-// the request, and the request ID lets it drop the repeat.
-const NO_ANSWER = new Set(['TypeError', 'AbortError', 'TimeoutError']);
-
 export interface SentRequest {
   action: QueueRecord;
   /** The reply of the service. Empty when it refused the request. */
@@ -117,12 +133,15 @@ class OfflineQueueService {
   getQueue(): QueueRecord[] {
     const raw = queueStorage().getString(QUEUE_KEY);
     if (!raw) return [];
-    let queue: QueueRecord[];
+    let saved: unknown;
     try {
-      queue = JSON.parse(raw);
+      saved = JSON.parse(raw);
     } catch {
       return [];
     }
+    const queue: QueueRecord[] = Array.isArray(saved)
+      ? saved.filter(record => typeof record?.type === 'string')
+      : [];
     if (!this.loaded) {
       // A record still marked processing at the first load lost its call when
       // the app stopped, so it runs again on the next cycle. Older versions saved
@@ -191,10 +210,13 @@ class OfflineQueueService {
   private async sendWaiting(): Promise<SentRequest[]> {
     const maxRetries = config.queue?.maxRetries ?? 3;
     const results: SentRequest[] = [];
+    const tried = new Set<string>();
 
     // The connection can drop between two requests. The rest then waits.
     while (connectivityService.isOnline()) {
-      const next = this.getQueue().find(a => a.status === 'pending' && a.retryCount < maxRetries);
+      const next = this.getQueue().find(
+        a => a.status === 'pending' && a.retryCount < maxRetries && !tried.has(a.id),
+      );
       if (!next) break;
       const action = {...next};
       this.update(action.id, {status: 'processing'});
@@ -210,10 +232,13 @@ class OfflineQueueService {
         };
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        if (NO_ANSWER.has((error as Error | null)?.name ?? '')) {
-          logger.warn('offlineQueue', 'no answer, the outbox waits', {errorMessage});
+        if (NO_ANSWER.has(nameOf(error))) {
+          logger.warn('offlineQueue', 'no answer, the request waits', {errorMessage});
           this.update(action.id, {status: 'pending'});
-          break;
+          if (nameOf(error) !== LOST_REPLY) break;
+          // One request can crash the server each time. The next one must not wait for it.
+          tried.add(action.id);
+          continue;
         }
         const retryCount = action.retryCount + 1;
         logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});

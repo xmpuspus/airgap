@@ -152,8 +152,14 @@ class MeaningSearch {
     if (!model) return null;
     try {
       const wanted = await this.embed(model.queryPrompt.replace('{text}', () => question));
+      // The person can delete the model in the meantime.
+      if (!this.isReady()) return null;
+      const vectors = [...this.vectors];
+      if (wanted.some(Number.isNaN) || vectors.some(([, v]) => v.length !== wanted.length)) {
+        throw new Error('the model returned numbers that do not fit the records');
+      }
       return new Map(
-        [...this.vectors].map(([id, vector]) => [
+        vectors.map(([id, vector]) => [
           id,
           vector.reduce((sum, value, i) => sum + value * wanted[i], 0),
         ]),
@@ -179,6 +185,9 @@ export const meaningSearch = new MeaningSearch();
 
 /** The records for a question. Without a ready model, search by words finds them. */
 export async function findRecords(query: string, options?: {topK?: number}): Promise<KBDocument[]> {
+  const records = getAllDocuments();
   const scores = comparesValues(query) ? null : await meaningSearch.scores(query);
-  return scores ? rankByMeaning(query, scores, options) : searchKB(query, options);
+  // The scores belong to the old records if a sync came in between.
+  const fits = scores !== null && records === getAllDocuments();
+  return fits ? rankByMeaning(query, scores, options) : searchKB(query, options);
 }

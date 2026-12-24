@@ -80,6 +80,11 @@ export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: stri
   ) {
     errors.push('actions must be a non-empty array');
   }
+  // The app finds the label and the backend call of an action by its id.
+  const ids = Array.isArray(cfg.actions) ? cfg.actions.map(action => action?.id) : [];
+  for (const id of new Set(ids.filter((other, i) => ids.indexOf(other) < i))) {
+    errors.push(`actions has two entries with the id "${id}"`);
+  }
 
   if (!isNonEmptyString(cfg.prompts?.system)) {
     errors.push('prompts.system must be a non-empty string');

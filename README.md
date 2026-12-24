@@ -91,6 +91,18 @@ Compile Apple Foundation Models support with Xcode 26 or newer. The
 app still deploys to iOS 15.1 and reports the Apple provider as unavailable on
 older or ineligible devices.
 
+## Add the answers to an app that you already have
+
+[`airgap-core`](packages/airgap-core/README.md) is the same answer code as a package, without screens. It
+runs in React Native, Expo, and the web.
+
+```ts
+import {createAirgap} from 'airgap-core';
+
+const airgap = createAirgap({company: 'Example Shop', phone: '555-0100', records});
+const answer = await airgap.ask('can I get a refund');
+```
+
 ## Try the public-service Evidence Lab
 
 The [browser lab](https://xmpuspus.github.io/airgap/lab.html) and CLI replay 26 government cases from saved public

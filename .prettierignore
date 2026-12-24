@@ -2,6 +2,7 @@ node_modules/
 android/.gradle/
 android/app/build/
 ios/Pods/
+packages/airgap-core/dist/
 packages/create-airgap-bot/dist/
 packages/create-airgap-bot/template/
 coverage/

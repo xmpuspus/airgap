@@ -7,6 +7,7 @@ import {InferenceProviderError} from './inference/providerResolver';
 import type {MessageAudit} from '../types/chat';
 import {
   accountActionReply,
+  failedRequestReply,
   offlineQueue,
   runBackendAction,
   unfinishedRequestReply,
@@ -21,7 +22,7 @@ import {
   ConversationTurn,
   MODEL_CONTEXT_CHARS,
 } from '../utils/promptBuilder';
-import {isFollowUp, expandQuery} from '../utils/followUpDetector';
+import {asksForTitle, expandQuery, isFollowUp, recordsForFollowUp} from '../utils/followUpDetector';
 import {formatDeviceClock, isClockQuestion} from '../utils/deviceClock';
 import {isDoubtCheck} from '../utils/doubtCheck';
 import {getAllDocuments, getDocumentById} from '../knowledge';
@@ -78,13 +79,22 @@ function queuedReply(actionLabel: string): string {
   return interpolate(template, config).replaceAll('{{actionLabel}}', () => actionLabel);
 }
 
+const THANKS = ['thanks', 'thank you', 'salamat', 'maraming salamat'];
+
+/** The short form of small talk, so "ok, thank you so much!" is "thank you" and "hi there" is "hi". */
+function smallTalk(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[!.,?\s]+/g, ' ')
+    .trim()
+    .replace(/^(?:ok|okay|great|perfect|cool|nice|alright) (?=thank|salamat|maraming|bye)/, '')
+    .replace(/ (?:so much|very much|a lot|again|po|there)$/, '');
+}
+
 // Thanks and goodbye count as greetings, but each gets its own reply.
 function farewellReply(text: string): string | null {
-  const word = text
-    .replace(/[!.,?]/g, '')
-    .trim()
-    .toLowerCase();
-  if (['thanks', 'thank you'].includes(word)) {
+  const word = smallTalk(text);
+  if (THANKS.includes(word)) {
     return 'You are welcome. Ask another question any time.';
   }
   if (['bye', 'goodbye'].includes(word)) return 'Goodbye. Ask again any time.';
@@ -163,6 +173,24 @@ export function clearConversationHistory(): void {
   conversationStore.clear();
 }
 
+/**
+ * Removes an answer that arrived after the person cleared the conversation. What the
+ * person asked in the meantime stays, also a request that waits for a yes.
+ */
+export function dropLateAnswer(question: string, answer: string): void {
+  ensureHistoryLoaded();
+  const last = (role: ConversationTurn['role'], isLate: (text: string) => boolean) =>
+    conversationHistory.map(turn => turn.role === role && isLate(turn.text)).lastIndexOf(true);
+  // The person can ask the same again after the clear, so only the newest two turns go.
+  const late = [
+    last('user', text => text === question.trim()),
+    last('bot', text => answer.endsWith(text)),
+  ];
+  conversationHistory = conversationHistory.filter((_turn, i) => !late.includes(i));
+  if (lastRecordAnswer && answer.endsWith(lastRecordAnswer.text)) lastRecordAnswer = null;
+  saveHistory();
+}
+
 export interface ProcessMessageHooks {
   onToken?: (token: string) => void;
   onToolStart?: (toolName: string) => void;
@@ -198,7 +226,9 @@ function findActionRequest(text: string): ActionRequest | null {
   if (tool) return {query: text, label: tool.description, tool};
   const actionType = requiresOnline(text) ? getOnlineActionType(text) : null;
   if (!actionType) return null;
-  const label = actions.find(a => a.id === actionType)?.label ?? actionType;
+  // The question must name the change, also when a lookup has the same id.
+  const sameId = actions.filter(a => a.id === actionType);
+  const label = (sameId.find(changesSomething) ?? sameId[0])?.label ?? actionType;
   return {query: text, label, actionType};
 }
 
@@ -206,7 +236,9 @@ function needsConfirmation({tool, actionType}: ActionRequest): boolean {
   if (tool) return changesSomething(tool);
   // An account action only names the hotline and sends nothing.
   if (actionType === 'account_action') return false;
-  return changesSomething(actions.find(a => a.id === actionType));
+  // The check at the start only logs two actions with one id, so a lookup must not hide a change.
+  const sameId = actions.filter(a => a.id === actionType);
+  return sameId.length === 0 || sameId.some(changesSomething);
 }
 
 interface Question {
@@ -294,7 +326,8 @@ async function runActionRequest(
     return answer({text: summary, source: 'system'});
   } catch (err) {
     logger.warn('orchestrator', 'Online action failed', {actionType, err: String(err)});
-    return answer({text: unfinishedRequestReply(), source: 'system'});
+    const isChange = needsConfirmation({query, label, actionType});
+    return answer({text: failedRequestReply(err, isChange), source: 'system'});
   }
 }
 
@@ -338,7 +371,7 @@ async function processMessageInner(
       addToHistory('bot', response);
       return {text: response, source: 'system', suggestedReplies: quickReplies as QuickReply[]};
     }
-    if (isPublicClockQuestion(text)) {
+    if (isPublicClockQuestion(text) || isClockQuestion(text)) {
       const response = deviceClockReply();
       publicSession = {};
       lastRecordAnswer = null;
@@ -441,11 +474,12 @@ async function processMessageInner(
     return {text: response, source: 'system'};
   }
 
-  // A greeting as the first message gets a welcome and quick replies, not a search.
-  if (isGreeting(text) && conversationHistory.length === 0) {
+  // A greeting or thanks gets a reply and the quick replies, not a search.
+  if (isGreeting(text)) {
     const response =
       farewellReply(text) ??
       `Hi there! I'm your ${brand.name} support assistant. How can I help you today?`;
+    lastRecordAnswer = null;
     addToHistory('user', text);
     addToHistory('bot', response);
     return {
@@ -526,17 +560,31 @@ async function processMessageInner(
   // A question that equals a record keyword is a new topic even when short,
   // so "sino ka" after another topic still gets the identity record.
   let searchQuery = text;
-  const followUp = !matchesKnowledgeKeyword(text) && isFollowUp(text, conversationHistory);
+  const followUp =
+    !matchesKnowledgeKeyword(text) &&
+    !asksForTitle(text, getAllDocuments()) &&
+    isFollowUp(text, conversationHistory);
   if (followUp) {
     searchQuery = expandQuery(text, conversationHistory);
   }
 
   // The depth comes from knowledge.search.topK, so a template can keep each answer to one record.
-  const searchResults = await findRecords(searchQuery);
+  let finalResults = await findRecords(searchQuery);
 
-  // If follow-up search returns nothing, try the original query
-  const finalResults =
-    searchResults.length === 0 && followUp ? await findRecords(text) : searchResults;
+  // If the last topic does not fit, search for the question alone.
+  if (followUp) {
+    // A sync can change a record after the app showed it, so only its search scores are kept.
+    const shown = previousRecordAnswer?.records.flatMap(({id, metadata}) => {
+      const now = getDocumentById(id);
+      const {score, closeness} = metadata ?? {};
+      return now ? {...now, metadata: {...now.metadata, score, closeness}} : [];
+    });
+    finalResults = await recordsForFollowUp(text, {
+      withTopic: finalResults,
+      shown,
+      findAlone: () => findRecords(text),
+    });
+  }
 
   // A local model, cloud model, or the demo formatter phrases the records when
   // one is available. Demo mode loads no model and streams a deterministic
@@ -720,12 +768,7 @@ function isGreeting(text: string): boolean {
     'musta',
     'bye',
     'goodbye',
-    'thanks',
-    'thank you',
+    ...THANKS,
   ];
-  const lower = text
-    .toLowerCase()
-    .replace(/[!.,?]/g, '')
-    .trim();
-  return greetings.includes(lower);
+  return greetings.includes(smallTalk(text));
 }

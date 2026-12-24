@@ -90,6 +90,18 @@ describe('REST backend connector', () => {
       }
       (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError('Network request failed'));
       expect(await name()).toBe('TypeError');
+      // The service can still have the request when a gateway loses its reply.
+      const lost = 'LostReplyError';
+      const status = {502: lost, 504: lost, 524: lost, 500: 'Error', 503: 'Error'};
+      for (const [code, error] of Object.entries(status)) {
+        const reply = {...jsonResponse({}), ok: false, status: Number(code)};
+        (global.fetch as jest.Mock).mockResolvedValueOnce(reply);
+        expect([code, await name()]).toEqual([code, error]);
+      }
+      // The service said yes, and then the connection cut its reply.
+      const json = () => Promise.reject(new SyntaxError('Unexpected end of JSON input'));
+      (global.fetch as jest.Mock).mockResolvedValueOnce({...jsonResponse({}), json});
+      expect(await name()).toBe(lost);
     }
   });
 

@@ -40,7 +40,7 @@ the reviewed release media.
 
 ## Needed tools
 
-- Node.js 22.18 or newer
+- Node.js 22.18 or newer, but not Node 23, 24.0 to 24.2, or 25
 - FFmpeg and FFprobe
 - ImageMagick 7 for the text cards of the comparison GIF. The cards use the macOS font file
   `/System/Library/Fonts/Helvetica.ttc`, so the comparison build runs on macOS only.

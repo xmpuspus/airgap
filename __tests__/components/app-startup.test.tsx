@@ -38,6 +38,7 @@ jest.mock('../../src/screens/OutboxScreen', () => () => null);
 jest.mock('../../src/components/common/StalenessChip', () => ({StalenessChip: () => null}));
 
 import App from '../../src/App';
+import {StalenessChip} from '../../src/components/common/StalenessChip';
 import {brand} from '../../src/config/loader';
 import {getSecureStore, initializeSecureStorage} from '../../src/services/secureStorage';
 
@@ -60,6 +61,36 @@ test('the clock is light on the dark top of each screen', async () => {
   buttons.element.props.onOutbox();
   expect(navigation.navigate).toHaveBeenCalledWith('Outbox');
   act(() => tree.unmount());
+});
+
+test.each([
+  ['an iPhone', 402, false],
+  ['an iPad', 820, true],
+])('the header of %s shows the company name only when it fits', async (_name, width, shown) => {
+  const size = jest.spyOn(require('react-native'), 'useWindowDimensions');
+  size.mockReturnValue({width, height: 874, fontScale: 1, scale: 3});
+  jest.mocked(initializeSecureStorage).mockResolvedValueOnce(undefined as never);
+  jest.mocked(getSecureStore).mockReturnValue({getBoolean: () => true} as never);
+  let app: ReturnType<typeof create>;
+  await act(async () => {
+    app = create(<App />);
+  });
+  const {children} = mockNavigator.mock.calls.at(-1)![0];
+  const chat = children.find((screen: any) => screen.props.name === 'Chat');
+  let header: ReturnType<typeof create>;
+  act(() => {
+    header = create(chat.props.options({navigation: {}}).headerTitle());
+  });
+  const texts = header!.root.findAllByType(Text).map(node => node.props.children);
+  expect(texts).toContain(brand.botName);
+  expect(texts.includes(brand.name)).toBe(shown);
+  // The status can warn about old records, so it shows at each width.
+  expect(header!.root.findAllByType(StalenessChip)).toHaveLength(1);
+  act(() => {
+    header.unmount();
+    app.unmount();
+  });
+  size.mockRestore();
 });
 
 test('names the configured app in the startup error', async () => {

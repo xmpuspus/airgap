@@ -118,6 +118,22 @@ describe('tool execution', () => {
     );
   });
 
+  it.each([
+    ['the time limit', Object.assign(new Error('late'), {name: 'TimeoutError'})],
+    // fetch() throws this also when the connection drops after the service got the request.
+    ['a lost connection', new TypeError('Network request failed')],
+    ['a gateway error', Object.assign(new Error('HTTP 502'), {name: 'LostReplyError'})],
+  ])('after %s, asks for a second try only when the tool reads', async (_name, noAnswer) => {
+    mockBackend.executeAction.mockRejectedValue(noAnswer);
+
+    const change = await executeTool(tool({}), QUERY);
+    const lookup = await executeTool(tool({stateChanging: false}), QUERY);
+
+    expect(change.summary).toContain('I do not know if your request went through');
+    expect(change.summary).not.toContain('try again');
+    expect(lookup.summary).toContain('Please try again later');
+  });
+
   it('saves no request when the operator turned the outbox off', async () => {
     config.features.offlineQueue = false;
     setOnline(false);

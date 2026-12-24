@@ -136,7 +136,7 @@ const lock = JSON.parse(await readFile(lockPath, 'utf8'));
 delete lock.packages[''].workspaces;
 delete lock.packages[''].devDependencies.esbuild;
 const notInApp =
-  /^(?:node_modules\/(?:create-airgap-bot|esbuild|@esbuild\/[^/]+)$|packages\/create-airgap-bot)/;
+  /^(?:node_modules\/(?:airgap-core|create-airgap-bot|esbuild|@esbuild\/[^/]+)$|packages\/)/;
 for (const key of Object.keys(lock.packages)) {
   if (notInApp.test(key)) delete lock.packages[key];
 }
@@ -144,6 +144,7 @@ await writeFile(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
 
 const appFiles = join(packageRoot, 'app-files');
 await cp(join(appFiles, 'README.md'), join(templateRoot, 'README.md'));
+await cp(join(appFiles, 'AGENTS.md'), join(templateRoot, 'AGENTS.md'));
 // npm leaves .gitignore out of a package, so the scaffolder adds the dot.
 await cp(join(appFiles, 'gitignore'), join(templateRoot, 'gitignore'));
 await cp(join(appFiles, 'tests'), join(templateRoot, '__tests__'), {recursive: true});

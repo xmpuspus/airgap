@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0
+## 0.3.0
+
+- A new app builds for Android and iOS. The CI of the project creates an app and builds it for both.
+- A new app runs on React Native 0.89 and has its own README, tests, `.gitignore`, and `AGENTS.md`.
+- The template and knowledge list match, so the app loads only the records of its own industry.
+- The app asks for a yes before it sends a request that changes something.
+- The app shows approved records as written, and can find them by meaning with a 176 MB model.
+
+## 0.2.0 (not published to npm)
 
 - Includes the app source in the package, so scaffolding does not download a moving Git branch.
 - Includes all eight industry fixtures and the current provider-based runtime.

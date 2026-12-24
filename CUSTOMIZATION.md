@@ -93,10 +93,10 @@ three templates, and an AI agent wrote them. In a clone of the Airgap repository
 
 | Questions                                | Words only | With the search model |
 | ---------------------------------------- | ---------- | --------------------- |
-| Right record first, all 150 questions    | 108        | 131                   |
-| Right record first, 40 in other words    | 12         | 30                    |
-| Right record in the first three, all 150 | 130        | 140                   |
-| Refused, 42 questions about other topics | 0          | 32                    |
+| Right record first, all 150 questions    | 115        | 132                   |
+| Right record first, 40 in other words    | 15         | 30                    |
+| Right record in the first three, all 150 | 133        | 139                   |
+| Refused, 42 questions about other topics | 1          | 32                    |
 
 An answer shows only records at or above `minScore`. If each record is below it, the app says that it did
 not find one. The right value depends on the model.
@@ -252,8 +252,9 @@ See [`docs/safety-layer.md`](docs/safety-layer.md) for exact behavior and limits
 
 ## Actions, tools, and the backend
 
-The `actions` array defines customer intents that need a network and their fallback copy. The `tools` array
-maps approved keywords to a known backend method. A model never emits the tool name.
+The `actions` array defines customer intents that need a network and their fallback copy. Give each action
+its own `id`. The app logs a warning at the start for a repeated one. The `tools` array maps approved
+keywords to a known backend method. A model never emits the tool name.
 
 ```json
 {

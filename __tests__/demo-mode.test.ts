@@ -289,6 +289,8 @@ describe('government-services answers', () => {
     'What time is it?',
     'What date and time now?',
     'What day is it today?',
+    "What's the date today?",
+    'Can you tell me the time please?',
     'Ano ang petsa ngayon?',
   ])('uses the actual device-local clock and clears the previous record: %s', async query => {
     await processMessage('Magkano ang passport?');

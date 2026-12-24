@@ -1,0 +1,54 @@
+{
+  "name": "airgap-core",
+  "version": "0.1.0",
+  "description": "Offline support answers for React Native, Expo and the web. Shows approved records as written, asks before it sends a request, and queues it offline.",
+  "author": "Xavier Puspus (https://github.com/xmpuspus)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xmpuspus/airgap.git",
+    "directory": "packages/airgap-core"
+  },
+  "homepage": "https://github.com/xmpuspus/airgap/tree/main/packages/airgap-core#readme",
+  "bugs": {
+    "url": "https://github.com/xmpuspus/airgap/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "offline-first",
+    "customer-support",
+    "faq",
+    "on-device",
+    "outbox"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/core.test.mjs",
+    "prepack": "node scripts/build.mjs"
+  }
+}
