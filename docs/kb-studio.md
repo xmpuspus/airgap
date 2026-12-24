@@ -15,7 +15,12 @@ npm run kb:import -- returns.md https://example.com/delivery prices.csv --replac
 ```
 
 `--replace` removes the documents that are in the app now, such as the sample telecom records. Without
-it, the command leaves them and lists their names.
+it, the command keeps them and adds the new records.
+
+- A new record takes the place of an old record with the same ID.
+- If you import a changed document again, its new sections replace all its old ones.
+- Two documents that give the same file name share one file. The command keeps the records of both.
+- A JSON file that does not hold records, such as a configuration, stays as it is.
 
 The command checks every record before it changes a file. Then it writes one JSON file for each
 document to `src/knowledge/` and rebuilds the file list, so the app loads all of them at its next
@@ -72,7 +77,7 @@ Where do these records go?
 Choose [1-10], or press Enter for 1:
 src/knowledge has 7 files: faq.json, payments.json, plans.json, ...
 Replace them (r), add to them (a), or stop (Enter)? r
-Wrote 1 file(s) to src/knowledge.
+Saved 2 record(s) to src/knowledge.
 Updated the file list. The app loads these records at its next start. Done.
 ```
 

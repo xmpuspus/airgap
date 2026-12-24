@@ -13,7 +13,7 @@ const readline = require('readline');
 const {execFileSync} = require('child_process');
 const MiniSearch = require('minisearch');
 
-const {csvToDocs, splitByCategory, exportToDir, validateDocs, writeManifest} = require('./lib/kb');
+const {csvToDocs, saveRecords, validateDocs, writeManifest} = require('./lib/kb');
 const {readDocument} = require('./lib/documents');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -113,6 +113,10 @@ async function main() {
       return 1;
     }
     console.log(`Read ${docs.length} records and skipped ${skipped.length}.`);
+    if (docs.length === 0) {
+      console.error('No text found, so no file changed.');
+      return 1;
+    }
 
     // Step 2: validate in-memory
     header('2. Validate');
@@ -180,13 +184,9 @@ async function main() {
       }
       removeOlder = /^r/i.test(ok);
     }
-    const written = exportToDir(splitByCategory(docs), outDir).map(out => path.basename(out));
-    if (removeOlder) {
-      for (const name of older) {
-        if (!written.includes(name)) fs.rmSync(path.join(outDir, name));
-      }
-    }
-    console.log(`Wrote ${written.length} file(s) to ${outDir}.`);
+    const {updated} = saveRecords(docs, outDir, {replace: removeOlder});
+    console.log(`Saved ${docs.length} record(s) to ${outDir}.`);
+    if (updated > 0) console.log(`They took the place of ${updated} older record(s).`);
     if (outDir === APP_KNOWLEDGE_DIR) {
       writeManifest(outDir);
       console.log('Updated the file list. The app loads these records at its next start. Done.');

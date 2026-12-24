@@ -9,11 +9,26 @@ const fs = require('fs');
 const path = require('path');
 const {markdownToDocs, slug} = require('./sections');
 
-const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', peso: '₱'};
+const pairs = text => Object.fromEntries(text.match(/\S+ \S+/g).map(pair => pair.split(' ')));
+const ENTITIES = {
+  nbsp: ' ',
+  ...pairs(
+    'amp & lt < gt > quot " apos \' lsquo ‘ rsquo ’ ldquo “ rdquo ” ndash – mdash \u2014 hellip … ' +
+      'peso ₱ euro € pound £ yen ¥ cent ¢ deg ° times × frac12 ½ bull • middot · copy © reg ® trade ™ szlig ß',
+  ),
+};
+// "&eacute;" is the letter e with the accent that the name gives.
+const ACCENTS = pairs(
+  'grave \u0300 acute \u0301 circ \u0302 tilde \u0303 uml \u0308 ring \u030a cedil \u0327',
+);
 
 function decodeEntities(text) {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code) => {
-    if (code[0] !== '#') return ENTITIES[code.toLowerCase()] ?? whole;
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (whole, code) => {
+    if (code[0] !== '#') {
+      const accent = ACCENTS[code.slice(1)];
+      if (accent) return (code[0] + accent).normalize('NFC');
+      return ENTITIES[code.toLowerCase()] ?? whole;
+    }
     const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
     return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : whole;
   });
@@ -22,16 +37,25 @@ function decodeEntities(text) {
 // Reads the words of a page. It is not an HTML sanitizer: the result is plain
 // text, and the app never renders it as HTML.
 function htmlToMarkdown(html) {
+  const inside = (text, tag) =>
+    [...text.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}\\s*>`, 'gi'))]
+      .map(match => match[1])
+      .join('\n<p></p>\n');
   const page = html
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(
-      /<(script|style|noscript|template|svg|nav|footer|header|form|aside)\b[\s\S]*?<\/\1\s*>/gi,
+      /<(script|style|noscript|template|svg|nav|footer|aside|select|textarea)\b[\s\S]*?<\/\1\s*>/gi,
       ' ',
+    )
+    // Some sites wrap a whole page in one form. A form without text is a search box.
+    .replace(/<form\b[\s\S]*?<\/form\s*>/gi, form =>
+      /<(?:p|h[1-6]|li|td)\b/i.test(form) ? form : ' ',
     );
-  const main = page.match(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1\s*>/i);
-  const body = main
-    ? main[2]
-    : (page.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i) || [])[1] || page;
+  // The header of an article holds its title. The header of a page holds a menu.
+  const body =
+    inside(page, 'main') ||
+    inside(page, 'article') ||
+    (inside(page, 'body') || page).replace(/<header\b[\s\S]*?<\/header\s*>/gi, ' ');
   const text = body
     .replace(/\s+/g, ' ')
     .replace(/<h([1-6])\b[^>]*>(.*?)<\/h\1\s*>/gi, (_all, level, words) => {

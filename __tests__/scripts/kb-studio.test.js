@@ -62,6 +62,34 @@ test('replaces the sample documents of this app with a Markdown file', async () 
   expect(manifest).toContain("import library from './library.json';");
 });
 
+test('"add" keeps the records of the same category', async () => {
+  const faq = path.join(app, 'src/knowledge/faq.json');
+  const before = JSON.parse(fs.readFileSync(faq, 'utf8')).length;
+  fs.writeFileSync(
+    path.join(app, 'more.csv'),
+    'id,category,title,content,keywords,tags\nnew-1,faq,New,Text,new,\n',
+  );
+  const {code} = await talk([
+    ['https address:', 'more.csv'],
+    ['(blank to skip):', ''],
+    ['press Enter for 1:', ''],
+    ['stop (Enter)?', 'a'],
+  ]);
+  expect(code).toBe(0);
+  const after = JSON.parse(fs.readFileSync(faq, 'utf8'));
+  expect(after).toHaveLength(before + 1);
+  expect(after.map(doc => doc.id)).toContain('new-1');
+});
+
+test('an empty document changes no file', async () => {
+  fs.writeFileSync(path.join(app, 'empty.md'), '\n\n');
+  const before = fs.readdirSync(path.join(app, 'src/knowledge'));
+  const {code, output} = await talk([['https address:', 'empty.md']]);
+  expect(code).toBe(1);
+  expect(output).toContain('No text found');
+  expect(fs.readdirSync(path.join(app, 'src/knowledge'))).toEqual(before);
+});
+
 test('changes no file when the person stops', async () => {
   const before = fs.readdirSync(path.join(app, 'src/knowledge'));
   const {code} = await talk([
