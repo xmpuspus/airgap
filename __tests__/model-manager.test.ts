@@ -89,10 +89,41 @@ describe('model manager file checks', () => {
     const failure = modelManager.downloadModel(() => undefined).catch(String);
     await new Promise(resolve => setImmediate(resolve));
     await modelManager.deleteModel();
-    expect(await failure).toContain('aborted');
+    expect(await failure).toMatch(/stopped|aborted/);
 
     expect(mockStopDownload).toHaveBeenCalledWith(7);
     expect(mockMoveFile).not.toHaveBeenCalled();
+  });
+
+  test('a delete ends a download that iOS never reports as stopped', async () => {
+    mockExists.mockResolvedValue(false);
+    // iOS keeps the data for a resume, and then does not settle the promise.
+    mockStopDownload.mockImplementation(() => undefined);
+    mockDownloadFile.mockImplementationOnce(() => ({jobId: 7, promise: new Promise(() => {})}));
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    await modelManager.deleteModel();
+    expect(await failure).toContain('stopped');
+    expect(modelManager.isDownloading()).toBe(false);
+
+    mockDownloadFile.mockImplementationOnce(() => ({
+      jobId: 8,
+      promise: Promise.resolve({statusCode: 200}),
+    }));
+    await modelManager.downloadModel(() => undefined);
+    expect(mockMoveFile).toHaveBeenCalledTimes(1);
+  });
+
+  test('a delete wins over a download that has not started yet', async () => {
+    let answer: (exists: boolean) => void = () => undefined;
+    mockExists.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+    mockExists.mockResolvedValue(false);
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await modelManager.deleteModel();
+    answer(true);
+    expect(await failure).toContain('stopped');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockDownloadFile).not.toHaveBeenCalled();
   });
 
   test('restarts a partial download and clamps progress', async () => {
