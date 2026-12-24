@@ -84,7 +84,7 @@ const FOLLOW_UP_PATTERNS = [
 const START = /^(?:(?:and|so|ok|okay|sorry|wait|actually|but|what about|how about)\b[\s,]*)+/i;
 // "is it online?", "can I do it online?" and "does it expire?"
 const ABOUT_IT =
-  /^(?:is|are|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that|they|them) [\p{L}-]+[\s?!.]*$/iu;
+  /^(?:is|does|do|can|will)(?: (?:i|we|you))?(?: do)? (?:it|that) [\p{L}-]+[\s?!.]*$/iu;
 const LAST_TOPIC = new Set(['it', 'its', 'they', 'them']);
 const THIS = new Set(['this', 'that', 'these', 'those']);
 // Words that ask something about a topic but do not start one, as in "is there a cheaper one?".
@@ -190,9 +190,10 @@ export async function recordsForFollowUp(
   const stays = onScreen.length > 0 && pointsBack(asked) && !/about/i.test(start);
   if (stays && ABOUT_IT.test(asked)) return onScreen;
   // After a delivery question, "what if it is damaged?" is for a record with the title "Damaged
-  // items". One word in the text of another record is too little.
-  const replaces = (record: KBDocument) =>
-    fits(stays && words.length === 1 ? {...record, content: ''} : record);
+  // items". One word in the text of another record is too little, except in "do they repair?",
+  // where "they" can be the company.
+  const needsName = stays && words.length === 1 && !/\b(?:they|them)\b/i.test(asked);
+  const replaces = (record: KBDocument) => fits(needsName ? {...record, content: ''} : record);
   const fitting = withTopic.filter(replaces);
   if (fitting.length > 0) return fitting;
   const alone = await findAlone();

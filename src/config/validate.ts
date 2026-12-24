@@ -80,7 +80,7 @@ export function validateConfig(cfg: AirgapConfig): {valid: boolean; errors: stri
   ) {
     errors.push('actions must be a non-empty array');
   }
-  // With one id for a lookup and a change, the change would go out without a yes.
+  // The app finds the label and the backend call of an action by its id.
   const ids = Array.isArray(cfg.actions) ? cfg.actions.map(({id}) => id) : [];
   for (const id of new Set(ids.filter((other, i) => ids.indexOf(other) < i))) {
     errors.push(`actions has two entries with the id "${id}"`);

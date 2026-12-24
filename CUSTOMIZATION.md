@@ -253,8 +253,8 @@ See [`docs/safety-layer.md`](docs/safety-layer.md) for exact behavior and limits
 ## Actions, tools, and the backend
 
 The `actions` array defines customer intents that need a network and their fallback copy. Give each action
-its own `id`, or the app stops with an error at the start. The `tools` array maps approved keywords to a
-known backend method. A model never emits the tool name.
+its own `id`. The app logs an error at the start for a repeated one. The `tools` array maps approved
+keywords to a known backend method. A model never emits the tool name.
 
 ```json
 {
