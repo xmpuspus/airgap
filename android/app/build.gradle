@@ -58,6 +58,15 @@ react {
     autolinkLibrariesWithApp()
 }
 
+// React Native watches only code files. Without this, a release build after an
+// edit to the configuration or the documents still has the old content.
+tasks.matching { it.name ==~ /createBundle\w+JsAndAssets/ }.configureEach {
+    inputs.files(
+        file("../../airgap.config.json"),
+        fileTree("../../src/knowledge") { include "**/*.json" }
+    ).withPropertyName("airgapContent").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */

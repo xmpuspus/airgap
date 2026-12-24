@@ -166,6 +166,8 @@ minor releases.
   `docs/readiness.md`.
 - `npm run kb:import` and KB Studio add records to a file that is there. Before, an import could overwrite
   it, or save the same record ID twice, and the app then did not start.
+- An Android build after an edit to `airgap.config.json` or a knowledge file holds the new content.
+  Gradle did not watch these files, so a second build kept the old content.
 - An app from `create-airgap-bot` builds for Android and iOS. The package left out the Android debug key,
   and the iOS project pointed at files with the old name.
 
