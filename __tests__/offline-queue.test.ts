@@ -190,10 +190,11 @@ describe('offline action queue', () => {
   });
 
   // The queue as it is on the phone when the app starts.
-  function loadSaved(record: object): typeof offlineQueue {
+  function loadSaved(record: object, useStore?: (store: never) => void): typeof offlineQueue {
     let loaded: typeof offlineQueue;
     jest.isolateModules(() => {
       const {getSecureStore} = require('../src/services/secureStorage');
+      useStore?.(getSecureStore('offline-queue') as never);
       getSecureStore('offline-queue').set(
         'queued_actions',
         JSON.stringify([
@@ -234,4 +235,16 @@ describe('offline action queue', () => {
       expect(mockExecuteAction).toHaveBeenCalledTimes(1);
     },
   );
+
+  test('a storage fault at the start does not send such a request later', async () => {
+    let store: {set: (key: string, value: string) => void};
+    const loaded = loadSaved({}, saved => (store = saved));
+    const write = jest.spyOn(store!, 'set').mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+    await expect(loaded.processQueue()).rejects.toThrow('disk full');
+    expect(await loaded.processQueue()).toEqual([]);
+    expect(mockExecuteAction).not.toHaveBeenCalled();
+    write.mockRestore();
+  });
 });
