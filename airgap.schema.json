@@ -359,6 +359,62 @@
               "type": "number",
               "minimum": 0,
               "default": 1
+            },
+            "model": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url", "filename", "sha256", "queryPrompt", "recordPrompt", "minScore"],
+              "description": "A small embedding model that finds records by meaning. The person downloads it from onboarding or Settings. It writes no text. Demo mode does not use it. Leave it out to search by words only.",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://.+",
+                  "description": "GGUF file. Pin a revision, because the app rejects a file with another hash."
+                },
+                "filename": {
+                  "type": "string",
+                  "pattern": "^[\\w.-]+$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "sizeBytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sizeMB": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Size shown before the download"
+                },
+                "queryPrompt": {
+                  "type": "string",
+                  "pattern": "\\{text\\}",
+                  "description": "Text for a question. {text} is the question. Use the form from the model card."
+                },
+                "recordPrompt": {
+                  "type": "string",
+                  "pattern": "\\{text\\}",
+                  "description": "Text for a record. {title} and {text} come from the record."
+                },
+                "minScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "A question below this closeness gets no record. The right value depends on the model."
+                },
+                "contextSize": {
+                  "type": "integer",
+                  "minimum": 128,
+                  "default": 2048
+                },
+                "threads": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 4
+                }
+              }
             }
           }
         }
@@ -711,6 +767,12 @@
           "enum": ["offline-only", "prefer-online", "prefer-offline", "demo"],
           "default": "prefer-offline",
           "description": "offline-only = always on-device; prefer-online = cloud first, fall back to on-device; prefer-offline = on-device first, escalate to cloud on failure; demo = no model download, format top-K KB hits as a streamed reply (deterministic, all-industry, intended for emulator/simulator recordings and quick local trials)"
+        },
+        "answerStyle": {
+          "type": "string",
+          "enum": ["records", "reworded"],
+          "default": "records",
+          "description": "records = show the approved record as written, with no text model. reworded = let the provider chain phrase the records, and show the record when the text fails a check."
         },
         "cacheByKbVersion": {
           "type": "boolean",

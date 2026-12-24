@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {config} from '../config/loader';
-import {getInferenceProviders, getMode} from '../services/llmRouter';
+import {getInferenceProviders, getProviderMode} from '../services/llmRouter';
 import {logger} from '../services/logger';
 import type {AndroidDownloadProgress} from '../services/inference/androidAicoreProvider';
 import {
@@ -65,7 +65,7 @@ export function useInferenceProviders() {
       const capabilities = await readConfiguredProviderCapabilities(
         currentPlatform(),
         registered,
-        selectProviderEntriesForMode(getMode(), configuredEntries(registered)),
+        selectProviderEntriesForMode(getProviderMode(), configuredEntries(registered)),
       );
       if (mounted.current) setProviders(capabilities);
     } catch (err) {

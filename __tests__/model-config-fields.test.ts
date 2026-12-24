@@ -18,16 +18,19 @@ describe('model record and time limits', () => {
     expect(modelConfig.generationTimeoutMs).toBe(15000);
   });
 
-  it('sends the whole record in demo mode and the configured cap otherwise', () => {
+  it('caps a record only for a model that rewords it', () => {
     expect(recordContextChars()).toBeNull();
-    const llm = (config as unknown as {llm: {mode: string}}).llm;
+    const llm = config.llm!;
     const model = modelConfig as {recordChars?: number};
     llm.mode = 'offline-only';
     model.recordChars = 1200;
     try {
+      expect(recordContextChars()).toBeNull();
+      llm.answerStyle = 'reworded';
       expect(recordContextChars()).toBe(1200);
     } finally {
       llm.mode = 'demo';
+      delete llm.answerStyle;
       model.recordChars = 400;
     }
   });

@@ -19,9 +19,9 @@ question. The page runs the app's own answer code, and you can paste your own FA
 
 Airgap is a starter kit for branded mobile support apps that must stay useful
 when a network is slow, unavailable, or intentionally blocked. It retrieves
-approved local documents first, then uses an operator-controlled answer provider
-to phrase the result. Models do not supply company facts. The bundled documents
-do.
+approved local documents and shows them as written. An operator can turn on a
+model that rewords the result. Models do not supply company facts. The bundled
+documents do.
 
 The default demo makes no model request and needs no download. It lets a new
 contributor check retrieval, citations, privacy status, and the interface before
@@ -198,10 +198,16 @@ operator policy result.
 `airgap.config.json` controls platform, domain, locale, OS floor, model
 downloads, cloud use, and provider priority.
 
+By default the app shows each approved record as written, in every mode. A small
+search model can find the record when a customer uses other words. Set
+`answerStyle` to `"reworded"` to let the provider chain phrase the records.
+[`CUSTOMIZATION.md`](CUSTOMIZATION.md#search-by-meaning) has the measured results.
+
 ```json
 {
   "llm": {
     "mode": "offline-only",
+    "answerStyle": "reworded",
     "supportDomain": "telco",
     "providers": [
       {

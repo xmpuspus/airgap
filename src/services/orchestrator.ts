@@ -1,5 +1,6 @@
-import {matchesKnowledgeKeyword, searchKB} from './searchService';
-import {routeGeneration, generationAvailable, getMode} from './llmRouter';
+import {findRecords} from './meaningSearch';
+import {matchesKnowledgeKeyword} from './searchService';
+import {routeGeneration, generationAvailable, getMode, rewordsAnswers} from './llmRouter';
 import {ensureSourceLine} from '../utils/sourceLine';
 import {InferenceProviderError} from './inference/providerResolver';
 import type {MessageAudit} from '../types/chat';
@@ -346,7 +347,7 @@ async function processMessageInner(
     if (
       planned.answerPath === 'record' &&
       planned.reason === 'supported_record' &&
-      getMode() !== 'demo' &&
+      rewordsAnswers() &&
       (await generationAvailable())
     ) {
       try {
@@ -479,10 +480,11 @@ async function processMessageInner(
   }
 
   // The depth comes from knowledge.search.topK, so a template can keep each answer to one record.
-  const searchResults = searchKB(searchQuery);
+  const searchResults = await findRecords(searchQuery);
 
   // If follow-up search returns nothing, try the original query
-  const finalResults = searchResults.length === 0 && followUp ? searchKB(text) : searchResults;
+  const finalResults =
+    searchResults.length === 0 && followUp ? await findRecords(text) : searchResults;
 
   // A local model, cloud model, or the demo formatter phrases the records when
   // one is available. Demo mode loads no model and streams a deterministic
@@ -589,10 +591,10 @@ async function processMessageInner(
   };
 }
 
-// Demo mode renders the record as the answer, so it gets the whole record. Model
-// modes keep the cap that small on-device contexts need.
+// A record shown as the answer must be whole. A model that rewords records gets
+// the cap that small on-device contexts need.
 export function recordContextChars(): number | null {
-  return getMode() === 'demo' ? null : modelConfig.recordChars ?? MODEL_CONTEXT_CHARS;
+  return rewordsAnswers() ? modelConfig.recordChars ?? MODEL_CONTEXT_CHARS : null;
 }
 
 function addToHistory(role: 'user' | 'bot', text: string) {

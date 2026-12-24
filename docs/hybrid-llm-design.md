@@ -66,6 +66,12 @@ second, cloud third but disabled, and deterministic document answers last. It
 sets `llm.mode` to `demo`, so only the deterministic provider runs until an
 operator changes the mode.
 
+## Answer style comes before the provider list
+
+`llm.answerStyle` is `"records"` by default. The resolver then uses only the document provider in every
+mode, and the app shows each approved record as written. Set it to `"reworded"` to use the provider
+list below. The mode still controls backend actions, sync, and record dates in both styles.
+
 ## Operating modes
 
 ### `demo`
@@ -110,7 +116,7 @@ sequenceDiagram
     participant S as Safety check
 
     U->>O: Support question
-    O->>R: Search local documents
+    O->>R: Search local documents by words, and by meaning if the search model is ready
     R-->>O: Ranked documents and IDs
     O->>P: Grounded prompt and policy
     P->>M: Fresh ability check

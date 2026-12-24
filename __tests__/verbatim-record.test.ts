@@ -55,12 +55,13 @@ function fixtureProvider(text: string): InferenceProvider {
 }
 
 describe('verbatim records', () => {
-  const llm = config.llm as {mode?: string};
+  const llm = config.llm!;
   const originalMode = llm.mode;
 
   beforeEach(() => {
     clearConversationHistory();
     llm.mode = 'prefer-offline';
+    llm.answerStyle = 'reworded';
     registerInferenceProvider(fixtureProvider(MODEL_TEXT));
   });
 

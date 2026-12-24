@@ -153,6 +153,8 @@ function withLlmMode(config, mode, providerId) {
     llm: {
       ...config.llm,
       mode,
+      // A recording that sets a mode shows a model at work.
+      answerStyle: 'reworded',
       providers: [{id: providerId, enabled: true, priority: 0, platform: 'all'}],
     },
   };

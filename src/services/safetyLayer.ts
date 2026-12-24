@@ -153,6 +153,9 @@ export function checkConfidence(retrievedDocs: KBDocument[]): {
   if (retrievedDocs.length === 0) {
     return {confident: false, confidence: 0};
   }
+  const {closeness} = (retrievedDocs[0].metadata ?? {}) as {closeness?: unknown};
+  // Search by meaning already dropped a question below its own limit.
+  if (typeof closeness === 'number') return {confident: true, confidence: closeness};
   const rawScore = (retrievedDocs[0].metadata as {score?: unknown} | undefined)?.score;
   const confidence =
     typeof rawScore === 'number' && Number.isFinite(rawScore) && rawScore >= 0

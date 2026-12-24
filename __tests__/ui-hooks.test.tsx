@@ -5,12 +5,14 @@ const mockGetMode = jest.fn();
 const mockReadCapabilities = jest.fn();
 jest.mock('../src/services/modelManager', () => ({
   modelManager: {
+    file: {sizeMB: 1},
     isModelDownloaded: jest.fn(async () => true),
     getModelSizeMB: jest.fn(async () => 1),
   },
 }));
 jest.mock('../src/services/llmRouter', () => ({
   getMode: () => mockGetMode(),
+  getProviderMode: () => mockGetMode(),
   getInferenceProviders: () => [],
 }));
 jest.mock('../src/services/inference/providerReadiness', () => ({

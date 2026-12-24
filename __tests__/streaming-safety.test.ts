@@ -47,12 +47,13 @@ function streamingFixtureProvider(text: string): InferenceProvider {
 }
 
 describe('streamed answers stay behind the grounding check', () => {
-  const llm = config.llm as {mode?: string};
+  const llm = config.llm!;
   const originalMode = llm.mode;
 
   beforeEach(() => {
     clearConversationHistory();
     llm.mode = 'prefer-offline';
+    llm.answerStyle = 'reworded';
     registerInferenceProvider(streamingFixtureProvider(UNGROUNDED_TEXT));
   });
 

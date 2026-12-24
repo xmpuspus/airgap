@@ -10,6 +10,8 @@ minor releases.
 
 - A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
   works offline. You can paste your own FAQ and ask questions about it.
+- Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
+  reworded questions, up from 17. It also refused 32 of 42 questions about other topics, up from 0.
 - A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
   marks a lookup that can go without one.
 - A check of each amount, date, count, and sentence in model text against the retrieved records.
@@ -78,6 +80,8 @@ minor releases.
 
 ### Changed
 
+- The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
+  did outside demo mode, set `llm.answerStyle` to `"reworded"`.
 - "Cheapest" and "fastest" compare every priced record, not only the best search matches.
 - The result of an account request shows the backend's own text. A model no longer rewords it.
 - The list of files behind the five browser recordings has only the recorded page, its data, and the

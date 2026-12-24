@@ -25,7 +25,8 @@ import {useChat} from '../hooks/useChat';
 import {useConnectivity} from '../hooks/useConnectivity';
 import {processMessage} from '../services/orchestrator';
 import {llmService} from '../services/llmService';
-import {getMode} from '../services/llmRouter';
+import {getMode, rewordsAnswers} from '../services/llmRouter';
+import {meaningSearch} from '../services/meaningSearch';
 import {modelManager} from '../services/modelManager';
 import {logger} from '../services/logger';
 import {COLORS, SPACING, RADIUS, SHADOWS, TYPOGRAPHY, TIMING} from '../constants/theme';
@@ -178,8 +179,11 @@ export function ChatScreen(_props: Props) {
   const [modelReady, setModelReady] = useState(llmService.isLoaded());
 
   useEffect(() => {
-    // Demo mode skips model load entirely. Quickstart stays under 5 minutes.
-    if (getMode() === 'demo') return;
+    // Finds records by meaning if the search model is on the device. Until it is
+    // ready, and in demo mode, search by words answers.
+    meaningSearch.prepare();
+    // Only a reworded answer needs the large model.
+    if (!rewordsAnswers()) return;
     (async () => {
       if (llmService.isLoaded() || llmService.isLoading()) return;
       const downloaded = await modelManager.isModelDownloaded();
@@ -325,6 +329,7 @@ export function ChatScreen(_props: Props) {
         keyboardVerticalOffset={keyboardOffset}>
         <OperatingState
           mode={getMode()}
+          showsRecords={!rewordsAnswers()}
           isOnline={isOnline}
           localReady={modelReady || llmService.isLoaded()}
           cloudReady={getMode() === 'prefer-online' && isOnline}

@@ -1,66 +1,70 @@
 import {useState, useCallback, useEffect} from 'react';
-import {modelManager} from '../services/modelManager';
-import {modelConfig} from '../config/loader';
+import {modelManager, type ModelManager} from '../services/modelManager';
 import {getMode} from '../services/llmRouter';
 
-export function useModelDownload() {
+const DEFAULT_SIZE_MB = 2445;
+
+/** Download state of one model file. Null means that the app has no such model. */
+export function useModelDownload(manager: ModelManager | null = modelManager) {
   // Demo mode has no model, so it never reports one as downloaded.
-  const demoMode = getMode() === 'demo';
+  const model = getMode() === 'demo' ? null : manager;
+  const configuredSizeMB = manager?.file.sizeMB ?? DEFAULT_SIZE_MB;
   const [isDownloaded, setDownloaded] = useState(false);
   const [isDownloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [modelSizeMB, setModelSizeMB] = useState<number>(modelConfig.sizeMB ?? 2445);
+  const [modelSizeMB, setModelSizeMB] = useState<number>(configuredSizeMB);
 
   useEffect(() => {
-    if (demoMode) return;
+    if (!model) return;
 
     let mounted = true;
 
-    async function checkStatus() {
-      const downloaded = await modelManager.isModelDownloaded();
+    async function checkStatus(current: ModelManager) {
+      const downloaded = await current.isModelDownloaded();
       if (!mounted) {
         return;
       }
       setDownloaded(downloaded);
 
       if (downloaded) {
-        const size = await modelManager.getModelSizeMB();
+        const size = await current.getModelSizeMB();
         if (mounted) {
           setModelSizeMB(Math.round(size));
         }
       }
     }
 
-    checkStatus();
+    checkStatus(model);
 
     return () => {
       mounted = false;
     };
-  }, [demoMode]);
+  }, [model]);
 
   const startDownload = useCallback(async () => {
+    if (!model) return;
     setDownloading(true);
     setProgress(0);
 
     try {
-      await modelManager.downloadModel(p => {
+      await model.downloadModel(p => {
         setProgress(p);
       });
       setDownloaded(true);
 
-      const size = await modelManager.getModelSizeMB();
+      const size = await model.getModelSizeMB();
       setModelSizeMB(Math.round(size));
     } finally {
       setDownloading(false);
     }
-  }, []);
+  }, [model]);
 
   const deleteModel = useCallback(async () => {
-    await modelManager.deleteModel();
+    await manager?.deleteModel();
     setDownloaded(false);
     setProgress(0);
-    setModelSizeMB(modelConfig.sizeMB ?? 2445);
-  }, []);
+    setModelSizeMB(configuredSizeMB);
+  }, [manager, configuredSizeMB]);
 
   return {
     isDownloaded,

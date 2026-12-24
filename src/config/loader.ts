@@ -37,6 +37,8 @@ export interface AuthSection {
 
 export interface LlmSection {
   mode?: 'offline-only' | 'prefer-online' | 'prefer-offline' | 'demo';
+  /** "records" shows the approved record as written. "reworded" lets a model phrase it. */
+  answerStyle?: 'records' | 'reworded';
   cacheByKbVersion?: boolean;
   supportDomain?: string;
   providers?: LlmProviderConfig[];
@@ -174,7 +176,25 @@ export interface KnowledgeSection {
     boostTitle?: number;
     boostKeywords?: number;
     boostContent?: number;
+    model?: SearchModelSection;
   };
+}
+
+/** A small on-device model that finds records by meaning. It does not write text. */
+export interface SearchModelSection {
+  url: string;
+  filename: string;
+  sha256: string;
+  sizeBytes?: number;
+  sizeMB?: number;
+  /** Text sent to the model for a question. {text} is the question. */
+  queryPrompt: string;
+  /** Text sent to the model for a record. {title} and {text} come from the record. */
+  recordPrompt: string;
+  /** Below this closeness, from 0 to 1, a question gets no record. */
+  minScore: number;
+  contextSize?: number;
+  threads?: number;
 }
 
 export interface PromptsSection {

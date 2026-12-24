@@ -492,6 +492,7 @@ describe('recording manifest validation', () => {
     const result = withLlmMode(config, 'offline-only', 'llama-rn');
     expect(result.llm).toEqual({
       mode: 'offline-only',
+      answerStyle: 'reworded',
       supportDomain: 'government',
       providers: [{id: 'llama-rn', enabled: true, priority: 0, platform: 'all'}],
     });

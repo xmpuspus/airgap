@@ -12,6 +12,8 @@ export interface OperatingStateInput {
   localReady?: boolean;
   cloudReady?: boolean;
   systemProviderName?: string;
+  /** True when no model rewords the records. */
+  showsRecords?: boolean;
   /** Date of the saved records in a demo, as YYYY-MM-DD. */
   recordsDate?: string;
 }
@@ -35,6 +37,15 @@ export function getOperatingStateView(input: OperatingStateInput): {
         : 'Answers show the built-in records as written. No network or model download.',
       tone: 'neutral',
     };
+  }
+  if (input.showsRecords) {
+    return input.isOnline
+      ? {label: 'Local', detail: 'Answers show the approved records as written.', tone: 'ready'}
+      : {
+          label: 'Offline',
+          detail: 'Answers still work. Online requests wait in Outbox.',
+          tone: 'warning',
+        };
   }
   if (input.systemProviderName) {
     return {

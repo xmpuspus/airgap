@@ -12,7 +12,9 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 import {useInferenceProviders} from '../hooks/useInferenceProviders';
 import {ProviderSetupCard} from '../components/onboarding/ProviderSetupCard';
 import {isSyncConfigured} from '../services/syncService';
-import {getMode} from '../services/llmRouter';
+import {getMode, rewordsAnswers} from '../services/llmRouter';
+import {searchModelManager} from '../services/modelManager';
+import {SearchModelCard} from '../components/onboarding/SearchModelCard';
 import {howThisWorksDefaults, installDetail} from '../utils/appChrome';
 
 type RootStackParamList = {
@@ -136,6 +138,10 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
   const reducedMotion = useReducedMotion();
   const providerReadiness = useInferenceProviders();
   const demoMode = getMode() === 'demo';
+  const usesModel = rewordsAnswers();
+  // An app in production that shows records as written has no "demo" to offer.
+  const recordsOnly = !demoMode && !usesModel;
+  const startLabel = recordsOnly ? t('startChatting', 'Start Chatting') : 'Try Offline Demo';
   const serviceReady = hasAccessTokenProvider() && config.llm?.cloud?.enabled === true;
 
   const logoScale = useRef(new Animated.Value(0)).current;
@@ -313,20 +319,24 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
           },
         ]}>
         <View style={styles.pathCard}>
-          <Text style={styles.pathTitle}>Try Offline Demo</Text>
+          <Text style={styles.pathTitle}>
+            {recordsOnly ? t('recordsReady', 'Answers are ready') : 'Try Offline Demo'}
+          </Text>
           <Text style={styles.pathDetail}>
             Shows the built-in records as written. It needs no network or model download.
           </Text>
           <TouchableOpacity
             style={styles.demoButton}
             onPress={goToChat}
-            accessibilityLabel="Try Offline Demo"
+            accessibilityLabel={startLabel}
             accessibilityRole="button">
-            <Text style={styles.demoButtonText}>Try Offline Demo</Text>
+            <Text style={styles.demoButtonText}>{startLabel}</Text>
           </TouchableOpacity>
         </View>
 
-        {!demoMode && (
+        {!demoMode && searchModelManager && <SearchModelCard />}
+
+        {usesModel && (
           <View style={styles.pathCard}>
             <Text style={styles.pathTitle}>Install Local AI</Text>
             <Text style={styles.pathDetail}>{installDetail(modelConfig.sizeBytes)}</Text>
@@ -341,7 +351,7 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
           </View>
         )}
 
-        {serviceReady && (
+        {usesModel && serviceReady && (
           <View style={styles.pathCard}>
             <Text style={styles.pathTitle}>Use Set-Up Service</Text>
             <Text style={styles.pathDetail}>
@@ -357,7 +367,7 @@ export function OnboardingScreen({navigation, onComplete}: Props) {
           </View>
         )}
 
-        {!isDownloading && isDownloaded && (
+        {usesModel && !isDownloading && isDownloaded && (
           <TouchableOpacity
             style={[styles.getStartedButton, styles.getStartedButtonReady]}
             onPress={goToChat}

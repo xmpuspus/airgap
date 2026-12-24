@@ -105,6 +105,50 @@ export function searchKB(query: string, options?: {topK?: number}): KBDocument[]
   return mapped.slice(0, topK);
 }
 
+/** True for "cheapest" or "fastest", which compare values and not meaning. */
+export function comparesValues(query: string): boolean {
+  return valueOrder(query) !== null;
+}
+
+// How much an exact word match adds to the closeness in meaning. Measured on 150
+// questions over three templates: 0.05 put the right record first most often.
+const WORD_WEIGHT = 0.05;
+
+/**
+ * Orders the records by closeness in meaning, and then by shared words. An
+ * empty list means that no record is close enough to the question.
+ */
+export function rankByMeaning(
+  query: string,
+  meaning: Map<string, number>,
+  options?: {topK?: number},
+): KBDocument[] {
+  const excluded = extractNegatedTerms(query);
+  const words = new Map(
+    getSearchIndex()
+      .search(excluded.length > 0 ? stripNegations(query) || query : query)
+      .map(result => [result.id as string, result.score]),
+  );
+  const bestWords = Math.max(...words.values(), Number.EPSILON);
+  const ranked = getAllDocuments()
+    .map(doc => {
+      const closeness = meaning.get(doc.id) ?? 0;
+      const wordScore = words.get(doc.id) ?? 0;
+      return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
+    })
+    .sort((a, b) => b.total - a.total);
+
+  const limit = config.knowledge.search?.model?.minScore ?? 0;
+  const closest = Math.max(...ranked.map(({closeness}) => closeness));
+  if (closest < limit && !matchesKnowledgeKeyword(query)) return [];
+
+  const records = ranked.map(({doc, closeness, wordScore}) => ({
+    ...doc,
+    metadata: {...doc.metadata, score: wordScore, closeness},
+  }));
+  return applyNegationFilter(records, excluded).slice(0, options?.topK ?? defaultTopK());
+}
+
 // Category intent detection — map query keywords to expected categories
 const CATEGORY_SIGNALS: {keywords: string[]; category: KBCategory}[] = [
   {

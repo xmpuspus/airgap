@@ -45,6 +45,60 @@ native projects. `theme.darkMode` accepts `false`, `true`, or `"auto"`.
 The `onboarding` object controls the title, subtitle, ability list, and downloaded-model copy.
 The `quickReplies` array sets the suggested questions shown in chat.
 
+## Records as written, or reworded by a model
+
+An answer shows your approved record as written. `llm.answerStyle` is `"records"` by default, and
+the app does not run a text model.
+
+Set `llm.answerStyle` to `"reworded"` to let a model phrase the records. The app then checks each
+amount, date, and sentence against the record, and shows the record if the check fails.
+
+Test a model on your own documents before you use this setting. In one test, Gemma 3 1B got the right
+record for 24 telecom questions. The check rejected all 24 replies, and many of them were wrong.
+
+## Search by meaning
+
+Customers often use other words than your documents. `knowledge.search.model` sets a small model that
+finds the record by meaning. It only orders records. The person downloads it once, from the first
+screen or from Settings, and it runs on the phone.
+
+```json
+{
+  "knowledge": {
+    "search": {
+      "model": {
+        "url": "https://models.example.com/search.gguf",
+        "filename": "search.gguf",
+        "sha256": "64-lowercase-hex-characters",
+        "sizeBytes": 175673856,
+        "sizeMB": 176,
+        "queryPrompt": "task: search result | query: {text}",
+        "recordPrompt": "title: {title} | text: {text}",
+        "minScore": 0.68
+      }
+    }
+  }
+}
+```
+
+The templates use EmbeddingGemma 2 in a 176 MB file, under the Apache 2.0 license. These counts are from
+one run on a Mac, with 192 questions that an AI agent wrote for three templates.
+
+| Questions                                | Words only | With the search model |
+| ---------------------------------------- | ---------- | --------------------- |
+| Right record first, all 150 questions    | 114        | 131                   |
+| Right record first, 40 in other words    | 17         | 30                    |
+| Right record in the first three, all 150 | 133        | 141                   |
+| Refused, 42 questions about other topics | 0          | 32                    |
+
+Below `minScore`, the app says that it did not find a record. The right value depends on the model.
+Raise it to refuse more questions about other topics. Then check that good questions still find their
+record, because 5 of the 150 good questions fell below 0.68.
+
+- Until the model is ready, the app searches by words.
+- Demo mode does not use the model. Leave out the `model` object to search by words only.
+- "Cheapest" and "fastest" always compare the values in your records.
+
 ## Answer providers
 
 Two configuration sections have different jobs.
@@ -63,14 +117,15 @@ Airgap recognizes five provider IDs.
 | `cloud`                   | Operator service with fresh authentication   |
 | `demo`                    | Deterministic local document formatter       |
 
-This configuration keeps the app offline. It tries the downloaded model first and uses document
-answers if that model is not available. The Apple entry is an optional provider. Set its `enabled`
+The provider list matters only when `llm.answerStyle` is `"reworded"`. This configuration keeps the app
+offline. It tries the downloaded model first and uses document answers if that model is not available. The Apple entry is an optional provider. Set its `enabled`
 value to `true` to use it on an eligible iOS 26 device.
 
 ```json
 {
   "llm": {
     "mode": "offline-only",
+    "answerStyle": "reworded",
     "supportDomain": "banking",
     "providers": [
       {

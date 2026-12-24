@@ -5,13 +5,19 @@ import {act, create} from 'react-test-renderer';
 // Animation timers must not fire after the test environment is torn down.
 jest.useFakeTimers();
 const mockGetMode = jest.fn();
+const mockRewords = jest.fn(() => true);
 const mockSyncConfigured = jest.fn(() => false);
-jest.mock('../../src/services/modelManager', () => ({
-  modelManager: {
+jest.mock('../../src/services/modelManager', () => {
+  const manager = (sizeMB: number) => ({
+    file: {sizeMB},
     isModelDownloaded: jest.fn(async () => false),
     getModelSizeMB: jest.fn(async () => 0),
     deleteModel: jest.fn(),
-  },
+  });
+  return {modelManager: manager(2445), searchModelManager: manager(176)};
+});
+jest.mock('../../src/services/meaningSearch', () => ({
+  meaningSearch: {prepare: jest.fn(), release: jest.fn()},
 }));
 jest.mock('../../src/services/syncService', () => ({
   getKbSource: () => ({source: 'compiled', bundleVersion: null}),
@@ -31,6 +37,7 @@ jest.mock('../../src/services/llmRouter', () => ({
   setUserMode: jest.fn(),
   getMode: () => mockGetMode(),
   getConfigMode: () => mockGetMode(),
+  rewordsAnswers: () => mockGetMode() !== 'demo' && mockRewords(),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
@@ -89,6 +96,21 @@ test('shows the model rows outside demo mode', () => {
   const text = textOf(render());
   expect(text).toContain('Not downloaded');
   expect(text).toContain('Download Model');
+});
+
+test('offers the search model, and no large model, when answers show records', () => {
+  mockGetMode.mockReturnValue('prefer-offline');
+  mockRewords.mockReturnValueOnce(false);
+  const text = textOf(render());
+  expect(text).toContain('Ask in your own words');
+  expect(text).toContain('Download (176 MB)');
+  expect(text).not.toContain('AI Model');
+  expect(text).not.toContain('AI Mode');
+});
+
+test('demo mode offers no search model', () => {
+  mockGetMode.mockReturnValue('demo');
+  expect(textOf(render())).not.toContain('Ask in your own words');
 });
 
 test('offers Sync now only when an update server is set up', () => {

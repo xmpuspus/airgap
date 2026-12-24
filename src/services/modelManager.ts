@@ -1,12 +1,11 @@
 import RNFS from 'react-native-fs';
-import {modelConfig, config} from '../config/loader';
+import {modelConfig, config, type ModelSection} from '../config/loader';
 import {logger} from './logger';
 import {getSecureStore} from './secureStorage';
 import {connectivityService} from './connectivityService';
 import {getBackendConnector, type RemoteModelManifest} from './backendConnector';
 
 const modelStorage = () => getSecureStore('model-manager');
-const KEY_DOWNLOADED = 'model_downloaded';
 const KEY_LAST_UPDATE_CHECK = 'last_model_update_check';
 
 export interface ModelUpdateResult {
@@ -22,11 +21,15 @@ export interface ModelUpdateResult {
   hasUpdate?: boolean;
 }
 
-class ModelManager {
+type ModelFile = Pick<ModelSection, 'url' | 'filename' | 'sha256' | 'sizeBytes' | 'sizeMB'>;
+
+export class ModelManager {
   private modelsDir = `${RNFS.DocumentDirectoryPath}/models`;
 
+  constructor(readonly file: ModelFile, private downloadedKey: string) {}
+
   getModelPath(): string {
-    return `${this.modelsDir}/${modelConfig.filename}`;
+    return `${this.modelsDir}/${this.file.filename}`;
   }
 
   private getPartialPath(): string {
@@ -36,33 +39,33 @@ class ModelManager {
   async isModelDownloaded(): Promise<boolean> {
     const exists = await RNFS.exists(this.getModelPath());
     if (!exists) {
-      modelStorage().set(KEY_DOWNLOADED, false);
+      modelStorage().set(this.downloadedKey, false);
       return false;
     }
     try {
       await this.verifyChecksum(this.getModelPath());
-      modelStorage().set(KEY_DOWNLOADED, true);
+      modelStorage().set(this.downloadedKey, true);
       return true;
     } catch {
-      modelStorage().set(KEY_DOWNLOADED, false);
+      modelStorage().set(this.downloadedKey, false);
       return false;
     }
   }
 
   private async verifyChecksum(filePath: string): Promise<boolean> {
     // Size check first: it catches truncation without re-hashing gigabytes.
-    if (modelConfig.sizeBytes) {
+    if (this.file.sizeBytes) {
       const stat = await RNFS.stat(filePath);
       const actualSize = Number(stat.size);
-      if (actualSize !== modelConfig.sizeBytes) {
+      if (actualSize !== this.file.sizeBytes) {
         await RNFS.unlink(filePath);
         throw new Error(
-          `Model size mismatch: expected ${modelConfig.sizeBytes} bytes, got ${actualSize}`,
+          `Model size mismatch: expected ${this.file.sizeBytes} bytes, got ${actualSize}`,
         );
       }
     }
 
-    const expected = modelConfig.sha256;
+    const expected = this.file.sha256;
     if (!expected) {
       logger.warn(
         'ModelManager',
@@ -109,7 +112,7 @@ class ModelManager {
     if (partialExists) await RNFS.unlink(partialPath);
 
     const {promise} = RNFS.downloadFile({
-      fromUrl: modelConfig.url,
+      fromUrl: this.file.url,
       toFile: partialPath,
       progressDivider: 2,
       begin: () => onProgress(0),
@@ -131,7 +134,7 @@ class ModelManager {
     await RNFS.moveFile(partialPath, destPath);
     logger.info('ModelManager', 'Model download complete', {path: destPath});
 
-    modelStorage().set(KEY_DOWNLOADED, true);
+    modelStorage().set(this.downloadedKey, true);
     onProgress(1);
   }
 
@@ -149,7 +152,7 @@ class ModelManager {
       await RNFS.unlink(partialPath);
     }
 
-    modelStorage().set(KEY_DOWNLOADED, false);
+    modelStorage().set(this.downloadedKey, false);
     logger.info('ModelManager', 'Model deleted');
   }
 
@@ -199,7 +202,7 @@ class ModelManager {
       const manifest = await connector.fetchModelManifest();
       modelStorage().set(KEY_LAST_UPDATE_CHECK, Date.now());
 
-      const localSha = modelConfig.sha256;
+      const localSha = this.file.sha256;
       const remoteSha = manifest.sha256;
       const hasUpdate = !!remoteSha && !!localSha && remoteSha !== localSha;
 
@@ -220,4 +223,11 @@ class ModelManager {
   }
 }
 
-export const modelManager = new ModelManager();
+/** The model that rewords answers. */
+export const modelManager = new ModelManager(modelConfig, 'model_downloaded');
+
+const searchModel = config.knowledge?.search?.model;
+/** The small model that finds records by meaning. Null when the config sets none. */
+export const searchModelManager = searchModel
+  ? new ModelManager(searchModel, 'search_model_downloaded')
+  : null;

@@ -11,6 +11,8 @@ interface DownloadProgressProps {
   isDownloaded: boolean;
   modelSizeMB: number;
   startDownload: () => Promise<void>;
+  downloadLabel?: string;
+  readyLabel?: string;
 }
 
 const formatSize = formatMegabytes;
@@ -22,6 +24,11 @@ export function DownloadProgress({
   isDownloaded,
   modelSizeMB,
   startDownload,
+  downloadLabel = interpolate(
+    onboarding?.downloadPrompt ?? 'Download AI Assistant (~{{modelSize}})',
+    config,
+  ),
+  readyLabel = 'AI model ready',
 }: DownloadProgressProps) {
   const [error, setError] = useState<string | null>(null);
   const progressWidth = useRef(new Animated.Value(0)).current;
@@ -104,7 +111,7 @@ export function DownloadProgress({
         <Animated.View style={[styles.completeIcon, {transform: [{scale: checkScale}]}]}>
           <View style={styles.checkShape} />
         </Animated.View>
-        <Text style={styles.completeText}>AI model ready</Text>
+        <Text style={styles.completeText}>{readyLabel}</Text>
         <Text style={styles.sizeText}>{totalSize} on device</Text>
       </View>
     );
@@ -155,12 +162,7 @@ export function DownloadProgress({
             style={styles.downloadButton}
             onPress={handleStartDownload}
             activeOpacity={0.8}>
-            <Text style={styles.downloadButtonText}>
-              {interpolate(
-                onboarding?.downloadPrompt ?? 'Download AI Assistant (~{{modelSize}})',
-                config,
-              )}
-            </Text>
+            <Text style={styles.downloadButtonText}>{downloadLabel}</Text>
           </TouchableOpacity>
           <Text style={styles.wifiHint}>
             {onboarding?.wifiNote ?? 'WiFi recommended for download'}

@@ -62,6 +62,7 @@ describe('government model control', () => {
     config.llm = {
       ...government.llm,
       mode: 'offline-only',
+      answerStyle: 'reworded',
       providers: [{id: 'llama-rn', enabled: true, priority: 0, platform: 'all'}],
     };
     configured.safety = government.safety;

@@ -7,12 +7,25 @@ jest.useFakeTimers();
 const mockGetMode = jest.fn();
 jest.mock('react-native-mmkv', () => require('../helpers/rn-mocks').rnMmkv());
 jest.mock('../../src/services/secureStorage', () => require('../helpers/rn-mocks').secureStorage());
-jest.mock('../../src/services/llmRouter', () => ({getMode: () => mockGetMode()}));
+const mockRewords = jest.fn(() => true);
+jest.mock('../../src/services/llmRouter', () => ({
+  getMode: () => mockGetMode(),
+  rewordsAnswers: () => mockGetMode() !== 'demo' && mockRewords(),
+}));
 jest.mock('../../src/services/modelManager', () => ({
   modelManager: {
+    file: {sizeMB: 2445},
     isModelDownloaded: jest.fn(async () => true),
     getModelSizeMB: jest.fn(async () => 2445),
   },
+  searchModelManager: {
+    file: {sizeMB: 176},
+    isModelDownloaded: jest.fn(async () => false),
+    getModelSizeMB: jest.fn(async () => 0),
+  },
+}));
+jest.mock('../../src/services/meaningSearch', () => ({
+  meaningSearch: {prepare: jest.fn(), release: jest.fn()},
 }));
 jest.mock('../../src/services/syncService', () => ({isSyncConfigured: () => false}));
 jest.mock('../../src/services/authProvider', () => ({hasAccessTokenProvider: () => true}));
@@ -58,6 +71,18 @@ describe('model readiness', () => {
     const text = await render();
     expect(text).toContain('AI model ready');
     expect(text).toContain('Install Local AI');
+  });
+
+  test('an app that shows records needs no download, and offers the search model', async () => {
+    mockGetMode.mockReturnValue('prefer-offline');
+    mockRewords.mockReturnValue(false);
+    const text = await render();
+    mockRewords.mockReturnValue(true);
+    expect(text).toContain('Answers are ready');
+    expect(text).toContain('Start Chatting');
+    expect(text).toContain('Download (176 MB)');
+    expect(text).not.toContain('Demo');
+    expect(text).not.toContain('Install Local AI');
   });
 });
 
