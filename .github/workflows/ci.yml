@@ -116,6 +116,31 @@ jobs:
       - run: ./gradlew assembleDebug :app:testDebugUnitTest -PreactNativeArchitectures=x86_64
         working-directory: ${{ runner.temp }}/support-app/android
 
+  new-app-ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22.18
+          cache: npm
+      - run: npm ci
+      - name: Pack the scaffolder and create an app from it
+        run: |
+          npm run build-template --workspace create-airgap-bot
+          npm run build --workspace create-airgap-bot
+          npm pack --workspace create-airgap-bot --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npx --yes ./create-airgap-bot-*.tgz support-app --template telco
+      - run: npm ci && bundle install && cd ios && bundle exec pod install
+        working-directory: ${{ runner.temp }}/support-app
+      # The same scheme lookup and build that `npm run ios` does.
+      - run: >-
+          xcodebuild -workspace ios/SupportApp.xcworkspace -scheme SupportApp
+          -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+        working-directory: ${{ runner.temp }}/support-app
+
   ios:
     runs-on: macos-latest
     timeout-minutes: 60

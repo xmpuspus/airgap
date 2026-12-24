@@ -2,6 +2,8 @@
 # Release artifacts (use GitHub Releases instead)
 release/
 *.keystore
+# The public debug key. npm reads this file when it packs create-airgap-bot.
+!debug.keystore
 *.jks
 
 # Native build artifacts  
