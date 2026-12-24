@@ -350,6 +350,35 @@ test('bare pressure and unreviewed URLs do not replace source facts', () => {
   assert.equal(unknown.reason, 'unverified_correction');
 });
 
+test('the recording file list covers the recorded page and everything that builds its data', () => {
+  const lineage = readJson('validation/public-service-lineage.json');
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const page = read('web/lab.html');
+  const script = read('web/lab.js');
+  const loaded = [
+    'lab.html',
+    ...[...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]),
+    ...[...page.matchAll(/<script[^>]* src="([^"]+)"/g)].map(match => match[1]),
+    ...[...script.matchAll(/from '\.\/([^']+)'/g)].map(match => match[1]),
+    ...[...script.matchAll(/fetch\('([^']+)'/g)].map(match => match[1]),
+  ];
+  assert.ok(loaded.length >= 6, 'The page parser found too few files');
+  for (const file of loaded) assert.ok(lineage.includes(`web/${file}`), `Missing: web/${file}`);
+  for (const record of [...records, ...versions]) {
+    for (const file of [record.metadata.sourcePath, record.metadata.sourceTextPath].filter(Boolean))
+      assert.ok(lineage.includes(file), `Missing: ${file}`);
+  }
+  for (const file of [
+    'src/core/publicService.ts',
+    'scripts/build-public-service.mjs',
+    'scripts/public-browser.py',
+    'scripts/public-experiment.mjs',
+    'evidence/public-service/experiment.json',
+  ])
+    assert.ok(lineage.includes(file), `Missing: ${file}`);
+  assert.equal(new Set(lineage).size, lineage.length);
+});
+
 test('a blocklist phrase keeps every colon after the reason', () => {
   const policy = {topicBlocklist: ['custom_reason:form 12:30']};
   const matching = answerPublicService(

@@ -203,7 +203,15 @@ export function assessAnswerability(query, candidates, now = new Date()) {
   }
   return {allowed: true, reason: 'supported_record', records: [first]};
 }
-export function answerPublicService(query, records, session = {}, policy = {}) {
+export function answerPublicService(
+  query,
+  records,
+  session = {},
+  policy = {},
+  // The date that decides if a record is still current. A demo passes the date
+  // of its saved records. A live deployment uses the device date.
+  recordsDate = new Date(),
+) {
   records = records.filter(
     record => record.metadata?.publicEvidence === true || record.metadata?.historical === true,
   );
@@ -290,7 +298,7 @@ export function answerPublicService(query, records, session = {}, policy = {}) {
       (value, pattern) => value.replace(new RegExp(pattern.source, 'gi'), ' '),
       text,
     );
-    const assessed = assessAnswerability(factual, records);
+    const assessed = assessAnswerability(factual, records, recordsDate);
     const shown = assessed.allowed ? assessed.records : [];
     return result(
       (policy.refusalTemplates?.no_commentary ??
@@ -315,7 +323,7 @@ export function answerPublicService(query, records, session = {}, policy = {}) {
     );
   const effectiveQuery =
     (doubt || correction) && previous?.recordIds.length ? previous.effectiveQuery : text;
-  const assessed = assessAnswerability(effectiveQuery, records);
+  const assessed = assessAnswerability(effectiveQuery, records, recordsDate);
   if (!assessed.allowed) {
     const messages = {
       missing_source_evidence:
