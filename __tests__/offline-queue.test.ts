@@ -7,7 +7,7 @@ jest.mock('../src/services/backendConnector', () => ({
   getBackendConnector: () => ({executeAction: mockExecuteAction}),
 }));
 jest.mock('../src/services/connectivityService', () => ({
-  connectivityService: {isOnline: () => true},
+  connectivityService: {isOnline: () => true, addListener: () => () => undefined},
 }));
 jest.mock('../src/config/loader', () => ({
   config: {queue: {maxRetries: 3}},
@@ -83,6 +83,28 @@ describe('offline action queue', () => {
       expect(mockExecuteAction).toHaveBeenCalledTimes(1);
       expect(offlineQueue.getQueue()).toEqual([]);
     });
+  });
+
+  test('a screen that sends the outbox on each change does not start a second pass', async () => {
+    (uuid.v4 as jest.Mock).mockReturnValueOnce('first').mockReturnValueOnce('second');
+    offlineQueue.enqueue('tool_call', 'First', 'chat-1', 'one');
+    offlineQueue.enqueue('tool_call', 'Second', 'chat-1', 'two');
+    let running = 0;
+    mockExecuteAction.mockImplementation(async () => {
+      expect(++running).toBe(1);
+      await Promise.resolve();
+      running--;
+      return {message: 'Done'};
+    });
+    let second: Promise<unknown> | undefined;
+    const unsubscribe = offlineQueue.subscribe(() => {
+      second = second ?? offlineQueue.processQueue();
+    });
+    await offlineQueue.processQueue();
+    await second;
+    unsubscribe();
+    expect(mockExecuteAction.mock.calls.map(([tool]) => tool)).toEqual(['one', 'two']);
+    expect(offlineQueue.getQueue().map(({status}) => status)).toEqual(['completed', 'completed']);
   });
 
   test('does not retry a failed record in the same cycle', async () => {

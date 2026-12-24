@@ -124,6 +124,16 @@ describe('two requests, with the first one on its way', () => {
     expect(after).toEqual(before);
   });
 
+  test('a connection that is back before the error arrives does not fail the request', async () => {
+    await connect(false);
+    await connect(true);
+    refuse(new Error('Network request failed'));
+    await settle();
+    expect(sent()).toEqual(['First', 'First', 'Second']);
+    expect(states()).toEqual(['completed', 'completed']);
+    expect(messages).toHaveLength(2);
+  });
+
   test('a person who deletes all data gets no reply afterwards', async () => {
     offlineQueue.clear();
     answer({message: 'Ticket 41 is open.'});

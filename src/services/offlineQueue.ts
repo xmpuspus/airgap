@@ -156,15 +156,18 @@ class OfflineQueueService {
    * Sends the waiting requests one after the other, in the order of the person.
    * A second call waits for the first, so two passes never overlap.
    */
-  processQueue(): Promise<SentRequest[]> {
-    const pass = this.lastPass ? this.lastPass.then(() => this.sendWaiting()) : this.sendWaiting();
-    const ended = pass
-      .catch(() => undefined)
-      .then(() => {
-        if (this.lastPass === ended) this.lastPass = null;
-      });
-    this.lastPass = ended;
-    return pass;
+  async processQueue(): Promise<SentRequest[]> {
+    const passBefore = this.lastPass;
+    let end: () => void = () => undefined;
+    const pass = new Promise<void>(resolve => (end = resolve));
+    this.lastPass = pass;
+    try {
+      if (passBefore) await passBefore;
+      return await this.sendWaiting();
+    } finally {
+      if (this.lastPass === pass) this.lastPass = null;
+      end();
+    }
   }
 
   private async sendWaiting(): Promise<SentRequest[]> {
@@ -179,6 +182,11 @@ class OfflineQueueService {
       this.update(action.id, {status: 'processing'});
       let outcome: Partial<QueueRecord>;
       let response = '';
+      // The connection can be back before the error of a broken request arrives.
+      let dropped = false;
+      const stopWatching = connectivityService.addListener(online => {
+        if (!online) dropped = true;
+      });
       try {
         response = await executeQueuedAction(action);
         outcome = {
@@ -188,10 +196,10 @@ class OfflineQueueService {
           errorMessage: undefined,
         };
       } catch (error) {
-        if (!connectivityService.isOnline()) {
+        if (dropped || !connectivityService.isOnline()) {
           // Not an answer of the service. The request ID lets the server drop a repeat.
           this.update(action.id, {status: 'pending'});
-          break;
+          continue;
         }
         const errorMessage = error instanceof Error ? error.message : String(error);
         const retryCount = action.retryCount + 1;
@@ -203,6 +211,8 @@ class OfflineQueueService {
           errorCode:
             errorMessage === 'no_agency_integration' ? 'no_agency_integration' : 'backend_error',
         };
+      } finally {
+        stopWatching();
       }
       // Outside the try, so a storage fault cannot turn a sent request into a failed one.
       const done = this.update(action.id, outcome);
