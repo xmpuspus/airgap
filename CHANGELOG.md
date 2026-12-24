@@ -80,6 +80,9 @@ minor releases.
 
 ### Changed
 
+- Moved to React Native 0.89, React 19.3, and Android SDK 37. iOS now starts through a scene delegate,
+  which Xcode 27 needs.
+- Moved the Android system AI bridge from the beta to ML Kit Prompt API 1.0.0.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.
 - "Cheapest" and "fastest" compare every priced record, not only the best search matches.

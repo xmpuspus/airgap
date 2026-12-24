@@ -183,7 +183,7 @@ is the on-device `SystemLanguageModel` adapter only.
 The Kotlin bridge uses this dependency.
 
 ```kotlin
-implementation("com.google.mlkit:genai-prompt:1.0.0-beta2")
+implementation("com.google.mlkit:genai-prompt:1.0.0")
 ```
 
 The base app keeps `minSdk 24`. The native module returns `unsupported_os`
