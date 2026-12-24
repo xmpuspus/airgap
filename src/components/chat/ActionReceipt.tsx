@@ -4,6 +4,11 @@ import type {QueueRecord} from '../../services/actionQueueTypes';
 import {COLORS, SPACING, RADIUS, TYPOGRAPHY} from '../../constants/theme';
 import {toolDisplayName} from './toolDisplayName';
 
+const ACTIONS: Partial<Record<QueueRecord['status'], string[]>> = {
+  pending: ['Remove'],
+  failed: ['Retry', 'Remove'],
+};
+
 export function getActionReceiptView(record: QueueRecord) {
   const title = toolDisplayName(record.toolName ?? record.type);
   if (record.status === 'failed' && record.errorCode === 'no_agency_integration') {
@@ -24,7 +29,7 @@ export function getActionReceiptView(record: QueueRecord) {
     title,
     statusLabel: status[0],
     detail: status[1],
-    actions: {pending: ['Remove'], failed: ['Retry', 'Remove']}[record.status as string] ?? [],
+    actions: ACTIONS[record.status] ?? [],
   };
 }
 

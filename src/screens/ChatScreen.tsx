@@ -28,6 +28,7 @@ import {llmService} from '../services/llmService';
 import {getMode, rewordsAnswers} from '../services/llmRouter';
 import {meaningSearch} from '../services/meaningSearch';
 import {modelManager} from '../services/modelManager';
+import {startOutboxSender} from '../services/outboxSender';
 import {logger} from '../services/logger';
 import {COLORS, SPACING, RADIUS, SHADOWS, TYPOGRAPHY, TIMING} from '../constants/theme';
 import type {BubblePosition} from '../constants/theme';
@@ -146,6 +147,7 @@ export function ChatScreen(_props: Props) {
     isTyping,
     setTyping,
     addUserMessage,
+    addBotMessage,
     addStreamingBotMessage,
     updateStreamingMessage,
     finalizeStreamingMessage,
@@ -177,6 +179,11 @@ export function ChatScreen(_props: Props) {
   // The header shows the model state, so a load that finishes after the first
   // render must trigger a render.
   const [modelReady, setModelReady] = useState(llmService.isLoaded());
+
+  useEffect(
+    () => startOutboxSender(text => addBotMessage(text, {source: 'system'})),
+    [addBotMessage],
+  );
 
   useEffect(() => {
     // Finds records by meaning if the search model is on the device. Until it is

@@ -32,8 +32,8 @@ interface Download {
   listeners: Set<(progress: number) => void>;
   stopped: boolean;
   stop: () => void;
-  /** Checks the file and puts it in its place. */
-  lastStep?: Promise<void>;
+  /** A step that can move or remove a file, so a delete waits for it. */
+  fileStep?: Promise<void>;
   done: Promise<void>;
 }
 
@@ -160,7 +160,9 @@ export class ModelManager {
 
     const alreadyExists = await RNFS.exists(destPath);
     if (alreadyExists) {
-      if (await this.isModelDownloaded()) {
+      const check = this.isModelDownloaded();
+      download.fileStep = check.then(() => undefined);
+      if (await check) {
         onProgress(1);
         return;
       }
@@ -193,12 +195,12 @@ export class ModelManager {
       throw new Error(`Model download failed with status ${result.statusCode}`);
     }
 
-    download.lastStep = (async () => {
+    download.fileStep = (async () => {
       await this.verifyChecksum(partialPath);
       checkNotStopped();
       await RNFS.moveFile(partialPath, destPath);
     })();
-    await download.lastStep;
+    await download.fileStep;
     checkNotStopped();
     logger.info('ModelManager', 'Model download complete', {path: destPath});
 
@@ -213,15 +215,15 @@ export class ModelManager {
       download.stop();
       this.download = null;
     }
-    const removed = this.deleting.then(() => this.removeFiles(download?.lastStep));
+    const removed = this.deleting.then(() => this.removeFiles(download?.fileStep));
     this.deleting = removed.catch(() => undefined);
     return removed;
   }
 
-  private async removeFiles(lastStep?: Promise<void>): Promise<void> {
+  private async removeFiles(fileStep?: Promise<void>): Promise<void> {
     // A move that runs would put the model back after the delete, and a late
     // check could remove the file of the next download.
-    await lastStep?.catch(() => undefined);
+    await fileStep?.catch(() => undefined);
     const path = this.getModelPath();
     const partialPath = this.getPartialPath();
 

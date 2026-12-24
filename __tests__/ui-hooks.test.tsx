@@ -62,6 +62,7 @@ describe('useModelDownload with another model', () => {
     isModelDownloaded: jest.fn(async () => true),
     isDownloading: () => false,
     getModelSizeMB: jest.fn(async () => 175.7),
+    downloadModel: jest.fn(async () => undefined),
     deleteModel: jest.fn(async () => undefined),
   } as unknown as ModelManager;
 
@@ -72,7 +73,8 @@ describe('useModelDownload with another model', () => {
     expect(hook.current.modelSizeMB).toBe(176);
 
     (other.getModelSizeMB as jest.Mock).mockResolvedValue(3);
-    await act(async () => hook.current.startDownload().catch(() => undefined));
+    await act(async () => hook.current.startDownload());
+    expect(hook.current.modelSizeMB).toBe(3);
     await act(async () => hook.current.deleteModel());
     expect(other.deleteModel).toHaveBeenCalledTimes(1);
     expect(hook.current.isDownloaded).toBe(false);

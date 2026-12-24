@@ -54,6 +54,12 @@ describe('offline action queue', () => {
       ]);
     });
 
+    test('a late tap on Remove keeps the receipt of a request that is on its way', async () => {
+      offlineQueue.remove('first');
+      answer({message: 'Done'});
+      expect((await sending).map(({action}) => action.status)).toEqual(['completed', 'completed']);
+    });
+
     test('a new request stays in the outbox', async () => {
       (uuid.v4 as jest.Mock).mockReturnValueOnce('third');
       offlineQueue.enqueue('tool_call', 'Third', 'chat-1', 'three');

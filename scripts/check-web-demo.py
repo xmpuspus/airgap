@@ -175,6 +175,16 @@ def check_fast_switching(browser, base):
     expect(page.locator("#chat-note")).to_contain_text("Answers come from")
     expect(page.locator("#own-status")).to_contain_text("2 topics")
 
+    # "Your own text" without text is a choice too, so the late file does not win.
+    hold_banking()
+    page.locator("#own-text").fill("")
+    page.locator("#template").select_option("your-text")
+    expect(page.locator("#own-status")).to_have_text("Paste some text first.")
+    held.pop().abort()
+    page.wait_for_timeout(300)
+    expect(page.locator("#chat-note")).to_contain_text("Answers come from")
+    expect(page.locator("#own-status")).to_have_text("Paste some text first.")
+
     hold_banking()
     page.locator("#template").select_option("telco")
     with page.expect_response("**/dist/banking.js"):

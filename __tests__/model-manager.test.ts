@@ -307,6 +307,28 @@ describe('model manager file checks', () => {
     const deleted = modelManager.deleteModel();
     const next = modelManager.downloadModel(() => undefined);
     await new Promise(resolve => setImmediate(resolve));
+    // The next download waits, so the late answer cannot meet its file.
+    expect(mockDownloadFile).toHaveBeenCalledTimes(1);
+    answer('wrong');
+    await Promise.all([deleted, next]);
+    expect(await failure).toContain('stopped');
+    expect([...files]).toEqual([MODEL]);
+  });
+
+  test('a late check of the model that was there does not remove the next one', async () => {
+    const files = keepFiles(MODEL);
+    mockDownloadFile.mockImplementation(() => {
+      files.add(`${MODEL}.partial`);
+      return {jobId: 16, promise: Promise.resolve({statusCode: 200})};
+    });
+    let answer: (hash: string) => void = () => undefined;
+    mockHash.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+    const failure = modelManager.downloadModel(() => undefined).catch(String);
+    await new Promise(resolve => setImmediate(resolve));
+    const deleted = modelManager.deleteModel();
+    const next = modelManager.downloadModel(() => undefined);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(mockDownloadFile).not.toHaveBeenCalled();
     answer('wrong');
     await Promise.all([deleted, next]);
     expect(await failure).toContain('stopped');

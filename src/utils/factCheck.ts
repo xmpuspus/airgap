@@ -189,10 +189,15 @@ export function indexFacts(recordText: string, question = ''): FactIndex {
     index.numbers.add(fact.key.split(' ')[0]);
   }
   // sentencesOf() reads "50." as a list number, and a price often ends that way.
-  for (const sentence of recordText.split(/(?<=[.!?])\s+|\n+/)) {
-    for (const {kind, key, currency, rate} of factsOf(sentence)) {
-      if (kind !== 'money') continue;
-      const price = {currency, rate, sentence: sentence.toLowerCase()};
+  // The whole text comes first, because a line can break inside a price.
+  const [whole, ...sentences] = [recordText, ...recordText.split(/(?<=[.!?])\s+|\n+/)];
+  for (const text of [whole, ...sentences]) {
+    const prices = factsOf(text).filter(fact => fact.kind === 'money');
+    // "Monthly fee: PHP 999" gives a period in other words. A sentence with two
+    // plans can give the period of the other one.
+    const ownPeriod = text !== whole && prices.every(price => !price.rate);
+    for (const {key, currency, rate} of prices) {
+      const price = {currency, rate, sentence: ownPeriod ? text.toLowerCase() : ''};
       index.prices.set(key, [...(index.prices.get(key) ?? []), price]);
     }
   }

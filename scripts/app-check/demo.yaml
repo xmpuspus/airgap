@@ -45,4 +45,13 @@ name: The demo answers, asks before it sends, and queues offline
     visible: 'Pending'
     timeout: 10000
 - takeScreenshot: 04-outbox
+# The app must send the request by itself when the connection is back.
 - setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: 'Outbox is clear|Completed'
+    timeout: 90000
+- back
+- extendedWaitUntil:
+    visible: '(?s).*Back online. I sent your request.*'
+    timeout: 20000
+- takeScreenshot: 05-sent

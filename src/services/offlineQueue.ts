@@ -151,28 +151,30 @@ class OfflineQueueService {
     for (const {id} of this.getQueue().filter(canRun)) {
       const action = this.update(id, {status: 'processing'}, canRun);
       if (!action) continue;
-      let done: QueueRecord | null;
+      let outcome: Partial<QueueRecord>;
       let response = '';
       try {
         response = await executeQueuedAction(action);
-        done = this.update(id, {
+        outcome = {
           status: 'completed',
           completedAt: Date.now(),
           errorCode: undefined,
           errorMessage: undefined,
-        });
+        };
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         const retryCount = action.retryCount + 1;
         logger.warn('offlineQueue', 'backend execution failed', {type: action.type, retryCount});
-        done = this.update(id, {
+        outcome = {
           status: 'failed',
           retryCount,
           errorMessage,
           errorCode:
             errorMessage === 'no_agency_integration' ? 'no_agency_integration' : 'backend_error',
-        });
+        };
       }
+      // Outside the try, so a storage fault cannot turn a sent request into a failed one.
+      const done = this.update(id, outcome);
       if (done) results.push({action: done, response});
     }
 
@@ -209,7 +211,10 @@ class OfflineQueueService {
   }
 
   remove(id: string): void {
-    this.saveQueue(this.getQueue().filter(record => record.id !== id));
+    // A request that is on its way keeps its receipt, because the server can have it.
+    this.saveQueue(
+      this.getQueue().filter(record => record.id !== id || record.status === 'processing'),
+    );
   }
 
   subscribe(listener: (records: QueueRecord[]) => void): () => void {
