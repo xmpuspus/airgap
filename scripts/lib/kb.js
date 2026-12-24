@@ -202,13 +202,16 @@ function readRecords(file) {
   }
 }
 
+const sourceOf = doc => doc.metadata && doc.metadata.source;
+
 /**
  * Writes records into a knowledge folder, one file for each category. Without
  * `replace` it merges: a new record takes the place of an old one with the same
  * ID, and of the sections that came from the same document before. A JSON file
  * that holds no records, such as a configuration, stays as it is.
  */
-function saveRecords(docs, outDir, {replace = false} = {}) {
+function saveRecords(imported, outDir, {replace = false} = {}) {
+  let docs = imported;
   if (docs.length === 0) throw new Error('No records to save');
   const present = listJson(outDir);
   const before = present.filter(name => readRecords(path.join(outDir, name)));
@@ -218,16 +221,38 @@ function saveRecords(docs, outDir, {replace = false} = {}) {
       throw new Error(`${path.join(outDir, name)} is not a knowledge file, so no file changed.`);
     }
   }
-  const ids = new Set(docs.map(doc => doc.id));
-  const sourceOf = doc => doc.metadata && doc.metadata.source;
-  const sources = new Set(docs.map(sourceOf).filter(Boolean));
   const files = new Map();
   let updated = 0;
   if (!replace) {
-    for (const name of before) {
-      const old = readRecords(path.join(outDir, name));
-      const stay = old.filter(doc => !ids.has(doc.id) && !sources.has(sourceOf(doc)));
-      updated += old.length - stay.length;
+    // The importer builds an ID from the document name. A record that a person
+    // wrote can cite the same page, and its ID does not have that form.
+    const sectionOf = doc =>
+      sourceOf(doc) && doc.id.startsWith(`${doc.category}-`)
+        ? `${doc.category} ${sourceOf(doc)}`
+        : null;
+    const sections = new Set(docs.map(sectionOf).filter(Boolean));
+    const kept = new Map(
+      before.map(name => {
+        const old = readRecords(path.join(outDir, name));
+        const stay = old.filter(doc => !sections.has(sectionOf(doc)));
+        updated += old.length - stay.length;
+        return [name, stay];
+      }),
+    );
+    // Two pages can have the same name and heading. Both sections stay.
+    const taken = new Map([...kept.values()].flat().map(doc => [doc.id, sourceOf(doc)]));
+    const used = new Set([...taken.keys(), ...docs.map(doc => doc.id)]);
+    docs = docs.map(doc => {
+      if (!sectionOf(doc) || !taken.has(doc.id) || !taken.get(doc.id)) return doc;
+      let id = doc.id;
+      for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
+      used.add(id);
+      return {...doc, id};
+    });
+    const ids = new Set(docs.map(doc => doc.id));
+    for (const [name, records] of kept) {
+      const stay = records.filter(doc => !ids.has(doc.id));
+      updated += records.length - stay.length;
       files.set(name, stay);
     }
   }
@@ -252,21 +277,36 @@ function saveRecords(docs, outDir, {replace = false} = {}) {
 }
 
 const RESERVED =
-  /^(?:arguments|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|with|yield)$/;
+  /^(?:arguments|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|eval|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|knowledgeFiles|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|with|yield)$/;
 
 // Metro bundles only files that code imports, so the app needs this list.
 function writeManifest(knowledgeDir) {
-  const files = listJson(knowledgeDir);
+  // The app reads each listed file as records, so another JSON file stays out.
+  const files = listJson(knowledgeDir).filter(file => {
+    try {
+      return Array.isArray(JSON.parse(fs.readFileSync(path.join(knowledgeDir, file), 'utf8')));
+    } catch {
+      // A broken file must stop the build, not disappear from the app.
+      return true;
+    }
+  });
   // A file name can hold a dash, start with a digit or be a word of the
   // language. An identifier cannot, and two files need two identifiers.
   const names = [];
-  files.forEach((file, i) => {
-    const name = path
+  for (const file of files) {
+    const base = path
       .basename(file, '.json')
       .replace(/[^a-zA-Z0-9]+(.)?/g, (_all, next) => (next ? next.toUpperCase() : ''));
-    const usable = /^[a-zA-Z]/.test(name) && !RESERVED.test(name) && !names.includes(name);
-    names.push(usable ? name : `file${i}${name}`);
-  });
+    let name = base;
+    for (
+      let count = 1;
+      !/^[a-zA-Z]/.test(name) || RESERVED.test(name) || names.includes(name);
+      count++
+    ) {
+      name = `file${count}${base}`;
+    }
+    names.push(name);
+  }
   const imports = files.map((file, i) => `import ${names[i]} from './${file}';`);
   const content = [
     '/**',

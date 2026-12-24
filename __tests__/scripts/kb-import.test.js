@@ -87,6 +87,37 @@ describe('kb:import', () => {
     expect(load('returns.json').map(doc => doc.content)).toEqual(['In 14 days.']);
   });
 
+  test('keeps a record that a person wrote and that cites the imported page', () => {
+    fs.writeFileSync(
+      path.join(knowledge, 'fees.json'),
+      JSON.stringify([
+        {
+          ...{id: 'fee-002', category: 'fees', title: 'Fee', content: 'PHP 130'},
+          ...{keywords: ['fee'], tags: [], metadata: {source: 'returns.md'}},
+        },
+      ]),
+    );
+    expect(run(write('returns.md', '# Refunds\n\nIn 30 days.\n')).status).toBe(0);
+    expect(load('fees.json').map(doc => doc.id)).toEqual(['fee-002']);
+  });
+
+  test('two pages with the same name and heading both stay', () => {
+    const old = {
+      ...{id: 'faq-refunds', category: 'faq', title: 'Refunds', content: 'Shop A: 30 days.'},
+      ...{keywords: ['refunds'], tags: [], metadata: {source: 'https://a.example/faq'}},
+    };
+    fs.writeFileSync(path.join(knowledge, 'faq.json'), JSON.stringify([old]));
+    const file = write('faq.md', '# Refunds\n\nShop B: 7 days.\n');
+    expect(run(file).status).toBe(0);
+    write('faq.md', '# Refunds\n\nShop B: 14 days.\n');
+    expect(run(file).status).toBe(0);
+    expect(load('faq.json').map(doc => doc.content)).toEqual([
+      'Shop A: 30 days.',
+      'Shop B: 14 days.',
+    ]);
+    expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+  });
+
   test('two categories that give one file name share the file', () => {
     const csv = write(
       'bills.csv',
@@ -110,6 +141,8 @@ describe('kb:import', () => {
     expect(run(file).status).toBe(0);
     expect(run(file, '--replace').status).toBe(0);
     expect(fs.readFileSync(settings, 'utf8')).toBe('{"app": {}}');
+    // The app reads each file in the list as records.
+    expect(manifest()).not.toContain('airgap.config.json');
 
     fs.writeFileSync(path.join(knowledge, 'package.json'), '{"name": "x"}');
     const clash = run(write('package.md', '# Parcels\n\nWe wrap them.\n'));
@@ -121,9 +154,11 @@ describe('kb:import', () => {
   test('a file name that is a JavaScript word still gives a list that parses', () => {
     // Another tool can add a file whose name gives the same identifier.
     fs.writeFileSync(path.join(knowledge, 'two_days.json'), '[]');
-    const files = ['return.md', 'default.md', '2-days.md', 'two-days.md'].map(name =>
-      write(name, `# ${name}\n\nText.\n`),
-    );
+    fs.writeFileSync(path.join(knowledge, 'file5return.json'), '[]');
+    const files = [
+      ...['return.md', 'default.md', '2-days.md', 'two-days.md'],
+      ...['knowledge-files.md', 'file4-return.md'],
+    ].map(name => write(name, `# ${name}\n\nText.\n`));
     expect(run(...files).status).toBe(0);
     const imports = [...manifest().matchAll(/^import (\S+) from/gm)].map(([, name]) => name);
     expect(new Set(imports).size).toBe(imports.length);
