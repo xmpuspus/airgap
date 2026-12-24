@@ -106,6 +106,8 @@ minor releases.
   record about an "item". The right record is now first for 115 of 150 test questions, up from 108.
 - "What time do you open?" gets the record with the hours. Before, it got the clock of the phone.
 - A short new question such as "gift cards" no longer gets the record of the question before it.
+- "Is it free?" and "How do I apply?" stay on the record that the app showed last. Before, a new search
+  could change to another record.
 - "Thanks" after an answer gets a reply. Before, the app said that it did not find a record.
 - The app shows approved records as written in every mode. To let a model phrase them, as version 0.2.0
   did outside demo mode, set `llm.answerStyle` to `"reworded"`.

@@ -40,6 +40,8 @@ it('finds a record by the words that matter', () => {
 
 it('keeps the small words of a question that is the title of a record', () => {
   expect(found('about us')[0]).toBe('us');
+  // The search model must not hide a record that a person asks for by its title.
+  expect(rankByMeaning('about us', new Map([['us', -1]]))[0]?.id).toBe('us');
 });
 
 it('does not let a small word decide between two records that are as close in meaning', () => {
@@ -57,6 +59,12 @@ it('finds the right plan, balance and country in the telecom records', () => {
   revertToCompiledKnowledge();
   try {
     expect(searchKB('do you have roaming in the US')[0].title).toContain('USA');
+    expect(searchKB('do you have roaming in the us')[0].title).toContain('USA');
+    expect(searchKB('US roaming')[0].title).toContain('USA');
+    expect(searchKB('Are you with us?')).toEqual([]);
+    expect(searchKB('can you help us?').map(({title}) => title)).not.toContain(
+      searchKB('US roaming')[0].title,
+    );
     expect(searchKB('How do I check my prepaid balance?')[0].title).toBe(
       'How to check prepaid balance',
     );

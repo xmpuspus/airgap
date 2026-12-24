@@ -1,7 +1,7 @@
 import type {KBCategory, KBDocument} from '../types/knowledge';
 import {getSearchIndex, getAllDocuments, getDocumentById} from '../knowledge';
 import {config} from '../config/loader';
-import {SMALL_WORDS} from '../utils/smallWords';
+import {isSmallWord, markCountry} from '../utils/smallWords';
 
 // Read at call time so a template or a test can change the depth after load.
 function defaultTopK(): number {
@@ -64,11 +64,8 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
 /** Finds records by the words of a query. A query that is a record's keyword keeps its small words. */
 function searchWords(query: string) {
   if (matchesKnowledgeKeyword(query)) return getSearchIndex().search(query);
-  return getSearchIndex().search(query, {
-    processTerm: term => {
-      const word = term.toLowerCase();
-      return SMALL_WORDS.has(word) ? null : word;
-    },
+  return getSearchIndex().search(markCountry(query), {
+    processTerm: term => (isSmallWord(term) ? null : term.toLowerCase()),
   });
 }
 
@@ -153,9 +150,10 @@ export function rankByMeaning(
       return {doc, closeness, wordScore, total: closeness + (WORD_WEIGHT * wordScore) / bestWords};
     })
     .filter(
-      // A question that equals a keyword of a record always gets that record.
+      // A question that equals the title or a keyword of a record always gets that record.
       ({doc, closeness}) =>
-        closeness >= limit || doc.keywords.some(keyword => normalizeKeyword(keyword) === asked),
+        closeness >= limit ||
+        [doc.title, ...doc.keywords].some(name => normalizeKeyword(name) === asked),
     )
     .sort((a, b) => b.total - a.total)
     .slice(0, options?.topK ?? defaultTopK())

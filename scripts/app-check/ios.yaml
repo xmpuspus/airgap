@@ -41,3 +41,10 @@ name: The iOS app starts, answers, and asks before it sends
     visible: '(?s).*I will send it only if you say yes.*'
     timeout: 60000
 - takeScreenshot: 04-asks-first
+- tapOn:
+    text: 'Open Outbox'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'Outbox is clear'
+    timeout: 60000
+- takeScreenshot: 05-outbox

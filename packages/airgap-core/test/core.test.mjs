@@ -270,7 +270,8 @@ test('a request that the backend refuses or leaves without a reply is never "sen
   const refuse = async () => {
     throw new Error('HTTP 503');
   };
-  for (const send of [refuse, async () => undefined, async () => ' ', undefined]) {
+  const noText = async () => Object.create(null);
+  for (const send of [refuse, async () => undefined, async () => ' ', noText, undefined]) {
     const airgap = createAirgap({...base, send});
     await airgap.ask('cancel my order');
     const answer = await airgap.ask('yes');
@@ -380,20 +381,22 @@ test('a lookup that replaces an open question keeps its kind', async () => {
   }
 });
 
-test('an answer that arrives after forget() does not come back into the storage', async () => {
-  const storage = memoryStorage();
-  let reply;
-  const airgap = createAirgap({
-    ...base,
-    storage,
-    send: () => new Promise(resolve => (reply = resolve)),
-  });
-  const answer = airgap.ask('where is my order');
-  await new Promise(resolve => setImmediate(resolve));
-  airgap.forget();
-  reply('Order 7 arrives today.');
-  await answer;
-  assert.doesNotMatch(JSON.stringify([...storage.saved]), /my order|Order 7/);
+test('an answer that arrives after clear() or forget() does not come back into the storage', async () => {
+  for (const deletes of ['clear', 'forget']) {
+    const storage = memoryStorage();
+    let reply;
+    const airgap = createAirgap({
+      ...base,
+      storage,
+      send: () => new Promise(resolve => (reply = resolve)),
+    });
+    const answer = airgap.ask('where is my order');
+    await new Promise(resolve => setImmediate(resolve));
+    airgap[deletes]();
+    reply('Order 7 arrives today.');
+    await answer;
+    assert.doesNotMatch(JSON.stringify([...storage.saved]), /my order|Order 7/);
+  }
 });
 
 test('the storage keeps no request that the backend has', async () => {
@@ -462,6 +465,13 @@ test('the text is ready for a plain text field', async () => {
   assert.doesNotMatch((await airgap.ask(question.replies[0])).text, /\*\*/);
 });
 
+test('a record can come from a file with line ends around its text', async () => {
+  const hours = {id: 'hours', title: ' Hours ', content: '\nOpen from 9 to 5.\n'};
+  const airgap = createAirgap({...base, records: [hours]});
+  assert.equal((await airgap.ask('hours')).text, 'Hours\nOpen from 9 to 5.');
+  assert.throws(() => createAirgap({...base, records: [{...hours, content: '\n'}]}), /content/);
+});
+
 test('stars inside a record stay as written', async () => {
   const content = 'Choose **Cancel an order** in the menu.';
   const airgap = createAirgap({...base, records: [{id: 'menu', title: 'Menu', content}]});
@@ -501,19 +511,23 @@ test('works on an engine without a crypto object, as older Hermes versions', asy
   }
 });
 
-test('a wrong setup fails at once with a clear message', () => {
+test('a wrong setup fails at once with a clear message', async () => {
   assert.throws(() => createAirgap({...base, records: []}), /records/);
   assert.throws(() => createAirgap({...base, company: ''}), /company/);
   assert.throws(
     () => createAirgap({...base, records: [records[0], records[0]]}),
     /two records with the id "returns"/,
   );
-  for (const sendTimeoutMs of [0, Infinity]) {
+  for (const sendTimeoutMs of [0, 2 ** 31, Infinity]) {
     assert.throws(() => createAirgap({...base, sendTimeoutMs}), /sendTimeoutMs/);
   }
   // AsyncStorage gives a promise, so the outbox would be lost.
   const storage = {getItem: async () => null, setItem: async () => {}, removeItem: async () => {}};
   assert.throws(() => createAirgap({...base, storage}), /storage must answer at once/);
+  // A storage that fails later must not stop the whole process: node:test reports such an error.
+  const failing = {...storage, getItem: async () => Promise.reject(new Error('locked'))};
+  assert.throws(() => createAirgap({...base, storage: failing}), /storage must answer at once/);
+  await new Promise(resolve => setImmediate(resolve));
 });
 
 test('the package has each file that it gives to an app', () => {

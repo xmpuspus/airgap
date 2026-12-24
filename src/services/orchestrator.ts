@@ -347,7 +347,7 @@ async function processMessageInner(
       addToHistory('bot', response);
       return {text: response, source: 'system', suggestedReplies: quickReplies as QuickReply[]};
     }
-    if (isPublicClockQuestion(text)) {
+    if (isPublicClockQuestion(text) || isClockQuestion(text)) {
       const response = deviceClockReply();
       publicSession = {};
       lastRecordAnswer = null;
@@ -546,7 +546,13 @@ async function processMessageInner(
 
   // If the last topic does not fit, search for the question alone.
   if (followUp) {
-    finalResults = recordsForFollowUp(text, finalResults);
+    // A sync can change a record after the app showed it, so only its search scores are kept.
+    const shown = previousRecordAnswer?.records.flatMap(({id, metadata}) => {
+      const now = getDocumentById(id);
+      const {score, closeness} = metadata ?? {};
+      return now ? {...now, metadata: {...now.metadata, score, closeness}} : [];
+    });
+    finalResults = recordsForFollowUp(text, finalResults, shown);
     if (finalResults.length === 0) finalResults = await findRecords(text);
   }
 

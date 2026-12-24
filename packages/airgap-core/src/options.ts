@@ -8,7 +8,10 @@ export function toDocuments(records: AirgapRecord[]): KBDocument[] {
     throw new Error('airgap-core: records must have at least one record');
   }
   const seen = new Set<string>();
-  return records.map(({id, title, content, keywords = [], source}) => {
+  return records.map(({id, keywords = [], source, ...record}) => {
+    // The app shows a record without the line ends around it.
+    const title = record.title?.trim();
+    const content = record.content?.trim();
     if (!id || !title || !content) {
       throw new Error('airgap-core: each record needs an id, a title and content');
     }
@@ -47,6 +50,7 @@ export function toConfig(options: AirgapOptions) {
   // AsyncStorage gives promises, and the outbox would be lost without an error.
   const value: unknown = storage?.getItem('airgap');
   if (value instanceof Promise) {
+    value.catch(() => {});
     throw new Error('airgap-core: storage must answer at once, and this one gives a promise');
   }
   if (meaning && !meaning.model?.trim()) {

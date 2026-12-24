@@ -1,6 +1,6 @@
 import type {KBDocument} from '../types/knowledge';
 import type {ConversationTurn} from './promptBuilder';
-import {SMALL_WORDS} from './smallWords';
+import {isSmallWord, markCountry} from './smallWords';
 
 // Topic keywords that signal a new standalone query even when short.
 // If a 1-3 word query contains one of these, it's a new topic, not a follow-up.
@@ -91,26 +91,46 @@ const WORDS_ABOUT_A_TOPIC = new Set(
     'smaller first second third last one monthly total exact many much long often far soon late ' +
     'early free available include included need needed required qualify eligible apply work happen ' +
     'both either any other else more again mean understand clarify explain elaborate really sure ' +
-    'yes yeah yep ok okay no nope nah not'
+    'yes yeah yep ok okay no nope nah not huh next anything something mentioned above get got ' +
+    'take whats hows dont cant wont isnt arent doesnt didnt'
   ).split(' '),
 );
+// "is there a cheaper one?" is about the last topic and not about the record on the screen.
+const ASKS_FOR_ANOTHER =
+  /\b(?:more|else|other|another|next|alternatives?|options?|cheap\w*|fast\w*|better|best|big\w*|small\w*|first|second|third|last|versus|vs)\b/i;
+
+const stem = (word: string) => word.toLowerCase().replace(/ies$/, 'y').replace(/s$/, '');
+const isAboutATopic = (word: string) =>
+  WORDS_ABOUT_A_TOPIC.has(word.toLowerCase()) || WORDS_ABOUT_A_TOPIC.has(stem(word));
+
+const bigWords = (text: string) =>
+  markCountry(text)
+    // "don't" says nothing about a topic, and "what's" is the word "what".
+    .replace(/\b\p{L}+n['’]t\b|['’]\p{L}+/gu, ' ')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(word => word !== '' && !isSmallWord(word));
 
 const topicWords = (text: string) =>
-  text
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(word => word && !SMALL_WORDS.has(word))
-    .map(word => word.replace(/ies$/, 'y').replace(/s$/, ''));
+  bigWords(text)
+    .filter(word => !isAboutATopic(word))
+    .map(stem);
 
 /**
  * The records that a follow-up may show. "gift cards" after a question about refunds only
  * looks like a follow-up, so a record must have one of its words. "Is it free?" has no topic
- * of its own, so it keeps the records of the last one.
+ * of its own, so it is about the records that the last answer showed.
  */
-export function recordsForFollowUp(query: string, records: KBDocument[]): KBDocument[] {
+export function recordsForFollowUp(
+  query: string,
+  records: KBDocument[],
+  shown: KBDocument[] = [],
+): KBDocument[] {
   const asked = query.trim().replace(START, '');
-  const words = topicWords(asked).filter(word => !WORDS_ABOUT_A_TOPIC.has(word));
-  if (words.length === 0) return records;
+  const words = topicWords(asked);
+  if (words.length === 0) {
+    const sameRecords = shown.length > 0 && records.length > 0 && !ASKS_FOR_ANOTHER.test(asked);
+    return sameRecords ? shown : records;
+  }
   const fitting = records.filter(({title, content, keywords}) => {
     const text = topicWords([title, content, ...keywords].join(' '));
     return words.some(word => text.includes(word));
@@ -148,7 +168,9 @@ export function isFollowUp(currentQuery: string, history: ConversationTurn[]): b
     if (pattern.test(trimmed)) return true;
   }
 
-  return false;
+  // "how do I apply?" has no topic of its own.
+  const words = bigWords(trimmed);
+  return words.length > 0 && words.every(isAboutATopic);
 }
 
 /**

@@ -49,7 +49,7 @@ async function send(type: string, text: string, request?: BackendRequestOptions)
   try {
     // The app counts a reply without a text as a failure.
     const message = await inTime(options.send({action: callerId(type), text, requestId}));
-    if (!requestId) replies.push(message);
+    if (!requestId && typeof message === 'string') replies.push(message);
     return {message};
   } finally {
     // The connection can drop between two requests of the outbox.
@@ -146,6 +146,11 @@ async function sendOutbox(): ReturnType<Airgap['sendOutbox']> {
     }));
 }
 
+function clear() {
+  timesForgotten += 1;
+  clearConversationHistory();
+}
+
 const airgap: Airgap = {
   ask,
   outbox,
@@ -160,10 +165,9 @@ const airgap: Airgap = {
     );
   },
   prepare: () => meaningSearch.prepare(),
-  clear: clearConversationHistory,
+  clear,
   forget() {
-    timesForgotten += 1;
-    clearConversationHistory();
+    clear();
     offlineQueue.clear();
   },
 };
