@@ -31,6 +31,11 @@ describe('onboarding', () => {
     expect(howThisWorksDefaults(true).join(' ')).toMatch(/update/i);
   });
 
+  test('says first that a machine answers', () => {
+    expect(howThisWorksDefaults(false)[0]).toBe('An automated assistant answers, not a person');
+    expect(howThisWorksDefaults(true)[0]).toBe('An automated assistant answers, not a person');
+  });
+
   test('gives the model size in the same unit everywhere', () => {
     expect(formatModelSize(2445652064)).toBe('2.4 GB');
     expect(formatMegabytes(2445)).toBe('2.4 GB');

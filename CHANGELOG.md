@@ -20,6 +20,8 @@ minor releases.
   the file list, so the app loads what you imported.
 - `npm run kb:due`, which lists the dated records that expire in the next 14 days. A weekly job runs it
   on the government records and opens an issue. The test suite also runs weekly.
+- A notice on the first screens that an automated assistant answers, not a person.
+- A CI job that uses the Android app on an emulator, and one that creates and builds a new app.
 - `knowledge.demoRecordsDate`, the day that a dated demo uses for its records. The government demo
   shows that date, because its records expired.
 

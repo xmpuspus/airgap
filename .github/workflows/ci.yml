@@ -81,7 +81,7 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
-      - run: ./gradlew testDebugUnitTest --tests '*ProviderHarnessTest'
+      - run: ./gradlew :app:testDebugUnitTest --tests '*ProviderHarnessTest'
         working-directory: android
       - run: ./gradlew assembleDebug
         working-directory: android
@@ -113,7 +113,7 @@ jobs:
         working-directory: ${{ runner.temp }}/support-app
       - run: npx tsc --noEmit && npm run lint && npm test
         working-directory: ${{ runner.temp }}/support-app
-      - run: ./gradlew assembleDebug testDebugUnitTest -PreactNativeArchitectures=x86_64
+      - run: ./gradlew assembleDebug :app:testDebugUnitTest -PreactNativeArchitectures=x86_64
         working-directory: ${{ runner.temp }}/support-app/android
 
   ios:
