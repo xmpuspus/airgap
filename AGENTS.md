@@ -13,7 +13,7 @@ each with its official source URL.
 3. By default the app shows the document as written, and does not run a text model.
 4. If `llm.answerStyle` is `"reworded"`, `src/services/inference/providerResolver.ts` picks a provider
    that phrases the document. It does not choose tools or approve actions.
-5. `src/services/safetyLayer.ts` checks amounts, dates, and sentences of model text before display.
+5. `src/services/safetyLayer.ts` checks each value and sentence of the answer before display.
 
 Provider state and answer identity must stay visible to the user.
 

@@ -228,9 +228,9 @@ describe('offline action queue', () => {
       const loaded = loadSaved({status});
       expect(await loaded.processQueue()).toEqual([]);
       expect(mockExecuteAction).not.toHaveBeenCalled();
-      expect(loaded.getQueue()[0].status).toBe('failed');
+      expect(loaded.getQueue()).toMatchObject([{status: 'failed', errorCode: 'not_confirmed'}]);
 
-      loaded.retry('saved');
+      expect(loaded.retry('saved')).toMatchObject({status: 'pending', confirmed: true});
       expect(await loaded.processQueue()).toHaveLength(1);
       expect(mockExecuteAction).toHaveBeenCalledTimes(1);
     },

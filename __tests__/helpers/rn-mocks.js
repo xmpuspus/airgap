@@ -51,11 +51,13 @@ function connectivity() {
 }
 
 function secureStorage() {
-  const store = rnMmkv().createMMKV();
-  return {
-    getSecureStore: () => store,
-    clearSecureStore: () => store.clearAll(),
+  // One store for each ID, so clearing one does not hide that another stays.
+  const stores = new Map();
+  const getSecureStore = id => {
+    if (!stores.has(id)) stores.set(id, rnMmkv().createMMKV());
+    return stores.get(id);
   };
+  return {getSecureStore, clearSecureStore: id => getSecureStore(id).clearAll()};
 }
 
 module.exports = {rnFs, rnMmkv, connectivity, secureStorage};

@@ -338,10 +338,10 @@ interface Values {
   dates: DateParts[];
 }
 
-function supportsValues({facts, dates}: Values, sentence: string): boolean {
+function supportsValues({facts, dates}: Values, sentence: string, withDates: boolean): boolean {
   return (
     unsupportedValues(markDates(sentence), facts).length === 0 &&
-    missingDates(sentence, dates).length === 0
+    (!withDates || missingDates(sentence, dates).length === 0)
   );
 }
 
@@ -351,7 +351,7 @@ interface GroundingSources extends Values {
   months: Set<number>;
   known: Set<string>;
   text: string;
-  /** The values of each record alone. */
+  /** The values of each record alone, without the numbers of the question. */
   records: Values[];
   statements: StatementIndex;
 }
@@ -364,8 +364,8 @@ function groundingSources(
   const corpus = texts.join('\n');
   const text = markDates(corpus);
   const contact = `${brand.website ?? ''} ${brand.hotline}`;
-  const valuesOf = (source: string): Values => ({
-    facts: indexFacts(`${markDates(source)}\n${contact}`, question),
+  const valuesOf = (source: string, asked = ''): Values => ({
+    facts: indexFacts(`${markDates(source)}\n${contact}`, asked),
     dates: parseDates(source).flatMap(date => date.readings),
   });
   const extraWords = [
@@ -374,7 +374,7 @@ function groundingSources(
     brand.name,
     brand.botName,
   ].join(' ');
-  const all = valuesOf(corpus);
+  const all = valuesOf(corpus, question);
   return {
     ...all,
     months: new Set([
@@ -383,14 +383,16 @@ function groundingSources(
     ]),
     known: knownWordKeys(retrievedDocs, question),
     text,
-    records: texts.map(valuesOf),
+    records: texts.map(source => valuesOf(source)),
     statements: indexStatements(text, extraWords),
   };
 }
 
-// Bullets and bold marks are layout. A dial code such as "**21*" stays.
+// Bullets, bold marks and a line break in a date are layout. A dial code such as
+// "**21*" stays.
 function plainText(answer: string): string {
   return answer
+    .replace(DATE_RE, date => date.replace(/\s+/g, ' '))
     .replace(/^[ \t]*[*•-][ \t]+/gm, '')
     .replace(/\*\*([^*\n]+)\*\*/g, '$1')
     .replace(/\*\*(?=[\p{L}"“(])/gu, '')
@@ -415,11 +417,12 @@ function checkSources(
   if (rules.forbidUnsourcedAmounts !== false) {
     issues.push(...unsupportedValues(marked, sources.facts));
     // "Plan 999 costs PHP 1,499" takes its price from the record of another plan.
+    const withDates = rules.forbidUnsourcedDates !== false;
     const mixesRecords = (sentence: string) =>
-      supportsValues(sources, sentence) &&
-      !sources.records.some(record => supportsValues(record, sentence));
+      supportsValues(sources, sentence, withDates) &&
+      !sources.records.some(record => supportsValues(record, sentence, withDates));
     if (sentencesOf(answer).some(mixesRecords)) {
-      issues.push('A sentence mixes the values of two records');
+      issues.push('No single record has all values of a sentence');
     }
     if (reordersValues(marked, sources.text)) {
       issues.push('Values appear in a different order than in the retrieved knowledge base');
