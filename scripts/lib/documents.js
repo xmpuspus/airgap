@@ -5,6 +5,7 @@
 // document are in sections.js.
 
 const {spawnSync} = require('child_process');
+const {createHash} = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const {markdownToDocs, slug} = require('./sections');
@@ -116,13 +117,18 @@ async function readDocument(input) {
   const extension = path.extname(input).toLowerCase();
   const name = path.basename(input, path.extname(input));
   const source = path.basename(input);
+  // The app ships this mark, so it does not hold the name of a folder.
+  const origin = createHash('sha256')
+    .update(path.relative(process.cwd(), input))
+    .digest('hex')
+    .slice(0, 12);
   if (['.md', '.markdown', '.txt'].includes(extension)) {
-    return markdownToDocs(fs.readFileSync(input, 'utf8'), {name, source});
+    return markdownToDocs(fs.readFileSync(input, 'utf8'), {name, source, origin});
   }
   if (['.html', '.htm'].includes(extension)) {
-    return markdownToDocs(htmlToMarkdown(fs.readFileSync(input, 'utf8')), {name, source});
+    return markdownToDocs(htmlToMarkdown(fs.readFileSync(input, 'utf8')), {name, source, origin});
   }
-  if (extension === '.pdf') return markdownToDocs(pdfToText(input), {name, source});
+  if (extension === '.pdf') return markdownToDocs(pdfToText(input), {name, source, origin});
   throw new Error(
     `Cannot read a ${
       extension || 'file without an extension'

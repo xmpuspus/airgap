@@ -114,13 +114,41 @@ describe('kb:import', () => {
     expect(run(a, b).status).toBe(0);
     expect(load('faq.json').map(doc => doc.content)).toEqual(['Shop a.', 'Shop b.']);
     expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+
+    // A new version of one of them leaves the other one alone.
+    write('a/faq.md', '# Refunds\n\nShop a, new.\n');
+    expect(run(a).status).toBe(0);
+    expect(
+      load('faq.json')
+        .map(doc => doc.content)
+        .sort(),
+    ).toEqual(['Shop a, new.', 'Shop b.']);
+    expect(new Set(load('faq.json').map(doc => doc.id)).size).toBe(2);
+  });
+
+  test('a CSV row keeps its ID, in either order', () => {
+    const page = write('faq.md', '# Refunds\n\nFrom the page.\n');
+    const csv = write(
+      'rows.csv',
+      `${HEADER}\nfaq-refunds,faq,Refunds,From row 1,refunds,\nfaq-refunds-2,faq,Refunds,From row 2,refunds,\n`,
+    );
+    for (const order of [
+      [page, csv],
+      [csv, page],
+    ]) {
+      expect(run(...order).status).toBe(0);
+      const byId = Object.fromEntries(load('faq.json').map(doc => [doc.id, doc.content]));
+      expect(Object.keys(byId)).toHaveLength(3);
+      expect(byId['faq-refunds']).toBe('From row 1');
+      expect(byId['faq-refunds-2']).toBe('From row 2');
+    }
   });
 
   test('a page keeps its records apart from another page with the same name', () => {
     const old = {
       ...{id: 'faq-refunds', category: 'faq', title: 'Refunds', content: 'Shop A: 30 days.'},
       ...{keywords: ['refunds'], tags: []},
-      metadata: {source: 'https://a.example/faq', imported: true},
+      metadata: {source: 'https://a.example/faq', imported: 'https://a.example/faq'},
     };
     fs.writeFileSync(path.join(knowledge, 'faq.json'), JSON.stringify([old]));
     const file = write('faq.md', '# Refunds\n\nShop B: 7 days.\n');
@@ -201,7 +229,8 @@ describe('kb:import', () => {
     expect(load('returns.json')[0]).toMatchObject({
       title: 'Returns',
       content: 'Return an item within 30 days.',
-      metadata: {source: 'returns.md', imported: true},
+      // The mark must not hold the folder, because the app ships it.
+      metadata: {source: 'returns.md', imported: expect.stringMatching(/^[0-9a-f]{12}$/)},
     });
     const [delivery] = load('help.json');
     expect(delivery.title).toBe('Delivery fee');

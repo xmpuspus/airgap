@@ -204,15 +204,16 @@ function readRecords(file) {
 
 /**
  * Two documents can have the same name and the same heading. The importer made
- * these IDs, so it can give the second section another one.
+ * these IDs, so it can give the second section another one. A CSV row keeps the
+ * ID that a person gave it.
  */
 function withOwnIds(docs, taken = []) {
-  const used = new Set(taken);
+  const isSection = doc => Boolean(doc.metadata && doc.metadata.imported);
+  const used = new Set([...taken, ...docs.filter(doc => !isSection(doc)).map(doc => doc.id)]);
   return docs.map(doc => {
+    if (!isSection(doc)) return doc;
     let {id} = doc;
-    if (doc.metadata && doc.metadata.imported) {
-      for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
-    }
+    for (let count = 2; used.has(id); count++) id = `${doc.id}-${count}`;
     used.add(id);
     return {...doc, id};
   });
@@ -241,7 +242,7 @@ function saveRecords(imported, outDir, {replace = false} = {}) {
     // A record that a person wrote can cite the same page, so only the mark of
     // the importer says that a record is an old section.
     const sectionOf = ({category, metadata}) =>
-      metadata && metadata.imported ? `${category} ${metadata.source}` : null;
+      metadata && metadata.imported ? `${category} ${metadata.imported}` : null;
     const sections = new Set(docs.map(sectionOf).filter(Boolean));
     const kept = new Map(
       before.map(name => {

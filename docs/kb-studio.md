@@ -21,7 +21,7 @@ it, the command keeps them and adds the new records.
 - If you import a changed document again, its new sections replace all its old ones.
 - A document never changes a record that you wrote by hand, also when that record cites the document.
 - Two pages can have the same name and the same heading. The command keeps both records, in one file.
-- The file name or the address tells the command which document it is. Rename one of two different files with the same name.
+- The path or the address tells the command which document it is. If you move a file, the command sees a new document.
 - A JSON file that does not hold records, such as a configuration, stays as it is.
 
 The command checks every record before it changes a file. Then it writes one JSON file for each
