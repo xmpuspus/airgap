@@ -151,7 +151,7 @@ function startChat(replies) {
 function loadScript(name) {
   return new Promise((resolve, reject) => {
     const script = element('script');
-    script.src = `demo/dist/${name}.js`;
+    script.src = `demo/dist/${encodeURIComponent(name)}.js`;
     script.onload = () => {
       script.remove();
       resolve(window.airgap);
