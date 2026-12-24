@@ -229,6 +229,13 @@ function sameDate(a: DateParts, b: DateParts): boolean {
   return a.year === null || b.year === null || a.year === b.year;
 }
 
+/** The dates in the text that are not in the list. */
+function missingDates(text: string, known: DateParts[]): string[] {
+  return parseDates(text)
+    .filter(({readings}) => !readings.some(reading => known.some(date => sameDate(reading, date))))
+    .map(({raw}) => raw);
+}
+
 // Month and weekday names are capitalized in English and never a person.
 const CALENDAR_WORDS = [
   ...MONTHS,
@@ -326,16 +333,26 @@ const MONTH_DEADLINE = new RegExp(
 );
 const MONTH_WORD = new RegExp(`\\b(${MONTH_NAME})(?![a-z])`, 'gi');
 
+interface Values {
+  facts: FactIndex;
+  dates: DateParts[];
+}
+
+function supportsValues({facts, dates}: Values, sentence: string): boolean {
+  return (
+    unsupportedValues(markDates(sentence), facts).length === 0 &&
+    missingDates(sentence, dates).length === 0
+  );
+}
+
 // What the retrieved records support. A token gate builds this once, because
 // rebuilding it for every streamed sentence reads every record again each time.
-interface GroundingSources {
-  dates: DateParts[];
+interface GroundingSources extends Values {
   months: Set<number>;
   known: Set<string>;
   text: string;
-  facts: FactIndex;
-  /** The facts of each record alone. */
-  recordFacts: FactIndex[];
+  /** The values of each record alone. */
+  records: Values[];
   statements: StatementIndex;
 }
 
@@ -347,23 +364,26 @@ function groundingSources(
   const corpus = texts.join('\n');
   const text = markDates(corpus);
   const contact = `${brand.website ?? ''} ${brand.hotline}`;
+  const valuesOf = (source: string): Values => ({
+    facts: indexFacts(`${markDates(source)}\n${contact}`, question),
+    dates: parseDates(source).flatMap(date => date.readings),
+  });
   const extraWords = [
     ...retrievedDocs.flatMap(d => [...(d.keywords ?? []), ...(d.tags ?? [])]),
     question ?? '',
     brand.name,
     brand.botName,
   ].join(' ');
-  const dates = parseDates(corpus).flatMap(date => date.readings);
+  const all = valuesOf(corpus);
   return {
-    dates,
+    ...all,
     months: new Set([
-      ...dates.map(date => date.month),
+      ...all.dates.map(date => date.month),
       ...[...corpus.matchAll(MONTH_WORD)].map(([, month]) => monthIndex(month)),
     ]),
     known: knownWordKeys(retrievedDocs, question),
     text,
-    facts: indexFacts(`${text}\n${contact}`, question),
-    recordFacts: texts.map(record => indexFacts(`${markDates(record)}\n${contact}`, question)),
+    records: texts.map(valuesOf),
     statements: indexStatements(text, extraWords),
   };
 }
@@ -393,12 +413,12 @@ function checkSources(
   // Amounts, quantities, codes, phone numbers and links. Each needs the same
   // value and unit in a record, so "PHP 30" does not pass on "30GB".
   if (rules.forbidUnsourcedAmounts !== false) {
-    const unsupported = unsupportedValues(marked, sources.facts);
-    issues.push(...unsupported);
+    issues.push(...unsupportedValues(marked, sources.facts));
     // "Plan 999 costs PHP 1,499" takes its price from the record of another plan.
-    const mixes = (sentence: string) =>
-      sources.recordFacts.every(facts => unsupportedValues(sentence, facts).length > 0);
-    if (unsupported.length === 0 && sentencesOf(marked).some(mixes)) {
+    const mixesRecords = (sentence: string) =>
+      supportsValues(sources, sentence) &&
+      !sources.records.some(record => supportsValues(record, sentence));
+    if (sentencesOf(answer).some(mixesRecords)) {
       issues.push('A sentence mixes the values of two records');
     }
     if (reordersValues(marked, sources.text)) {
@@ -413,11 +433,8 @@ function checkSources(
   // Dates: a record says 2026-09-25 and a model writes September 25, 2026.
   // Both forms become month, day, and year parts before the comparison.
   if (rules.forbidUnsourcedDates !== false) {
-    for (const {raw, readings} of parseDates(answer)) {
-      const found = readings.some(reading => sources.dates.some(date => sameDate(reading, date)));
-      if (!found) {
-        issues.push(`Date "${raw}" is not present in the retrieved knowledge base`);
-      }
+    for (const raw of missingDates(answer, sources.dates)) {
+      issues.push(`Date "${raw}" is not present in the retrieved knowledge base`);
     }
     for (const [, month] of answer.matchAll(MONTH_DEADLINE)) {
       if (!sources.months.has(monthIndex(month))) {

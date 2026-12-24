@@ -139,6 +139,10 @@ try {
     if (!(await search.meaningSearch.prepare())) throw new Error('The search model did not start');
     for (const {kind, question, records} of questions.filter(q => q.template === template)) {
       const place = found => found.findIndex(record => records.includes(record.id));
+      // The app falls back to words if the model fails. That must not count here.
+      if (!(await search.meaningSearch.scores(question))) {
+        throw new Error(`The search model did not read: ${question}`);
+      }
       const words = search.searchKB(question, {topK: 3});
       const meaning = await search.findRecords(question, {topK: 3});
       rows.push({
