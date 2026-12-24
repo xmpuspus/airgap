@@ -33,6 +33,12 @@ export interface BackendActionResult {
   summary: string;
 }
 
+// The app shows the message as proof, so a reply without one counts as a failure.
+function withMessage(result: {message: string} | null | undefined): BackendActionResult {
+  if (typeof result?.message !== 'string') throw new Error('backend_reply_without_message');
+  return {data: {...result}, summary: result.message};
+}
+
 // The chat, the tool router and the outbox all run actions here, so an action
 // gets the same backend call on every path. The switch accepts both the
 // configured action ids and the tool backend method names.
@@ -56,29 +62,22 @@ export async function runBackendAction(
     case 'changePlan':
     case 'activateAddon': {
       // No code picks a plan ID, so the backend gets the words of the request.
-      const r = await backend.changePlan('current', '', {...options, request: query});
-      return {data: {...r}, summary: r.message};
+      return withMessage(await backend.changePlan('current', '', {...options, request: query}));
     }
     case 'ticket_create':
     case 'createTicket':
     case 'fileClaim':
-    case 'disputeTransaction': {
-      const r = await backend.createTicket(query, options);
-      return {data: {...r}, summary: r.message};
-    }
+    case 'disputeTransaction':
+      return withMessage(await backend.createTicket(query, options));
     case 'outage_check':
-    case 'checkOutage': {
-      const r = await backend.checkOutage(undefined, options);
-      return {data: {...r}, summary: r.message};
-    }
+    case 'checkOutage':
+      return withMessage(await backend.checkOutage(undefined, options));
     // An account change needs an identity check that the app cannot do, so no
     // request goes to the backend.
     case 'account_action':
       return {data: {}, summary: accountActionReply()};
-    default: {
-      const r = await backend.executeAction(type, {query}, options);
-      return {data: {...r}, summary: r.message};
-    }
+    default:
+      return withMessage(await backend.executeAction(type, {query}, options));
   }
 }
 

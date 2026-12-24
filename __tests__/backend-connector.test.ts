@@ -76,10 +76,26 @@ describe('REST backend connector', () => {
     setBackendConnector(new RestBackendConnector('https://bff.example'));
     const name = () => runBackendAction('createTicket', 'My line is down').catch(e => e.name);
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse(null));
-    expect(await name()).toBe('Error');
+    for (const body of [null, {}, [], {message: 7}]) {
+      (global.fetch as jest.Mock).mockResolvedValueOnce(jsonResponse(body));
+      expect(await name()).toBe('Error');
+    }
     (global.fetch as jest.Mock).mockRejectedValueOnce(new TypeError('Network request failed'));
     expect(await name()).toBe('TypeError');
+  });
+
+  it('stops waiting for an access token that never comes, and sends nothing later', async () => {
+    let giveToken: (token: string) => void = () => undefined;
+    const late = new Promise<string>(resolve => (giveToken = resolve));
+    installAccessTokenProvider({getAccessToken: () => late});
+    setBackendConnector(new RestBackendConnector('https://bff.example', {timeoutMs: 5}));
+
+    // The outbox reads this name as "no answer", so the request waits for the next try.
+    const failure = await runBackendAction('createTicket', 'My line is down').catch(e => e.name);
+    expect(failure).toBe('TimeoutError');
+    giveToken('token of the next person');
+    await new Promise(resolve => setImmediate(resolve));
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('does not call the network without an installed token provider', async () => {

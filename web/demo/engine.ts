@@ -6,7 +6,11 @@ import {brand, config, interpolate, prompts, quickReplies} from '../../src/confi
 import {getAllDocuments, getDocumentById, replaceKnowledgeFromBundle} from '../../src/knowledge';
 import {connectivityService} from '../../src/services/connectivityService';
 import {offlineQueue} from '../../src/services/offlineQueue';
-import {clearConversationHistory, processMessage} from '../../src/services/orchestrator';
+import {
+  clearConversationHistory,
+  processMessage,
+  waitingQuestion,
+} from '../../src/services/orchestrator';
 import {initializeSecureStorage} from '../../src/services/secureStorage';
 import {getProvenanceView} from '../../src/components/chat/provenanceView';
 import {describeSourceMetadata} from '../../src/components/chat/sourceMetadata';
@@ -76,6 +80,7 @@ const api = {
   useOwnText,
   outbox,
   sendOutbox: () => offlineQueue.processQueue(),
+  waitingQuestion,
   isOnline: () => connectivityService.isOnline(),
   onConnection: (listener: (online: boolean) => void) => connectivityService.addListener(listener),
   clear: clearConversationHistory,
