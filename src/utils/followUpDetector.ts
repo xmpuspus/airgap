@@ -135,7 +135,8 @@ function pointsBack(text: string): boolean {
     .filter(Boolean);
   return words.some((word, i) => {
     const next = words[i + 1];
-    const isAlone = next === undefined || isSmallWord(next) || isAboutATopic(next);
+    const isAlone =
+      next === undefined || SHORT_FORMS.has(next) || isSmallWord(next) || isAboutATopic(next);
     return LAST_TOPIC.has(word) || (THIS.has(word) && isAlone);
   });
 }
@@ -150,30 +151,46 @@ export function asksForTitle(query: string, records: KBDocument[]): boolean {
   });
 }
 
+interface FollowUpRecords {
+  /** What the search finds for the question together with the last topic. */
+  withTopic: KBDocument[];
+  /** What the last answer showed. */
+  shown?: KBDocument[];
+  /** Searches for the question alone. */
+  findAlone: () => Promise<KBDocument[]>;
+}
+
 /**
  * The records that a follow-up may show. "gift cards" after a question about refunds only
  * looks like a follow-up, so a record must have one of its words. "Is it free?" has no topic
  * of its own, so it is about the records that the last answer showed.
  */
-export function recordsForFollowUp(
+export async function recordsForFollowUp(
   query: string,
-  records: KBDocument[],
-  shown: KBDocument[] = [],
-): KBDocument[] {
+  {withTopic, shown = [], findAlone}: FollowUpRecords,
+): Promise<KBDocument[]> {
   const [start = ''] = START.exec(query.trim()) ?? [];
   const asked = query.trim().slice(start.length);
   const words = topicWords(asked);
-  const onScreen = shown.length > 0 ? shown : records;
+  const onScreen = shown.length > 0 ? shown : withTopic;
   if (words.length === 0) {
-    return ASKS_FOR_ANOTHER.test(asked) && records.length > 0 ? records : onScreen;
+    const another = ASKS_FOR_ANOTHER.test(asked) && withTopic.length > 0;
+    const records = another ? withTopic : onScreen;
+    return records.length > 0 ? records : findAlone();
   }
-  const fitting = records.filter(({title, content, keywords}) => {
+  const fits = ({title, content, keywords}: KBDocument) => {
     const text = topicWords([title, content, ...keywords].join(' '));
     return words.some(word => text.includes(word));
-  });
+  };
+  const fitting = withTopic.filter(fits);
   if (fitting.length > 0) return fitting;
+  const alone = await findAlone();
   // In "what about gift cards, do they expire?", "they" is the new topic.
-  return pointsBack(asked) && !/about/i.test(start) ? onScreen : [];
+  if (!pointsBack(asked) || /about/i.test(start) || onScreen.length === 0) return alone;
+  // In "can it break?", "it" is the last topic. After a delivery question, "what if it arrives
+  // damaged?" is for a record with the title "Damaged items".
+  const named = alone.filter(record => fits({...record, content: ''}));
+  return named.length > 0 ? named : onScreen;
 }
 
 /**

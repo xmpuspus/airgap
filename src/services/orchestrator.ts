@@ -577,8 +577,11 @@ async function processMessageInner(
       const {score, closeness} = metadata ?? {};
       return now ? {...now, metadata: {...now.metadata, score, closeness}} : [];
     });
-    finalResults = recordsForFollowUp(text, finalResults, shown);
-    if (finalResults.length === 0) finalResults = await findRecords(text);
+    finalResults = await recordsForFollowUp(text, {
+      withTopic: finalResults,
+      shown,
+      findAlone: () => findRecords(text),
+    });
   }
 
   // A local model, cloud model, or the demo formatter phrases the records when

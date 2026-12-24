@@ -61,12 +61,31 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
   });
 }
 
+// Enough for the zone with the USA to pass the other roaming zones, and too little for it to
+// come first for "what can you offer us?".
+const COUNTRY_LIFT = 1.25;
+
 /** Finds records by the words of a query. A query that is a record's keyword keeps its small words. */
 function searchWords(query: string) {
   if (matchesKnowledgeKeyword(query)) return getSearchIndex().search(query);
-  return getSearchIndex().search(markCountry(query), {
+  const question = markCountry(query);
+  const results = getSearchIndex().search(question, {
     processTerm: term => (isSmallWord(term) ? null : term.toLowerCase()),
   });
+  if (!/\bus\b/.test(question)) return results;
+  // "us" can be the country in "roaming rates for us" or the people in "can you help us".
+  // So it moves a record up, but it does not find a record alone.
+  const withUs = new Set(
+    getSearchIndex()
+      .search('us')
+      .map(({id}) => id),
+  );
+  return results
+    .map(result => {
+      const lift = withUs.has(result.id) ? COUNTRY_LIFT : 1;
+      return Object.assign({}, result, {score: result.score * lift});
+    })
+    .sort((a, b) => b.score - a.score);
 }
 
 export function searchKB(query: string, options?: {topK?: number}): KBDocument[] {

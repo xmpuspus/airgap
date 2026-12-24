@@ -499,7 +499,9 @@ test('an answer that arrives after clear() leaves the new turns and the last rec
   assert.match(saved, /where is my order/);
   assert.match(saved, /Order 8/);
   assert.doesNotMatch(saved, /Order 7/);
-  assert.match((await airgap.ask('are you sure?')).text, /Delivery takes 2 days/);
+  const doubt = await airgap.ask('are you sure?');
+  assert.match(doubt.text, /has not changed/);
+  assert.match(doubt.text, /Delivery takes 2 days/);
 });
 
 test('after the time limit, the answer does not ask for a second try of a change', async () => {
@@ -546,6 +548,24 @@ test('stars inside a record stay as written', async () => {
   const content = 'Choose **Cancel an order** in the menu.';
   const airgap = createAirgap({...base, records: [{id: 'menu', title: 'Menu', content}]});
   assert.equal((await airgap.ask('menu')).text, `Menu\n${content}`);
+});
+
+test('"it" keeps the last record only if no other record fits the question', async () => {
+  const more = [
+    {id: 'damaged', title: 'Damaged items', content: 'Send us a photo and we replace the item.'},
+    {id: 'pets', title: 'Pets', content: 'You can bring one into the store.', keywords: ['dog']},
+    {id: 'phone', title: 'Phone line', content: 'Our mail and phone lines open at 9.'},
+  ];
+  const airgap = createAirgap({...base, records: [...records, ...more]});
+  const second = async next => {
+    airgap.clear();
+    await airgap.ask('how long does delivery take');
+    return (await airgap.ask(next)).records.map(({id}) => id);
+  };
+  assert.deepEqual(await second('what if it arrives broken or damaged?'), ['damaged']);
+  assert.deepEqual(await second('what if it is damaged?'), ['damaged']);
+  assert.deepEqual(await second('actually, can it come with my dog?'), ['pets']);
+  assert.deepEqual(await second('what if it gets lost in the mail?'), ['delivery']);
 });
 
 test('shows up to two records, and your own text when none fits', async () => {

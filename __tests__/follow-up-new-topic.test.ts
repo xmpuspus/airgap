@@ -90,6 +90,7 @@ test.each([
   'can it break?',
   'what if it gets damaged during transit?',
   'can you explain it to us?',
+  "what if that's too heavy?",
   'what time exactly?',
 ])('after a question about shipping, "%s" stays on that topic', async next => {
   expect((await second('how does shipping work', next))?.[0]).toBe('delivery');
@@ -103,9 +104,10 @@ test.each([
   expect((await processMessage(last)).audit?.kbDocIds).toEqual(['returns']);
 });
 
-test('a very long message does not hold up the follow-up check', () => {
+test('a very long message does not hold up the follow-up check', async () => {
   const start = Date.now();
-  recordsForFollowUp('aé'.repeat(25_000), getAllDocuments());
+  const text = 'aé'.repeat(25_000);
+  await recordsForFollowUp(text, {withTopic: getAllDocuments(), findAlone: async () => []});
   expect(Date.now() - start).toBeLessThan(500);
 });
 

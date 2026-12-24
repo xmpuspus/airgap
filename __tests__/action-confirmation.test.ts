@@ -205,11 +205,16 @@ describe('a request that holds a question word or a "not"', () => {
 it('asks first when a lookup has the same id as the change', async () => {
   const lookup = {id: 'plan_change', label: 'My plan', keywords: ['which plan do I have']};
   config.actions.unshift({...lookup, requiresOnline: true, stateChanging: false});
+  // The template also has a tool for this request, and a tool comes before an action.
+  const withTools = config as unknown as {tools: ToolDefinition[]};
+  const {tools} = withTools;
+  withTools.tools = [];
   try {
     const asked = await processMessage('change my plan to 999');
     expect(asked.audit?.responseReason).toBe('awaiting_confirmation');
     expect(mockCalls).toEqual([]);
   } finally {
+    withTools.tools = tools;
     config.actions.shift();
   }
 });

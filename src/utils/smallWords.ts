@@ -11,21 +11,7 @@ const SMALL_WORDS = new Set(
   ).split(' '),
 );
 
-// "us" is the company or the people, as in "help us" and "send it to us". It is a country only
-// at the start of a question, or next to a word about a place or a journey.
-const BEFORE_A_COUNTRY =
-  /(?:^|\b(?:the|in|roaming|(?:roaming|travel\w*|ship\w*|fly\w*|flights?|trip|calls?|going) (?:to|for)))\s*$/i;
-const AFTER_A_COUNTRY = /^\s+(?:roaming|visa|dollars?|numbers?|travel|trip|shipping|sim)\b/i;
-const NEAR = 24;
-
-/** Writes the country in "roaming in us" as "US", so that it differs from "help us". */
-export const markCountry = (text: string) =>
-  text.replace(/\bus\b/gi, (us, at: number) => {
-    const isCountry =
-      us === 'US' ||
-      BEFORE_A_COUNTRY.test(text.slice(Math.max(0, at - NEAR), at)) ||
-      AFTER_A_COUNTRY.test(text.slice(at + us.length, at + NEAR));
-    return isCountry ? 'US' : 'us';
-  });
+/** Writes the country in "in the us" as "US", so that it differs from "help us". */
+export const markCountry = (text: string) => text.replace(/\b(the|in) us\b/gi, '$1 US');
 
 export const isSmallWord = (word: string) => word !== 'US' && SMALL_WORDS.has(word.toLowerCase());
