@@ -116,6 +116,10 @@ test('each question about who has the DICT post gets the current Secretary', () 
     'Who is Henry Aguda?',
     'Who replaced Aguda?',
     'Sino ang pumalit kay Aguda?',
+    'What happened to Aguda?',
+    'Who is Robert Joseph Montes de Claro?',
+    'Who was the DICT secretary before de Claro?',
+    'Who is the head of DICT?',
   ]) {
     const answer = answerPublicService(query, records);
     assert.deepEqual(answer.recordIds, ['off-010'], query);

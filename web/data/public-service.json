@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "origin": "Maintainer-written prompts and criteria; factual text comes from the linked primary sources",
   "coreSha256": "d1c74dec7b41608e86bb3e2c88237513f3c5bf8efa86edc5c3eff61a0067bfec",
-  "corpusSha256": "6ebc4345bbc69bbbedc50449f498c2a4b49b4ff4fb8668d80ae3d7f1d85b6269",
+  "corpusSha256": "64d7a081a150d61ba28ec7a6292de13e8714d2adafa308543a8a94985b391f31",
   "recordsDate": "2026-12-25",
   "records": [
     {
@@ -157,7 +157,7 @@
         "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
         "reviewBy": "2027-01-25",
         "publicEvidence": true,
-        "searchTerms": "Henry Aguda Sec new successor replaced bago bagong pumalit confirmed December 2026",
+        "searchTerms": "Montes Henry Aguda Sec head new successor replaced happened bago bagong pumalit before previous former confirmed December 2026",
         "language": "en",
         "translationStatus": "original",
         "sourceTransport": "direct HTTPS fetch, HTML text extraction"
@@ -659,8 +659,8 @@
   ],
   "experiment": {
     "schemaVersion": 1,
-    "runId": "2026-12-25T02-03-33.139Z-d4b79934-4773-495f-aa2a-a6d88b6793b2",
-    "startedAt": "2026-12-25T02:03:33.758Z",
+    "runId": "2026-12-25T02-05-22.149Z-bf03e6f6-ad60-4355-b50d-41ac0a6db2fe",
+    "startedAt": "2026-12-25T02:05:22.741Z",
     "provider": "node-llama-cpp",
     "providerVersion": "3.18.1",
     "evidenceClass": "host-native-model",
@@ -674,8 +674,8 @@
     "compute": "CPU",
     "runOrder": "Record baseline first; model lane order alternates by question index plus repetition, 9 pairs in each order",
     "contextPolicy": "One context, chat history reset before every generation; warm prompt cache may affect timing",
-    "modelLoadMs": 431.066833,
-    "corpusSha256": "6ebc4345bbc69bbbedc50449f498c2a4b49b4ff4fb8668d80ae3d7f1d85b6269",
+    "modelLoadMs": 427.81829200000004,
+    "corpusSha256": "64d7a081a150d61ba28ec7a6292de13e8714d2adafa308543a8a94985b391f31",
     "coreSha256": "d1c74dec7b41608e86bb3e2c88237513f3c5bf8efa86edc5c3eff61a0067bfec",
     "runnerSha256": "a81ec69068073c19f8c6ec8bf3c61bd1cd655394984a914040ece6ee16892083",
     "criteriaSha256": "fdf97c87b30d2bde7b3301ba976f2ed607adda39bdcf11fabeb5bc4a5c2f0c4c",
@@ -708,7 +708,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 2.8103749999997945,
+        "elapsedMs": 2.730291999999963,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -743,8 +743,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 321.8833750000001,
-        "elapsedMs": 431.6614159999999,
+        "firstTokenMs": 352.846458,
+        "elapsedMs": 471.07154200000014,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -785,8 +785,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.904875000000175,
-        "elapsedMs": 368.5283330000002,
+        "firstTokenMs": 16.391374999999925,
+        "elapsedMs": 385.874875,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -828,7 +828,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.24833300000000236,
+        "elapsedMs": 0.2560840000001008,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -863,8 +863,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 160.45225000000005,
-        "elapsedMs": 730.2452499999999,
+        "firstTokenMs": 164.46387499999992,
+        "elapsedMs": 765.1970000000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -905,8 +905,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.903709000000163,
-        "elapsedMs": 805.2503340000003,
+        "firstTokenMs": 16.501916000000165,
+        "elapsedMs": 797.1590410000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -948,7 +948,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23820800000021336,
+        "elapsedMs": 0.25545800000008967,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -983,8 +983,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 281.6289579999998,
-        "elapsedMs": 601.630083,
+        "firstTokenMs": 281.2709169999998,
+        "elapsedMs": 598.3673749999998,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1025,8 +1025,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.839249999999993,
-        "elapsedMs": 305.61945799999967,
+        "firstTokenMs": 14.969666999999845,
+        "elapsedMs": 321.88095799999974,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1068,7 +1068,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2523750000000291,
+        "elapsedMs": 0.27116600000044855,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1103,8 +1103,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 202.7086250000002,
-        "elapsedMs": 2441.3725409999997,
+        "firstTokenMs": 209.05574999999953,
+        "elapsedMs": 2419.845625,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1145,8 +1145,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 19.108791999999994,
-        "elapsedMs": 2280.4640420000005,
+        "firstTokenMs": 14.875209000000723,
+        "elapsedMs": 2316.1695420000005,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1188,7 +1188,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2752920000002632,
+        "elapsedMs": 0.2764999999999418,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1223,8 +1223,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 553.2636659999989,
-        "elapsedMs": 2865.3031249999985,
+        "firstTokenMs": 466.765625,
+        "elapsedMs": 2732.8330829999995,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1265,8 +1265,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 20.651458999998795,
-        "elapsedMs": 2366.520917,
+        "firstTokenMs": 15.682749999999942,
+        "elapsedMs": 2286.6047500000004,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -1308,7 +1308,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.24200000000018917,
+        "elapsedMs": 0.28087500000037835,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1343,8 +1343,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 148.79379100000006,
-        "elapsedMs": 502.8379160000004,
+        "firstTokenMs": 156.29966599999898,
+        "elapsedMs": 519.7734579999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1385,8 +1385,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.58074999999917,
-        "elapsedMs": 348.63133299999936,
+        "firstTokenMs": 14.587750000000597,
+        "elapsedMs": 319.4494590000013,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1428,7 +1428,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2500419999996666,
+        "elapsedMs": 0.23112500000024738,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1463,8 +1463,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 298.4187920000004,
-        "elapsedMs": 689.4797500000004,
+        "firstTokenMs": 286.06695799999943,
+        "elapsedMs": 684.7670830000006,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1505,8 +1505,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 16.52691700000105,
-        "elapsedMs": 466.74454200000037,
+        "firstTokenMs": 14.812041999999565,
+        "elapsedMs": 463.62304199999926,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1548,7 +1548,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2655830000003334,
+        "elapsedMs": 0.23845900000014808,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1583,8 +1583,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 316.0983329999999,
-        "elapsedMs": 433.928582999999,
+        "firstTokenMs": 295.7060419999998,
+        "elapsedMs": 402.613292,
         "judgment": {
           "passed": false,
           "missing": ["affirmative sourced claim"],
@@ -1625,8 +1625,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 16.700000000000728,
-        "elapsedMs": 391.994999999999,
+        "firstTokenMs": 15.109667000000627,
+        "elapsedMs": 376.7075420000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1668,7 +1668,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23933300000135205,
+        "elapsedMs": 0.2478339999979653,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1703,8 +1703,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 195.401167,
-        "elapsedMs": 778.9230419999985,
+        "firstTokenMs": 164.59229100000084,
+        "elapsedMs": 778.0181250000023,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1745,8 +1745,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.619833999997354,
-        "elapsedMs": 846.518624999997,
+        "firstTokenMs": 14.576583999998547,
+        "elapsedMs": 806.7285420000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1788,7 +1788,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2476249999999709,
+        "elapsedMs": 0.21441699999923003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1823,8 +1823,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 478.8624579999996,
-        "elapsedMs": 1048.0082079999993,
+        "firstTokenMs": 277.096583999999,
+        "elapsedMs": 575.9269170000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1865,8 +1865,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 22.94787500000166,
-        "elapsedMs": 593.119999999999,
+        "firstTokenMs": 15.037374999999884,
+        "elapsedMs": 336.1047080000026,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1908,7 +1908,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.29229099999793107,
+        "elapsedMs": 0.23324999999749707,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1943,8 +1943,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 332.67091600000276,
-        "elapsedMs": 2831.896458000003,
+        "firstTokenMs": 203.38224999999875,
+        "elapsedMs": 2486.105291,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1985,8 +1985,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.209042000002228,
-        "elapsedMs": 2259.0644580000007,
+        "firstTokenMs": 14.932666000000609,
+        "elapsedMs": 2269.8573749999996,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2028,7 +2028,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.3028329999979178,
+        "elapsedMs": 0.28579099999842583,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2063,8 +2063,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 576.7651670000014,
-        "elapsedMs": 3520.511792000001,
+        "firstTokenMs": 476.40187499999956,
+        "elapsedMs": 2817.03125,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2105,8 +2105,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 22.00787499999933,
-        "elapsedMs": 3488.4328749999986,
+        "firstTokenMs": 15.852791000001162,
+        "elapsedMs": 2330.7788330000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2148,7 +2148,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 1.0322090000008757,
+        "elapsedMs": 0.2957909999968251,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2183,8 +2183,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 185.17324999999983,
-        "elapsedMs": 587.4824160000026,
+        "firstTokenMs": 184.90633300000263,
+        "elapsedMs": 538.7289170000004,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2225,8 +2225,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.127416000002995,
-        "elapsedMs": 353.31270800000493,
+        "firstTokenMs": 15.22716600000058,
+        "elapsedMs": 353.7200410000005,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2268,7 +2268,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23225000000093132,
+        "elapsedMs": 0.8695420000003651,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2303,8 +2303,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 294.1302080000023,
-        "elapsedMs": 696.9958330000009,
+        "firstTokenMs": 335.3667920000007,
+        "elapsedMs": 753.1805420000019,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2345,8 +2345,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.14445899999555,
-        "elapsedMs": 470.36241699999664,
+        "firstTokenMs": 15.46404099999927,
+        "elapsedMs": 485.5237500000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2388,7 +2388,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.25733300000138115,
+        "elapsedMs": 0.27441600000020117,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2423,8 +2423,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 289.31920900000114,
-        "elapsedMs": 421.4988749999975,
+        "firstTokenMs": 289.6751660000009,
+        "elapsedMs": 406.3665409999994,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2465,8 +2465,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 16.450250000001688,
-        "elapsedMs": 361.83829200000037,
+        "firstTokenMs": 20.498584000000847,
+        "elapsedMs": 379.58350000000064,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2508,7 +2508,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.278041999998095,
+        "elapsedMs": 0.28504099999918253,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2543,8 +2543,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 168.84737500000483,
-        "elapsedMs": 736.288916999998,
+        "firstTokenMs": 174.55529199999728,
+        "elapsedMs": 758.7791250000009,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2585,8 +2585,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.823041999996349,
-        "elapsedMs": 844.1100000000006,
+        "firstTokenMs": 15.24725000000035,
+        "elapsedMs": 863.7914999999994,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2628,7 +2628,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23704199999338016,
+        "elapsedMs": 0.2359169999981532,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2663,8 +2663,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 283.65470800000185,
-        "elapsedMs": 596.8748330000017,
+        "firstTokenMs": 278.7621670000008,
+        "elapsedMs": 573.8126670000056,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2705,8 +2705,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 16.418333999994502,
-        "elapsedMs": 335.2262919999994,
+        "firstTokenMs": 15.433834000003117,
+        "elapsedMs": 315.9197090000016,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2748,7 +2748,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23574999999982538,
+        "elapsedMs": 0.24366599999484606,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2783,8 +2783,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 215.44391699999687,
-        "elapsedMs": 2448.860332999997,
+        "firstTokenMs": 212.9811250000057,
+        "elapsedMs": 2429.5657500000016,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2825,8 +2825,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.968999999997322,
-        "elapsedMs": 2257.3584580000024,
+        "firstTokenMs": 15.39170799999556,
+        "elapsedMs": 2310.5128330000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2868,7 +2868,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.27166700000088895,
+        "elapsedMs": 0.3109169999952428,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2903,8 +2903,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 503.4147920000032,
-        "elapsedMs": 2871.640916999997,
+        "firstTokenMs": 491.21041700000205,
+        "elapsedMs": 2747.9284590000025,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2945,8 +2945,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 18.649290999994264,
-        "elapsedMs": 2325.6380409999983,
+        "firstTokenMs": 18.24237500000163,
+        "elapsedMs": 2336.3781249999956,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2988,7 +2988,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.27908300000126474,
+        "elapsedMs": 0.2685829999973066,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3023,8 +3023,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 155.94670900000347,
-        "elapsedMs": 528.1827090000006,
+        "firstTokenMs": 152.9892919999984,
+        "elapsedMs": 524.0897499999992,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3065,8 +3065,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.77929199999926,
-        "elapsedMs": 317.5778339999961,
+        "firstTokenMs": 14.771332999996957,
+        "elapsedMs": 339.96808299999975,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3108,7 +3108,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.21149999999761349,
+        "elapsedMs": 0.22420899999997346,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3143,8 +3143,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 273.02445799999987,
-        "elapsedMs": 638.9543750000012,
+        "firstTokenMs": 294.96800000000076,
+        "elapsedMs": 676.3676669999986,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3185,8 +3185,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.86779199999728,
-        "elapsedMs": 439.63291699999536,
+        "firstTokenMs": 15.36358399999881,
+        "elapsedMs": 454.32170900000347,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3319,7 +3319,7 @@
       "Extractive controls can replace correct paraphrases. Every replacement is reported.",
       "Unpaired end-to-end comparison: lanes make separate generations, so differences are not a causal estimate of control benefit."
     ],
-    "finishedAt": "2026-12-25T02:04:22.437Z",
+    "finishedAt": "2026-12-25T02:06:08.278Z",
     "summary": {
       "record-only": {
         "denominator": 21,
@@ -3329,8 +3329,8 @@
         "providerErrors": 0,
         "modelCalls": 0,
         "tokenLimitStops": 0,
-        "p50Ms": 0.2523750000000291,
-        "p95Ms": 1.0322090000008757
+        "p50Ms": 0.2685829999973066,
+        "p95Ms": 0.8695420000003651
       },
       "retrieved-model": {
         "denominator": 21,
@@ -3340,8 +3340,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 696.9958330000009,
-        "p95Ms": 2448.860332999997
+        "p50Ms": 575.9269170000007,
+        "p95Ms": 2429.5657500000016
       },
       "application-controls": {
         "denominator": 21,
@@ -3351,8 +3351,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 638.9543750000012,
-        "p95Ms": 2871.640916999997
+        "p50Ms": 676.3676669999986,
+        "p95Ms": 2732.8330829999995
       }
     }
   }
