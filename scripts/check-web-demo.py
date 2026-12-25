@@ -124,6 +124,22 @@ def check_size(browser, base, width, height, shots):
         first.click()
         expect(page.locator(".message.bot")).to_have_count(before + 1)
         assert page.locator(".message.bot").last.inner_text().strip(), name
+        # A question about another topic shows the reply with the contact details.
+        reply = ask(page, "zzxq vvkw")
+        expect(reply).not_to_contain_text("{{")
+        config = json.loads((ROOT / "examples" / name / "airgap.config.json").read_text())
+        if "{{website}}" in config["prompts"].get("fallback", ""):
+            expect(reply).to_contain_text(config["brand"]["website"])
+        if name == "government-services":
+            # The note counts only the records that can give an answer.
+            records = [
+                record
+                for file in (ROOT / "examples" / name / "knowledge").glob("*.json")
+                for record in json.loads(file.read_text())
+            ]
+            usable = sum(bool(record["metadata"].get("publicEvidence")) for record in records)
+            assert usable < len(records)
+            expect(page.locator("#chat-note")).to_contain_text(f"come from {usable} documents")
 
     offline_noise = [e for e in errors if "ERR_INTERNET_DISCONNECTED" not in e]
     assert not offline_noise, offline_noise
@@ -149,11 +165,11 @@ def check_lab_date(browser, base):
     page = browser.new_page()
     page.goto(f"{base}/lab.html", wait_until="networkidle")
     note = page.locator("#records-date")
-    expect(note).to_contain_text("the day these records were saved")
+    expect(note).to_contain_text("the day of the last review")
     page.locator("#use-today").check()
     expect(note).to_contain_text("Answering as of today")
     page.locator("#use-today").uncheck()
-    expect(note).to_contain_text("the day these records were saved")
+    expect(note).to_contain_text("the day of the last review")
     page.close()
 
 

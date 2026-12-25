@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+  "retrievedAt": "2026-12-25 01:29:42 UTC",
+  "transport": "direct HTTPS fetch, HTML text extraction",
+  "originBytes": false,
+  "extractionNotice": "Fetched with curl over HTTPS on the retrieval date. This file has only the title, the date and one short line, because the Philippine News Agency keeps the rights to its article.",
+  "text": "De Claro gets CA nod as DICT chief | Philippine News Agency (https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief)\n\nDec 15, 2026\n\nconfirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary\n"
+}

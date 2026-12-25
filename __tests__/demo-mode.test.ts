@@ -313,7 +313,8 @@ describe('government-services answers', () => {
     expect(response.source).toBe('refusal');
     expect(response.audit?.refusalReason).toBe('no_commentary');
     expect(response.audit?.kbDocIds).toEqual(['off-006']);
-    expect(response.audit?.sources?.length).toBe(1);
+    const sources = response.audit?.sources?.map(({recordId}) => recordId);
+    expect(sources).toEqual(['off-006', 'off-010']);
     expect(response.text).toContain(government.safety.refusalTemplates.no_commentary);
     expect(response.text).toContain('accepted the resignation');
     expect(response.text).not.toContain('Discord');

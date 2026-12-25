@@ -175,7 +175,7 @@ were recorded after these changes, at the commits that `demo/recordings.json` li
 
 The golden cases are in [`__tests__/golden/government-services.json`](../__tests__/golden/government-services.json).
 The original CI exercised fixture and retrieval assertions rather than every golden answer.
-The `public:replay` command executes all 18 government cases through the shared answer
+The `public:replay` command executes all 21 government cases through the shared answer
 core and asserts routes and answer text. Its unavailable action path creates no queued
 report; the older queue footage describes the earlier template behavior.
 The adversarial cases add political-opinion, voting, legal, and medical refusals, plus two tool
@@ -189,8 +189,8 @@ routes and two fallback prompts.
 - Each take is one run of five, six, seven, or ten prompts. A model lane needs repeated runs per prompt
   before a quality claim, as [`provider-validation.md`](provider-validation.md) describes. The
   records, the checks, and the refusals are deterministic. The phrasing is not.
-- The records are snapshots checked on 2026-10-07 and 2026-10-12. Facts change. The drawer shows
-  the date.
+- The takes show records checked on 2026-10-07 and 2026-10-12. Facts change. The drawer shows
+  the date. Since 2026-12-25, the template has a new DICT Secretary and a new Vice President.
 - The older recorded path could return a nearby record for an unrelated question. The new
   shared core refuses unsupported subjects and properties; conservative matching can also
   reject supported wording.

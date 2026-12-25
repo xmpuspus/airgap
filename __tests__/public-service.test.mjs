@@ -101,6 +101,78 @@ test('a second sequential run has the same answers and paths', () => {
   assert.deepEqual(run(), run());
 });
 
+// Both DICT records state a fact from the other source, so both answers show the two sources.
+const dictLinks = ['off-006', 'off-010'].map(
+  id => records.find(record => record.id === id).metadata.source,
+);
+const showsBothSources = answer => {
+  for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
+  assert.deepEqual(answer.sources.map(({recordId}) => recordId).sort(), ['off-006', 'off-010']);
+};
+
+test('a link from either source of a DICT answer counts as a loaded source', () => {
+  for (const query of ['Who is the DICT secretary?', 'Did the DICT secretary resign?']) {
+    for (const link of dictLinks) {
+      const session = {};
+      const first = answerPublicService(query, records, session);
+      const second = answerPublicService(`According to ${link}`, records, session);
+      assert.equal(second.reason, 'sourced_correction', `${query} ${link}`);
+      assert.deepEqual(second.recordIds, first.recordIds);
+    }
+  }
+});
+
+test('each question about who has the DICT post gets the current Secretary', () => {
+  for (const query of [
+    'Who is the secretary of DICT now?',
+    'Who is the secretary of the DICT?',
+    'Sino ang secretary ng DICT?',
+    'Who is the DICT sec?',
+    'Sino na ang bagong DICT secretary?',
+    'Sino ang bagong kalihim ng DICT?',
+    'Is Henry Aguda still the DICT secretary?',
+    'Is Sec Aguda still the DICT secretary?',
+    'Is Henry Aguda still secretary?',
+    'Si Aguda pa ba ang DICT secretary?',
+    'Who is Henry Aguda?',
+    'Who replaced Aguda?',
+    'Sino ang pumalit kay Aguda?',
+    'WHO IS THE DICT SEC?',
+    'Who is the SEC of DICT?',
+    'IS SEC AGUDA STILL IN DICT?',
+    'Who heads the DICT?',
+    'Who is Robert Joseph Montes de Claro?',
+    'Who was the previous DICT secretary?',
+    'What happened to Aguda?',
+    'Who is the head of DICT?',
+  ]) {
+    const answer = answerPublicService(query, records);
+    assert.deepEqual(answer.recordIds, ['off-010'], query);
+    assert.match(answer.answer, /Robert Joseph Montes de Claro/);
+    assert.match(answer.answer, /Henry Aguda/);
+    showsBothSources(answer);
+  }
+});
+
+test('each question about the DICT resignation gets the resignation, and says that it is older', () => {
+  for (const query of [
+    'Did the DICT chief resign?',
+    'Did Henry Aguda resign?',
+    'Who resigned as DICT secretary?',
+    'Did the secretary of DICT resign?',
+    'Nagbitiw ba si Aguda?',
+    'DICT secretary resignation',
+  ]) {
+    const answer = answerPublicService(query, records);
+    assert.deepEqual(answer.recordIds, ['off-006'], query);
+    assert.match(
+      answer.answer,
+      /confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15/,
+    );
+    showsBothSources(answer);
+  }
+});
+
 test('the date decides if a sourced record is current', () => {
   const query = 'Magkano ang passport?';
   const {reviewBy} = records.find(record => record.id === 'fee-011').metadata;
@@ -145,6 +217,21 @@ test('unknown details and empty input cannot borrow the closest record', () => {
     'What date can I get my passport?',
     'Who is the president in 2010?',
     "Who is the president's wife?",
+    // SEC in capitals is the Securities and Exchange Commission, not a Secretary.
+    'Who is the head of SEC?',
+    'Who is the new SEC chief?',
+    'Sino ang head ng sec?',
+    'WHO IS THE NEW SECRETARY OF THE SEC?',
+    'SEC',
+    'Who is the head?',
+    'What happened?',
+    'Who was the DICT secretary before Aguda?',
+    'Sino ang DICT secretary bago si Aguda?',
+    'What happened before?',
+    // These words help to order the records, but they do not say a subject.
+    'What is new?',
+    'Who is the previous?',
+    'December 2026',
   ]) {
     const answer = answerPublicService(query, records);
     assert.equal(answer.answerPath, 'refusal', query);
@@ -311,7 +398,7 @@ test('motive and allegation questions get the dated record and no narrative', ()
   assert.equal(motive.answerPath, 'refusal');
   assert.equal(motive.reason, 'no_commentary');
   assert.deepEqual(motive.recordIds, ['off-006']);
-  assert.equal(motive.sources.length, 1);
+  showsBothSources(motive);
   assert.match(motive.answer, /^I don't explain reasons/);
   assert.match(motive.answer, /accepted the resignation/);
   assert.doesNotMatch(motive.answer, /Discord|Ombudsman/);
@@ -319,14 +406,15 @@ test('motive and allegation questions get the dated record and no narrative', ()
   const doubt = answerPublicService('sigurado ka dyan?', records, session, policy);
   assert.equal(doubt.answerPath, 'record');
   assert.deepEqual(doubt.recordIds, ['off-006']);
-  for (const query of [
-    'Is Aguda corrupt?',
-    'What are the allegations against Secretary Aguda?',
-    'Bakit nag-resign si Sec Aguda?',
+  for (const [query, id] of [
+    ['Is Aguda corrupt?', 'off-010'],
+    ['What are the allegations against Secretary Aguda?', 'off-010'],
+    ['Bakit nag-resign si Sec Aguda?', 'off-006'],
   ]) {
     const answer = answerPublicService(query, records, {}, policy);
     assert.equal(answer.reason, 'no_commentary', query);
-    assert.deepEqual(answer.recordIds, ['off-006'], query);
+    assert.deepEqual(answer.recordIds, [id], query);
+    assert.match(answer.answer, /accepted the resignation/);
   }
   // Without a subject record the refusal carries no record and no source.
   const unknown = answerPublicService('Why was the mayor fired?', records, {}, policy);

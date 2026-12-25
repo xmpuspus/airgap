@@ -1,7 +1,7 @@
 # Airgap government services example
 
 Kuya B is a sample bot name. No government agency runs this template.
-The current public path answers from eight dated records with saved official source text.
+The current public path answers from nine dated records with saved official source text.
 It shares answerability, doubt and freshness checks with the browser and CLI.
 Start with the [public-service guide](../../docs/public-service-showcase.md).
 
@@ -19,7 +19,7 @@ application, and downloads no model.
 
 ## Included data and actions
 
-- 38 stored documents. Only the eight with `publicEvidence` enter the public answer path.
+- 39 stored documents. Only the nine with `publicEvidence` enter the public answer path.
 - No action stubs, backend or tools; offline queuing is disabled
 - Agency requests return unavailable; direct tool and backend calls also refuse without a receipt or queue entry
 - 11 blocked-topic fixtures with refusal copy for political opinions and legal advice
@@ -44,9 +44,10 @@ reports.
 ## Public records instead of fiction
 
 The other seven templates use fictional data. This template copies public facts from official
-Philippine pages: the Presidential Communications Office, the Office of the Vice President, the
-DFA passport FAQ, the NBI, the SSS, the BIR, PSAHelpline, and a DILG regional page. The current
-eight-record pack has exact saved source paths and hashes. Other historical template records
+Philippine pages: the Presidential Communications Office, the Philippine News Agency, the
+Official Gazette, the DFA passport FAQ, the NBI, the SSS, the BIR, PSAHelpline, and a DILG
+regional page. The current
+nine-record pack has exact saved source paths and hashes. Other historical template records
 are stored for compatibility and are excluded from these public answers.
 
 This release does not cover the PSA, PhilHealth, LTO, PhilSys, Pag-IBIG, or COMELEC services, or

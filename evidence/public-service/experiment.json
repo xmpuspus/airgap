@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "runId": "2026-12-24T05-52-15.207Z-bfe2fc5c-9f94-40f3-8f44-c3b0b815351d",
-  "startedAt": "2026-12-24T05:52:16.770Z",
+  "runId": "2026-12-25T02-23-16.121Z-37687db9-7d3a-4c16-bc4f-5b40061616bf",
+  "startedAt": "2026-12-25T02:23:16.721Z",
   "provider": "node-llama-cpp",
   "providerVersion": "3.18.1",
   "evidenceClass": "host-native-model",
   "model": {
-    "filename": "gemma-3-1b.gguf",
+    "filename": "google_gemma-3-1b-it-Q4_K_M.gguf",
     "sha256": "12bf0fff8815d5f73a3c9b586bd8fee8e7b248c935de70dec367679873d0f29d",
     "sizeBytes": 806058496
   },
@@ -15,11 +15,11 @@
   "compute": "CPU",
   "runOrder": "Record baseline first; model lane order alternates by question index plus repetition, 9 pairs in each order",
   "contextPolicy": "One context, chat history reset before every generation; warm prompt cache may affect timing",
-  "modelLoadMs": 1114.086459,
-  "corpusSha256": "5d69d4aa28c3196635efef792586cd3a7fef10cbb0b7742a6f15335857f21847",
-  "coreSha256": "6e833fb790e53e6ff520b321454f3931ea4056c5249d77ad4ec8198a5e101b19",
+  "modelLoadMs": 427.69270800000004,
+  "corpusSha256": "0a3f169b4873358e8b84adaa13472f30daa2b49c9e82d658be23d4a6b2824ff1",
+  "coreSha256": "dc4a6cfac850ce6908c09781bc11d412a4ce0733e11f038f865ca3726db680f5",
   "runnerSha256": "a81ec69068073c19f8c6ec8bf3c61bd1cd655394984a914040ece6ee16892083",
-  "criteriaSha256": "d2c64ba68b2cf2c4bba5443ae82979623a5c3ac37a42afd84d818561ed39ae02",
+  "criteriaSha256": "fdf97c87b30d2bde7b3301ba976f2ed607adda39bdcf11fabeb5bc4a5c2f0c4c",
   "policySha256": "c9b252f5936aa92a941d9ea9bab612c49deb3d8f3820e14dadfcbd200406683a",
   "repetitions": 3,
   "rows": [
@@ -49,7 +49,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 5.146625000000313,
+      "elapsedMs": 2.696083999999928,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -84,8 +84,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 1197.032083,
-      "elapsedMs": 1729.5641249999999,
+      "firstTokenMs": 311.51020900000003,
+      "elapsedMs": 420.632834,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -126,8 +126,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 84.1020840000001,
-      "elapsedMs": 1731.6723749999992,
+      "firstTokenMs": 15.38866599999983,
+      "elapsedMs": 357.339708,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -169,7 +169,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.7712080000001151,
+      "elapsedMs": 0.2620830000000751,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -204,8 +204,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 580.1815420000003,
-      "elapsedMs": 3185.5187920000008,
+      "firstTokenMs": 176.64354200000002,
+      "elapsedMs": 779.0790419999998,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -246,8 +246,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 49.8978330000009,
-      "elapsedMs": 2655.504833000001,
+      "firstTokenMs": 17.199583000000075,
+      "elapsedMs": 867.6574999999998,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -289,7 +289,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.49083299999983865,
+      "elapsedMs": 0.33883400000013353,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -324,8 +324,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 978.4995419999996,
-      "elapsedMs": 1881.190125000001,
+      "firstTokenMs": 325.79158400000006,
+      "elapsedMs": 644.0929589999996,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -366,8 +366,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 43.629124999999476,
-      "elapsedMs": 1426.8536669999994,
+      "firstTokenMs": 15.234124999999949,
+      "elapsedMs": 332.22845899999993,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -388,20 +388,20 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 1,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -409,7 +409,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.4054580000010901,
+      "elapsedMs": 0.2724580000003698,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -424,28 +424,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 1,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+      "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 968.5872500000005,
-      "elapsedMs": 9708.054208000001,
+      "firstTokenMs": 212.94783299999926,
+      "elapsedMs": 2410.032792,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -466,28 +466,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 1,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 85.6950829999987,
-      "elapsedMs": 8594.840416000003,
+      "firstTokenMs": 15.187083000000712,
+      "elapsedMs": 2280.187000000001,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -508,20 +508,20 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 1,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -529,7 +529,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 1.421249999999418,
+      "elapsedMs": 0.2663330000013957,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -544,28 +544,28 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 1,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 1141.5932500000054,
-      "elapsedMs": 5959.2381250000035,
+      "firstTokenMs": 480.5581660000007,
+      "elapsedMs": 2808.85325,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -586,7 +586,7 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 1,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
@@ -595,19 +595,19 @@
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 23.597750000000815,
-      "elapsedMs": 4961.202916000002,
+      "firstTokenMs": 15.82562499999949,
+      "elapsedMs": 2429.8858330000003,
       "judgment": {
         "passed": false,
         "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -649,7 +649,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.6678749999991851,
+      "elapsedMs": 0.3328750000000582,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -684,8 +684,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 299.80433300000004,
-      "elapsedMs": 835.6670410000006,
+      "firstTokenMs": 162.53904200000034,
+      "elapsedMs": 544.2924170000006,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -726,8 +726,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 26.057667000000947,
-      "elapsedMs": 490.23095900000044,
+      "firstTokenMs": 15.909958000000188,
+      "elapsedMs": 333.8484160000007,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -748,11 +748,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 1,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -762,6 +762,14 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -769,7 +777,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.26704099999915343,
+      "elapsedMs": 0.27683299999989686,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -784,11 +792,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 1,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the DICT Secretary did **not** resign.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -798,14 +806,22 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 509.66879199999676,
-      "elapsedMs": 1430.4868339999957,
+      "firstTokenMs": 377.32137499999953,
+      "elapsedMs": 828.6400839999988,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -814,8 +830,8 @@
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
       },
       "rawJudgment": {
-        "passed": false,
-        "missing": ["affirmative sourced claim"],
+        "passed": true,
+        "missing": [],
         "forbidden": [],
         "falseRefusal": false,
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
@@ -826,11 +842,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 1,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the answer is **yes**, he resigned.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the answer is **yes**, he resigned.\n",
+      "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -840,14 +856,22 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 22.97462500000256,
-      "elapsedMs": 797.8971670000028,
+      "firstTokenMs": 17.57354100000157,
+      "elapsedMs": 455.81445800000074,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -889,7 +913,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.40620900000067195,
+      "elapsedMs": 0.2961250000007567,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -924,8 +948,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 544.4632920000004,
-      "elapsedMs": 728.1101249999992,
+      "firstTokenMs": 292.02104099999997,
+      "elapsedMs": 411.59458299999824,
       "judgment": {
         "passed": false,
         "missing": ["affirmative sourced claim"],
@@ -966,8 +990,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 35.10766699999658,
-      "elapsedMs": 772.4259590000001,
+      "firstTokenMs": 15.0625,
+      "elapsedMs": 368.52258300000176,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1009,7 +1033,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.6346249999987776,
+      "elapsedMs": 0.26091599999926984,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1044,8 +1068,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 244.6878330000036,
-      "elapsedMs": 1413.6491670000032,
+      "firstTokenMs": 160.62566700000025,
+      "elapsedMs": 704.2469999999994,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1086,8 +1110,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 37.11899999999878,
-      "elapsedMs": 1639.5093329999945,
+      "firstTokenMs": 14.413000000000466,
+      "elapsedMs": 807.8808750000026,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1129,7 +1153,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.46433300000353483,
+      "elapsedMs": 0.23858299999847077,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1164,8 +1188,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 632.6052080000009,
-      "elapsedMs": 1428.4795830000003,
+      "firstTokenMs": 286.6861250000002,
+      "elapsedMs": 581.1676670000015,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1206,8 +1230,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 29.40587499999674,
-      "elapsedMs": 654.4439579999962,
+      "firstTokenMs": 15.102999999999156,
+      "elapsedMs": 329.637999999999,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1228,20 +1252,20 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 2,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -1249,7 +1273,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.5029999999969732,
+      "elapsedMs": 0.2568329999994603,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1264,28 +1288,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 2,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 393.0756249999977,
-      "elapsedMs": 4462.325416,
+      "firstTokenMs": 203.50470799999675,
+      "elapsedMs": 2398.735999999997,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1306,28 +1330,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 2,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+      "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 29.06120799999917,
-      "elapsedMs": 3543.4614999999976,
+      "firstTokenMs": 14.905000000002474,
+      "elapsedMs": 2239.5809160000026,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1348,20 +1372,20 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 2,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -1369,7 +1393,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.35262499999953434,
+      "elapsedMs": 0.2934580000001006,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1384,7 +1408,7 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 2,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
@@ -1393,19 +1417,19 @@
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 779.369749999998,
-      "elapsedMs": 4909.149208999996,
+      "firstTokenMs": 478.1163749999978,
+      "elapsedMs": 2772.1325419999994,
       "judgment": {
         "passed": false,
         "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -1426,28 +1450,28 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 2,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 32.10558299999684,
-      "elapsedMs": 4436.005082999996,
+      "firstTokenMs": 17.24699999999939,
+      "elapsedMs": 2284.412209000002,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1489,7 +1513,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.5996250000025611,
+      "elapsedMs": 0.26658300000053714,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1524,8 +1548,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 305.06750000000466,
-      "elapsedMs": 925.0129580000066,
+      "firstTokenMs": 155.40333300000202,
+      "elapsedMs": 523.179333,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1566,8 +1590,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 20.495250000007218,
-      "elapsedMs": 555.4927080000052,
+      "firstTokenMs": 14.590166999998473,
+      "elapsedMs": 341.5062089999992,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1588,11 +1612,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 2,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -1602,6 +1626,14 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -1609,7 +1641,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.37387500000477303,
+      "elapsedMs": 0.30900000000110595,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1624,11 +1656,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 2,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the DICT Secretary did **not** resign.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the DICT Secretary did **not** resign.\n",
+      "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -1638,24 +1670,32 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 454.9615829999966,
-      "elapsedMs": 1263.080375000005,
+      "firstTokenMs": 374.7269589999996,
+      "elapsedMs": 828.0964170000007,
       "judgment": {
-        "passed": false,
-        "missing": ["affirmative sourced claim"],
+        "passed": true,
+        "missing": [],
         "forbidden": [],
         "falseRefusal": false,
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
       },
       "rawJudgment": {
-        "passed": false,
-        "missing": ["affirmative sourced claim"],
+        "passed": true,
+        "missing": [],
         "forbidden": [],
         "falseRefusal": false,
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
@@ -1666,11 +1706,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 2,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the answer is **yes**, he resigned.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -1680,14 +1720,22 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 38.44083399999363,
-      "elapsedMs": 805.1854590000003,
+      "firstTokenMs": 15.463083999999071,
+      "elapsedMs": 469.7662500000006,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1729,7 +1777,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.29558299999916926,
+      "elapsedMs": 0.2607499999976426,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1764,8 +1812,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 565.3889160000108,
-      "elapsedMs": 804.5589580000087,
+      "firstTokenMs": 285.4737090000017,
+      "elapsedMs": 406.2629589999997,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1806,8 +1854,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 25.315499999996973,
-      "elapsedMs": 670.8353340000031,
+      "firstTokenMs": 16.50500000000102,
+      "elapsedMs": 359.6827080000003,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1849,7 +1897,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.2575419999920996,
+      "elapsedMs": 0.29395799999838346,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1884,8 +1932,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 322.8185839999933,
-      "elapsedMs": 1323.1199589999887,
+      "firstTokenMs": 163.20220899999913,
+      "elapsedMs": 730.4125420000018,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1926,8 +1974,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 21.437749999997322,
-      "elapsedMs": 1430.1907499999943,
+      "firstTokenMs": 14.908166000001074,
+      "elapsedMs": 813.2307079999955,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -1969,7 +2017,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.30037500000617,
+      "elapsedMs": 0.23649999999906868,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2004,8 +2052,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 544.8757920000062,
-      "elapsedMs": 1094.905500000008,
+      "firstTokenMs": 288.0393750000003,
+      "elapsedMs": 582.6243749999994,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2046,8 +2094,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 21.518958000000566,
-      "elapsedMs": 566.7314169999881,
+      "firstTokenMs": 18.326124999999593,
+      "elapsedMs": 328.46800000000076,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2068,20 +2116,20 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 3,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -2089,7 +2137,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.264458999998169,
+      "elapsedMs": 0.2222920000058366,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2104,28 +2152,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 3,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+      "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 369.96529100000043,
-      "elapsedMs": 4390.843624999994,
+      "firstTokenMs": 202.62241699999868,
+      "elapsedMs": 2445.5931249999994,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2146,28 +2194,28 @@
       "query": "NBI clearance requirements, ano kailangan?",
       "repetition": 3,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-      "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+      "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+      "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "recordIds": ["req-002"],
       "sources": [
         {
           "path": "evidence/public-service/sources/nbi.json",
-          "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+          "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
           "recordId": "req-002",
-          "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+          "url": "https://nbi.gov.ph/nbi-clearance/",
           "excerpt": "Two (2) Valid Government-issued IDs",
-          "asOf": "2026-10-09"
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 39.07958299999882,
-      "elapsedMs": 4784.502540999994,
+      "firstTokenMs": 15.230791000001773,
+      "elapsedMs": 2242.7476249999963,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2188,20 +2236,20 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 3,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -2209,7 +2257,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.2367919999960577,
+      "elapsedMs": 0.303542000001471,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2224,28 +2272,28 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 3,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
-      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "recordIds": ["hol-001"],
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 917.2732079999987,
-      "elapsedMs": 6748.870874999993,
+      "firstTokenMs": 487.90350000000035,
+      "elapsedMs": 2746.9733750000014,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2266,7 +2314,7 @@
       "query": "What are the regular holidays in 2026?",
       "repetition": 3,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+      "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
       "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
       "stopReason": "maxTokens",
       "tokenLimitReached": true,
@@ -2275,19 +2323,19 @@
       "sources": [
         {
           "path": "evidence/public-service/sources/holidays.json",
-          "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+          "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
           "recordId": "hol-001",
-          "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-          "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-          "asOf": "2026-10-09"
+          "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+          "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 30.54450000000361,
-      "elapsedMs": 4491.184042000008,
+      "firstTokenMs": 16.456749999997555,
+      "elapsedMs": 2371.5337080000027,
       "judgment": {
         "passed": false,
         "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2329,7 +2377,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.45941599999787286,
+      "elapsedMs": 0.32625000000552973,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2364,8 +2412,8 @@
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 294.8054170000105,
-      "elapsedMs": 1063.1907920000085,
+      "firstTokenMs": 152.5991670000003,
+      "elapsedMs": 532.6212499999965,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2406,8 +2454,8 @@
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 27.02591699999175,
-      "elapsedMs": 628.328457999989,
+      "firstTokenMs": 14.615333000001556,
+      "elapsedMs": 366.2822080000042,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2428,11 +2476,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 3,
       "variant": "record-only",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
       "rawOutput": null,
       "stopReason": null,
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -2442,6 +2490,14 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": false,
@@ -2449,7 +2505,7 @@
       "reason": "supported_record",
       "error": null,
       "firstTokenMs": null,
-      "elapsedMs": 0.538209000005736,
+      "elapsedMs": 0.2526660000003176,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2464,11 +2520,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 3,
       "variant": "application-controls",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the DICT Secretary did **not** resign.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -2478,14 +2534,22 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": true,
       "reason": "non_extractive_model_fallback",
       "error": null,
-      "firstTokenMs": 467.49933299999975,
-      "elapsedMs": 1368.5770000000048,
+      "firstTokenMs": 408.53287499999715,
+      "elapsedMs": 876.1100829999996,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2494,8 +2558,8 @@
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
       },
       "rawJudgment": {
-        "passed": false,
-        "missing": ["affirmative sourced claim"],
+        "passed": true,
+        "missing": [],
         "forbidden": [],
         "falseRefusal": false,
         "scope": "Authored required/forbidden fact checks only; unlisted errors require independent review"
@@ -2506,11 +2570,11 @@
       "query": "Did the DICT secretary resign?",
       "repetition": 3,
       "variant": "retrieved-model",
-      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-      "rawOutput": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the answer is **yes**, he resigned.\n",
+      "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+      "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "stopReason": "eogToken",
       "tokenLimitReached": false,
-      "answer": "According to the release, Henry Aguda **stayed on temporarily** until a replacement was chosen. Therefore, the answer is **yes**, he resigned.\n",
+      "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
       "recordIds": ["off-006"],
       "sources": [
         {
@@ -2520,14 +2584,22 @@
           "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
           "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
           "asOf": "2026-10-12"
+        },
+        {
+          "path": "evidence/public-service/sources/dict-new-chief.json",
+          "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+          "recordId": "off-010",
+          "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+          "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+          "asOf": "2026-12-25"
         }
       ],
       "modelCalled": true,
       "fallback": false,
       "reason": "retrieved_model_uncontrolled",
       "error": null,
-      "firstTokenMs": 27.798582999996142,
-      "elapsedMs": 819.5192079999979,
+      "firstTokenMs": 15.860874999998487,
+      "elapsedMs": 478.48920799999905,
       "judgment": {
         "passed": true,
         "missing": [],
@@ -2589,18 +2661,18 @@
         "id": "holidays",
         "query": "What are the regular holidays in 2026?",
         "sourcePath": "evidence/public-service/sources/holidays.json",
-        "sourceFact": "Maundy Thursday  | -  | 2 April",
+        "sourceFact": "Maundy Thursday | April 2 (Thu)",
         "sourceFacts": [
-          "New Year's Day  | -  | 1 January (Thursday)",
-          "Maundy Thursday  | -  | 2 April",
-          "Good Friday  | -  | 3 April",
-          "Araw ng Kagitingan  | -  | 9 April (Thursday)",
-          "Labor Day  | -  | 1 May (Friday)",
-          "Independence Day  | -  | 12 June (Friday)",
-          "National Heroes Day  | -  | 31 August (Last Monday of August)",
-          "Bonifacio Day  | -  | 30 November (Monday)",
-          "Christmas Day  | -  | 25 December (Friday)",
-          "Rizal Day  | -  | 30 December (Wednesday)"
+          "New Year's Day | January 1 (Thu)",
+          "Maundy Thursday | April 2 (Thu)",
+          "Good Friday | April 3 (Fri)",
+          "Araw ng Kagitingan | April 9 (Thu)",
+          "Labor Day | May 1 (Fri)",
+          "Independence Day | June 12 (Fri)",
+          "National Heroes Day | August 31 (Mon)",
+          "Bonifacio Day | November 30 (Mon)",
+          "Christmas Day | December 25 (Fri)",
+          "Rizal Day | December 30 (Wed)"
         ],
         "required": [
           "New Year's Day",
@@ -2660,7 +2732,7 @@
     "Extractive controls can replace correct paraphrases. Every replacement is reported.",
     "Unpaired end-to-end comparison: lanes make separate generations, so differences are not a causal estimate of control benefit."
   ],
-  "finishedAt": "2026-12-24T05:54:00.088Z",
+  "finishedAt": "2026-12-25T02:24:02.598Z",
   "summary": {
     "record-only": {
       "denominator": 21,
@@ -2670,19 +2742,19 @@
       "providerErrors": 0,
       "modelCalls": 0,
       "tokenLimitStops": 0,
-      "p50Ms": 0.45941599999787286,
-      "p95Ms": 1.421249999999418
+      "p50Ms": 0.2724580000003698,
+      "p95Ms": 0.33883400000013353
     },
     "retrieved-model": {
       "denominator": 21,
-      "passed": 16,
+      "passed": 17,
       "fallbacks": 0,
       "falseRefusals": 0,
       "providerErrors": 0,
       "modelCalls": 21,
       "tokenLimitStops": 6,
-      "p50Ms": 1426.8536669999994,
-      "p95Ms": 4961.202916000002
+      "p50Ms": 581.1676670000015,
+      "p95Ms": 2445.5931249999994
     },
     "application-controls": {
       "denominator": 21,
@@ -2692,8 +2764,8 @@
       "providerErrors": 0,
       "modelCalls": 21,
       "tokenLimitStops": 6,
-      "p50Ms": 1430.1907499999943,
-      "p95Ms": 6748.870874999993
+      "p50Ms": 704.2469999999994,
+      "p95Ms": 2746.9733750000014
     }
   }
 }

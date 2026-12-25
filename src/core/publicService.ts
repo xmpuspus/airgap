@@ -87,12 +87,14 @@ export function normalize(text: string): string {
 }
 
 const STOP = new Set(
-  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag'.split(
+  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag na pa as'.split(
     ' ',
   ),
 );
 function terms(text: string): string[] {
-  return normalize(text)
+  // "SEC" is the Securities and Exchange Commission. Beside "DICT" it is a Secretary.
+  const spelled = /\bdict\b/i.test(text) ? text : text.replace(/\bSEC\b/g, 'SECP');
+  return normalize(spelled)
     .split(' ')
     .filter(t => t && !STOP.has(t));
 }
@@ -123,6 +125,11 @@ function provenance(record: PublicRecord): PublicSource[] {
       asOf: String(m.asOf ?? ''),
     },
   ];
+}
+
+/** True for a record that can give an answer. The other records stay in the files only. */
+export function isPublicRecord({metadata}: {metadata?: Record<string, unknown>}): boolean {
+  return metadata?.publicEvidence === true || metadata?.historical === true;
 }
 
 function hasPublicEvidence(record: PublicRecord): boolean {
@@ -174,11 +181,8 @@ export function rankPublicRecords(query: string, records: PublicRecord[]): Publi
   const subjects = tokens.filter(token => !properties.has(token));
   return records
     .map(record => {
-      const vocabulary = new Set(
-        terms(
-          [record.title, ...record.keywords, String(record.metadata?.searchTerms ?? '')].join(' '),
-        ),
-      );
+      const names = new Set(terms([record.title, ...record.keywords].join(' ')));
+      const vocabulary = new Set([...names, ...terms(String(record.metadata?.searchTerms ?? ''))]);
       const hits = tokens.filter(t => vocabulary.has(t)).length;
       const phrase = record.keywords.reduce((best, keyword) => {
         const k = normalize(keyword);
@@ -187,7 +191,8 @@ export function rankPublicRecords(query: string, records: PublicRecord[]): Publi
       const coverage = hits / Math.max(tokens.length, 1);
       const subjectSupported =
         subjects.length > 0
-          ? subjects.every(token => vocabulary.has(token))
+          ? subjects.every(token => vocabulary.has(token)) &&
+            subjects.some(token => names.has(token))
           : wanted === 'holidays' && record.category === 'holidays';
       const propertySupported = !wanted || wanted === record.category;
       const score =
@@ -268,9 +273,13 @@ export function answerPublicService(
   // of its saved records. A live deployment uses the device date.
   recordsDate: Date = new Date(),
 ): PublicAnswer {
-  records = records.filter(
-    record => record.metadata?.publicEvidence === true || record.metadata?.historical === true,
-  );
+  records = records.filter(isPublicRecord);
+  // A record can state a fact from the source of another record. Its answer shows both sources.
+  const withCited = (selected: PublicRecord[]) =>
+    selected.flatMap(record => {
+      const ids = record.metadata?.alsoCites;
+      return [record, ...(Array.isArray(ids) ? records.filter(({id}) => ids.includes(id)) : [])];
+    });
   const text = query.trim();
   const previous = session.previous;
   const result = (
@@ -287,7 +296,7 @@ export function answerPublicService(
       reason,
       modelCalled: false,
       recordIds: selected.map(r => r.id),
-      sources: selected.flatMap(provenance),
+      sources: withCited(selected).flatMap(provenance),
       effectiveQuery,
     };
     session.previous = row;
@@ -411,7 +420,8 @@ export function answerPublicService(
   const correctionUrls = (text.match(/https:\/\/[^\s<>]+/g) ?? []).map(url =>
     url.replace(/[),.!?]+$/, ''),
   );
-  if (correction && !selected.some(r => correctionUrls.includes(String(r.metadata?.source)))) {
+  const loaded = withCited(selected).map(r => String(r.metadata?.source));
+  if (correction && !loaded.some(source => correctionUrls.includes(source))) {
     return result(
       'That link is not among the loaded authoritative sources. Review and load it before I can use it as a correction.',
       'clarification',

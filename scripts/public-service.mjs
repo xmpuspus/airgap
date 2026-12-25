@@ -35,8 +35,8 @@ export function loadSourceArchive(record) {
   return source;
 }
 
-// The replay, the lab and the model runs answer as of the day the records were
-// saved, so the checks give the same result on any later day.
+// The replay, the lab and the model runs answer as of the last review of the
+// records, so the checks give the same result on any later day.
 export function recordsDate() {
   const {demoRecordsDate} = readJson('examples/government-services/airgap.config.json').knowledge;
   return new Date(demoRecordsDate);

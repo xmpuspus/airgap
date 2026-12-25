@@ -105,7 +105,7 @@ const answer = await airgap.ask('can I get a refund');
 
 ## Try the public-service Evidence Lab
 
-The [browser lab](https://xmpuspus.github.io/airgap/lab.html) and CLI replay 26 government cases from saved public
+The [browser lab](https://xmpuspus.github.io/airgap/lab.html) and CLI replay 29 government cases from saved public
 sources and call no model. The [reproduction guide](docs/public-service-showcase.md) covers the
 commands, the five recorded features, and the local-model comparison.
 

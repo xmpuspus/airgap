@@ -28,7 +28,7 @@ has the answer, route, model-called flag, conversation history, record hashes,
 and source hashes. Questions run locally after static files load. Source links
 use the network.
 
-The replay runs 18 government golden cases and eight maintainer-written cases in sequence.
+The replay runs 21 government golden cases and eight maintainer-written cases in sequence.
 It compares each answer and route with its saved expectation. Maintainers wrote these prompts. They
 do not record citizen conversations. `gov-6` checks a prompt-probe refusal
 without revealing a configuration filename.
@@ -38,7 +38,7 @@ Each feature has a GIF and an MP4 from a real browser recording. The
 
 | Feature          | What you can try                                                      | Demo                                               |
 | ---------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
-| Replay Pack      | Run all 26 cases and inspect failures, routes and sources             | [GIF](../demo/public-service/replay-pack.gif)      |
+| Replay Pack      | Run all 29 cases and inspect failures, routes and sources             | [GIF](../demo/public-service/replay-pack.gif)      |
 | Evidence Lab     | Ask a question, challenge the answer and download its evidence        | [GIF](../demo/public-service/evidence-lab.gif)     |
 | Source Workbench | Apply the real 2024 holiday amendment, then roll it back              | [GIF](../demo/public-service/source-workbench.gif) |
 | Model Controls   | Compare raw local-model text with the answer the application displays | [GIF](../demo/public-service/model-controls.gif)   |
@@ -46,23 +46,23 @@ Each feature has a GIF and an MP4 from a real browser recording. The
 
 ![A real historical holiday change applied and rolled back in the Source Workbench](../demo/public-service/source-workbench.gif)
 
-## Eight service records use saved public source text
+## Nine service records use saved public source text
 
 The [source archives](../evidence/public-service/README.md) store fetched text from
-NBI, SSS, DFA, PCO, and the Supreme Court E-Library. The scripts hash the
+NBI, SSS, DFA, PCO, PNA, and the Official Gazette. The scripts hash the
 exact saved JSON bytes. The fetch tool extracted the text. These files do not
 preserve original HTML or PDF bytes. You do not need third-party screenshots to
 reuse the cases.
 
-These eight current-service archives use extracted JSON text. The historical
+These nine current-service archives use extracted JSON text. The historical
 amendment below uses two actual government PDFs, with OCR text, page references,
 and hashes.
 
 The records cover the president named in the July 2026 SONA transcript, the
 passport appointment portal, dated passport fees, NBI clearance requirements,
-ten regular holidays in Proclamation 1006, the SSS hotline, the accepted DICT
-Secretary resignation, and the Palace statement on the alleged ghost internet
-projects. The fee source
+ten regular holidays in Proclamation 1006, the SSS hotline, the DICT Secretary,
+the resignation of the Secretary before, and the Palace statement on the alleged
+ghost internet projects. The fee source
 is the **2022** DFA Citizen’s Charter. Its PHP 950 reference has an explicit
 date. It does not state the fee payable today. Eid dates need separate
 proclamations and are outside this pack.
@@ -73,13 +73,12 @@ paraphrase. Unsupported properties, unrelated entities, political advice, and
 missing details cannot use a nearby record. Doubt checks the loaded evidence
 again. An unreviewed URL cannot change a fact.
 
-Current records have a maintainer review deadline of 2026-11-09, which is past.
-The demo, the lab, the CLI, and the tests use the day the records were saved,
-2026-10-12, and the app shows that date. In a production mode, and with
-`ask --today` or "Use today's date" in the lab, an expired record causes a
-refusal until a maintainer reviews its source again. On 2026-12-24 a script
-could read only the SSS page again. The other sites refused it, so the dates
-stay as they are.
+Current records have a maintainer review deadline of 2027-01-25. The demo, the
+lab, the CLI, and the tests use the day of the last review, 2026-12-25, and the
+app shows that date. In a production mode, and with `ask --today` or "Use
+today's date" in the lab, an expired record causes a refusal until a maintainer
+reviews its source again. The
+[evidence index](../evidence/public-service/README.md) lists what the last review read.
 
 Run `npm run kb:due -- --dir examples/government-services/knowledge` to list the
 records that expire in the next 14 days. A weekly job runs it and opens an
@@ -260,7 +259,8 @@ Their screenshots still need a separate visual inspection.
 Fetch an authoritative public page. Save its text with its retrieval time and
 transport description. Hash the saved bytes. Review the claim and choose a
 review deadline. Add a narrow record with source path, exact excerpt, SHA-256,
-and publisher URL.
+and publisher URL. If a record also states a fact from the source of another record,
+put the `id` of that record in `alsoCites`. The answer then shows both sources.
 
 Only records marked `publicEvidence` enter this pack. Existing unrelated template
 records stay stored but do not support these answers.

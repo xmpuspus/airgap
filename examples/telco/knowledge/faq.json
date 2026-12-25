@@ -90,7 +90,12 @@
       "help",
       "phone number",
       "211",
-      "email"
+      "email",
+      "support hours",
+      "hotline open 24 hours",
+      "open a ticket",
+      "close a ticket",
+      "complaint"
     ],
     "tags": ["support", "contact"],
     "metadata": {}
@@ -500,7 +505,8 @@
       "postpaid billing",
       "bill explained",
       "excess charges",
-      "overage"
+      "overage",
+      "open a dispute"
     ],
     "tags": ["billing", "postpaid", "charges"],
     "metadata": {}
@@ -777,6 +783,22 @@
     "content": "ACME operates free WiFi hotspots in select public areas and all ACME stores. To connect: 1) Enable WiFi on your device. 2) Select the network 'ACME_FreeWiFi' or 'ACME_WiFi'. 3) Open a browser \u2014 you will be redirected to the login portal. 4) ACME subscribers: log in with your mobile number and receive an OTP. You get 1GB daily free. 5) Non-subscribers: register with any mobile number for 300MB daily free. Hotspot locations include ACME stores, select SM malls, Ayala malls, and transport terminals. For postpaid subscribers, WiFi at ACME stores is unlimited.",
     "keywords": ["free WiFi", "WiFi hotspot", "public WiFi", "ACME WiFi", "free internet"],
     "tags": ["wifi", "free-services", "hotspot"],
+    "metadata": {}
+  },
+  {
+    "id": "faq-056",
+    "category": "faq",
+    "title": "Store hours",
+    "content": "Most ACME stores are open from 10:00 AM to 9:00 PM each day. The BGC store opens at 11:00 AM. The Mall of Asia store is open until 10:00 PM each day, the Greenbelt store until 10:00 PM on Friday and Saturday, and the Davao store until 10:00 PM from Friday to Sunday.",
+    "keywords": [
+      "store hours",
+      "opening hours",
+      "closing time",
+      "are you open",
+      "are you closed",
+      "do you close on holidays"
+    ],
+    "tags": ["store", "hours"],
     "metadata": {}
   }
 ]

@@ -14,7 +14,7 @@ export interface OperatingStateInput {
   systemProviderName?: string;
   /** True when no model rewords the records. */
   showsRecords?: boolean;
-  /** Date of the saved records in a demo, as YYYY-MM-DD. */
+  /** Date of the last review of the records in a demo, as YYYY-MM-DD. */
   recordsDate?: string;
 }
 
@@ -33,7 +33,7 @@ export function getOperatingStateView(input: OperatingStateInput): {
     return {
       label: 'Demo',
       detail: input.recordsDate
-        ? `Answers use records saved on ${longDate(input.recordsDate)}. They can be out of date.`
+        ? `Answers use records reviewed on ${longDate(input.recordsDate)}. They can be out of date.`
         : 'Answers show the built-in records as written. No network or model download.',
       tone: 'neutral',
     };

@@ -47,8 +47,8 @@ test('the passport quick reply names what its record gives', () => {
   expect(passport.title).not.toMatch(/steps/i);
 });
 
-test('the holiday record names the Supreme Court E-Library as its source site', () => {
+test('the holiday record names the Official Gazette as its source site', () => {
   const holidays = sourced.find(record => record.id === 'hol-001');
-  expect(String(holidays?.metadata?.source)).toContain('elibrary.judiciary.gov.ph');
-  expect(holidays?.metadata?.publisher).toBe('Supreme Court E-Library');
+  expect(String(holidays?.metadata?.source)).toContain('officialgazette.gov.ph');
+  expect(holidays?.metadata?.publisher).toBe('Official Gazette');
 });
