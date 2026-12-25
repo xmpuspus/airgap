@@ -1,15 +1,15 @@
 # All five final GIF loops passed visual inspection
 
-The recordings use source commit `9458eabfd00caf01000545ad4b0a480a86adc356`.
-Capture finished on 25 December 2026 at 01:49:15 UTC. Chromium 161.0.8219.4 and
+The recordings use source commit `d9d001f763b059eb3f946eb0a3b336b6a3689445`.
+Capture finished on 25 December 2026 at 02:17:10 UTC. Chromium 161.0.8219.4 and
 Playwright 1.66.1 ran the application at 1280×900. Every export keeps the
 full raw duration at normal speed and does not omit a range.
 The [manifest](../../demo/public-service/recordings.json) binds code, styles, source
 archives, model report, raw videos and exports to their exact hashes.
 
 The lab now shows the day of the last review of its records, 25 December 2026. It has
-nine records and 29 cases. The host experiment ran again on the new records, and each
-lane has the same count of passed fact checks as before. An AI agent read 12 evenly
+nine records and 29 cases. The host experiment ran again on the new records. The model
+alone now passes 17 of 21 fact checks, and it passed 16 before. An AI agent read 12 evenly
 spaced frames of each clip, and a script checked all 898 frames for a flat color. The
 agent did not find a blank frame, a broken layout or an error text. The maintainer has
 not watched these clips yet.
@@ -33,11 +33,11 @@ visible. Browser playback does not call a model.
 
 | Released GIF         | SHA-256                                                            |
 | -------------------- | ------------------------------------------------------------------ |
-| replay-pack.gif      | `4e6a16bd83ce700f88f9e5f21b0af6300999e0fc9d470ae7a164c3aae3ffa971` |
+| replay-pack.gif      | `b5216417b1fc7a26a58b0d580adb8c422be185c7a7a653c81073788c1f7f9dff` |
 | evidence-lab.gif     | `d21b06371626227ee9f3566e7252ca4ea4960210cf42431e803b7f2aea1f963b` |
-| source-workbench.gif | `3f913e93038ef132d5b1c93dd541167c8fb7d61789649371c15e7fe14ada735e` |
-| model-controls.gif   | `c86ab045f377b226cf4abba1a449dceefadd1891aaf391edae4ffc89f923fa79` |
-| demo-kit.gif         | `e70f7a34d17226356bc548b454e4ae6c0cfa0341b80b7533f2afda28909337b8` |
+| source-workbench.gif | `e4a1b6f4fe2d9584abb95b81cfb0576f2678df4bf706bcab20be3ef32d34822f` |
+| model-controls.gif   | `5abccf7e0b17518d9b5f0ecd3c8bdad8b2e4013769b9906ef243d6820031bbec` |
+| demo-kit.gif         | `6385fb114f6fcde7aae9ff02f7b7294e98d032e0a338f1e13d63fa5b656e9ee5` |
 
 Raw videos, screenshots, downloads and loop-review frames stay in ignored run
 directories. The [guide](../../docs/public-service-showcase.md) explains how to
