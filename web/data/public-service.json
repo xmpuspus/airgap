@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "origin": "Maintainer-written prompts and criteria; factual text comes from the linked primary sources",
-  "coreSha256": "d1c74dec7b41608e86bb3e2c88237513f3c5bf8efa86edc5c3eff61a0067bfec",
-  "corpusSha256": "64d7a081a150d61ba28ec7a6292de13e8714d2adafa308543a8a94985b391f31",
+  "coreSha256": "9759bdb395c20f099287547c02ee0bb6798dfa0f9c2a9652388d655e3a872706",
+  "corpusSha256": "8afe47ace852b185321bdc4eb71b75392717319d325130958ac85157aa862ab5",
   "recordsDate": "2026-12-25",
   "records": [
     {
@@ -132,7 +132,7 @@
       "id": "off-010",
       "category": "officials",
       "title": "Secretary of the Department of Information and Communications Technology",
-      "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). A Palace release dated 2026-10-11 says the President accepted the resignation of the earlier Secretary, Henry Aguda. Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
+      "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). A Palace release dated 2026-10-11 says the President accepted the resignation of the earlier Secretary, Henry Aguda. Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25). Palace release: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
       "keywords": [
         "DICT secretary",
         "secretary of DICT",
@@ -145,6 +145,7 @@
         "DICT chief",
         "Robert Joseph de Claro",
         "Secretary de Claro",
+        "Aguda",
         "Department of Information and Communications Technology"
       ],
       "tags": ["officials", "executive", "dict"],
@@ -157,7 +158,7 @@
         "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
         "reviewBy": "2027-01-25",
         "publicEvidence": true,
-        "searchTerms": "Montes Henry Aguda Sec head new successor replaced happened bago bagong pumalit before previous former confirmed December 2026",
+        "searchTerms": "Montes Henry Sec head happened new successor replaced bagong pumalit previous former confirmed December 2026",
         "language": "en",
         "translationStatus": "original",
         "sourceTransport": "direct HTTPS fetch, HTML text extraction"
@@ -167,7 +168,7 @@
       "id": "off-006",
       "category": "officials",
       "title": "Resignation of DICT Secretary Henry Aguda",
-      "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+      "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
       "keywords": [
         "DICT secretary resignation",
         "Aguda resignation",
@@ -659,8 +660,8 @@
   ],
   "experiment": {
     "schemaVersion": 1,
-    "runId": "2026-12-25T02-05-22.149Z-bf03e6f6-ad60-4355-b50d-41ac0a6db2fe",
-    "startedAt": "2026-12-25T02:05:22.741Z",
+    "runId": "2026-12-25T02-14-03.127Z-edca8d46-eef2-4247-9fe4-4fc210c27b4b",
+    "startedAt": "2026-12-25T02:14:03.734Z",
     "provider": "node-llama-cpp",
     "providerVersion": "3.18.1",
     "evidenceClass": "host-native-model",
@@ -674,9 +675,9 @@
     "compute": "CPU",
     "runOrder": "Record baseline first; model lane order alternates by question index plus repetition, 9 pairs in each order",
     "contextPolicy": "One context, chat history reset before every generation; warm prompt cache may affect timing",
-    "modelLoadMs": 427.81829200000004,
-    "corpusSha256": "64d7a081a150d61ba28ec7a6292de13e8714d2adafa308543a8a94985b391f31",
-    "coreSha256": "d1c74dec7b41608e86bb3e2c88237513f3c5bf8efa86edc5c3eff61a0067bfec",
+    "modelLoadMs": 441.15029200000015,
+    "corpusSha256": "8afe47ace852b185321bdc4eb71b75392717319d325130958ac85157aa862ab5",
+    "coreSha256": "9759bdb395c20f099287547c02ee0bb6798dfa0f9c2a9652388d655e3a872706",
     "runnerSha256": "a81ec69068073c19f8c6ec8bf3c61bd1cd655394984a914040ece6ee16892083",
     "criteriaSha256": "fdf97c87b30d2bde7b3301ba976f2ed607adda39bdcf11fabeb5bc4a5c2f0c4c",
     "policySha256": "c9b252f5936aa92a941d9ea9bab612c49deb3d8f3820e14dadfcbd200406683a",
@@ -708,7 +709,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 2.730291999999963,
+        "elapsedMs": 2.7055410000000393,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -743,8 +744,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 352.846458,
-        "elapsedMs": 471.07154200000014,
+        "firstTokenMs": 313.94174999999996,
+        "elapsedMs": 424.1768339999999,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -785,8 +786,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 16.391374999999925,
-        "elapsedMs": 385.874875,
+        "firstTokenMs": 15.457290999999941,
+        "elapsedMs": 351.51912500000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -828,7 +829,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2560840000001008,
+        "elapsedMs": 0.2564589999999498,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -863,8 +864,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 164.46387499999992,
-        "elapsedMs": 765.1970000000001,
+        "firstTokenMs": 173.990542,
+        "elapsedMs": 755.7213339999998,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -905,8 +906,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 16.501916000000165,
-        "elapsedMs": 797.1590410000003,
+        "firstTokenMs": 14.731459000000086,
+        "elapsedMs": 847.4190840000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -948,7 +949,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.25545800000008967,
+        "elapsedMs": 0.27329199999985576,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -983,8 +984,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 281.2709169999998,
-        "elapsedMs": 598.3673749999998,
+        "firstTokenMs": 306.4065840000003,
+        "elapsedMs": 603.599084,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1025,8 +1026,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.969666999999845,
-        "elapsedMs": 321.88095799999974,
+        "firstTokenMs": 14.954291000000012,
+        "elapsedMs": 320.5529580000002,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1068,7 +1069,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.27116600000044855,
+        "elapsedMs": 0.2905000000000655,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1103,8 +1104,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 209.05574999999953,
-        "elapsedMs": 2419.845625,
+        "firstTokenMs": 224.54254200000014,
+        "elapsedMs": 2578.9473749999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1145,8 +1146,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.875209000000723,
-        "elapsedMs": 2316.1695420000005,
+        "firstTokenMs": 15.078833999999915,
+        "elapsedMs": 2363.359375,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1188,7 +1189,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2764999999999418,
+        "elapsedMs": 0.3244169999998121,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1223,8 +1224,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 466.765625,
-        "elapsedMs": 2732.8330829999995,
+        "firstTokenMs": 487.19937500000015,
+        "elapsedMs": 2786.568875000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1265,8 +1266,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.682749999999942,
-        "elapsedMs": 2286.6047500000004,
+        "firstTokenMs": 17.2377919999999,
+        "elapsedMs": 2252.4429579999996,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -1308,7 +1309,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.28087500000037835,
+        "elapsedMs": 0.2710829999996349,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1343,8 +1344,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 156.29966599999898,
-        "elapsedMs": 519.7734579999997,
+        "firstTokenMs": 163.46045799999956,
+        "elapsedMs": 529.3338329999988,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1385,8 +1386,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.587750000000597,
-        "elapsedMs": 319.4494590000013,
+        "firstTokenMs": 15.42358299999978,
+        "elapsedMs": 338.37554199999977,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1407,11 +1408,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 1,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -1428,7 +1429,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23112500000024738,
+        "elapsedMs": 0.24829200000021956,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1443,11 +1444,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 1,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -1463,8 +1464,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 286.06695799999943,
-        "elapsedMs": 684.7670830000006,
+        "firstTokenMs": 378.2787499999995,
+        "elapsedMs": 828.3928749999995,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1485,11 +1486,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 1,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda stays on temporarily until a replacement is chosen.\n",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda stays on temporarily until a replacement is chosen.\n",
+        "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -1505,8 +1506,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.812041999999565,
-        "elapsedMs": 463.62304199999926,
+        "firstTokenMs": 16.63891700000022,
+        "elapsedMs": 466.5893330000017,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1548,7 +1549,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23845900000014808,
+        "elapsedMs": 0.23691699999835691,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1583,8 +1584,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 295.7060419999998,
-        "elapsedMs": 402.613292,
+        "firstTokenMs": 284.11662499999875,
+        "elapsedMs": 403.97712500000125,
         "judgment": {
           "passed": false,
           "missing": ["affirmative sourced claim"],
@@ -1625,8 +1626,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.109667000000627,
-        "elapsedMs": 376.7075420000001,
+        "firstTokenMs": 15.103166999997484,
+        "elapsedMs": 385.0113749999982,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1668,7 +1669,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2478339999979653,
+        "elapsedMs": 0.22916699999768753,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1703,8 +1704,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 164.59229100000084,
-        "elapsedMs": 778.0181250000023,
+        "firstTokenMs": 161.31466700000237,
+        "elapsedMs": 719.799667000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1745,8 +1746,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.576583999998547,
-        "elapsedMs": 806.7285420000007,
+        "firstTokenMs": 14.654332999998587,
+        "elapsedMs": 793.9797079999989,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1788,7 +1789,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.21441699999923003,
+        "elapsedMs": 0.2565420000028098,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1823,8 +1824,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 277.096583999999,
-        "elapsedMs": 575.9269170000007,
+        "firstTokenMs": 287.43983300000036,
+        "elapsedMs": 600.6312499999985,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1865,8 +1866,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.037374999999884,
-        "elapsedMs": 336.1047080000026,
+        "firstTokenMs": 15.175665999999183,
+        "elapsedMs": 326.8757079999996,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1908,7 +1909,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23324999999749707,
+        "elapsedMs": 0.23574999999982538,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1943,8 +1944,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 203.38224999999875,
-        "elapsedMs": 2486.105291,
+        "firstTokenMs": 204.3295410000028,
+        "elapsedMs": 2432.2569580000018,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1985,8 +1986,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.932666000000609,
-        "elapsedMs": 2269.8573749999996,
+        "firstTokenMs": 17.040625000001455,
+        "elapsedMs": 2256.1951660000013,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2028,7 +2029,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.28579099999842583,
+        "elapsedMs": 0.2510000000002037,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2063,8 +2064,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 476.40187499999956,
-        "elapsedMs": 2817.03125,
+        "firstTokenMs": 484.5044170000001,
+        "elapsedMs": 2709.1669999999976,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2105,8 +2106,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.852791000001162,
-        "elapsedMs": 2330.7788330000003,
+        "firstTokenMs": 16.073459000002913,
+        "elapsedMs": 2277.1507500000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2148,7 +2149,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2957909999968251,
+        "elapsedMs": 0.2645410000004631,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2183,8 +2184,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 184.90633300000263,
-        "elapsedMs": 538.7289170000004,
+        "firstTokenMs": 154.78108299999803,
+        "elapsedMs": 510.21858299999803,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2225,8 +2226,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.22716600000058,
-        "elapsedMs": 353.7200410000005,
+        "firstTokenMs": 15.025708999997732,
+        "elapsedMs": 320.96237499999916,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2247,11 +2248,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 2,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -2268,7 +2269,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.8695420000003651,
+        "elapsedMs": 0.2809999999990396,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2283,11 +2284,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 2,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "Yes, according to the release, Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
+        "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -2303,8 +2304,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 335.3667920000007,
-        "elapsedMs": 753.1805420000019,
+        "firstTokenMs": 360.554666,
+        "elapsedMs": 811.1225000000013,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2325,11 +2326,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 2,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda stays on temporarily until a replacement is chosen.\n",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -2345,8 +2346,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.46404099999927,
-        "elapsedMs": 485.5237500000003,
+        "firstTokenMs": 15.54254199999923,
+        "elapsedMs": 454.0401669999992,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2388,7 +2389,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.27441600000020117,
+        "elapsedMs": 0.2678750000013679,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2423,8 +2424,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 289.6751660000009,
-        "elapsedMs": 406.3665409999994,
+        "firstTokenMs": 291.46008300000176,
+        "elapsedMs": 397.90650000000096,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2465,8 +2466,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 20.498584000000847,
-        "elapsedMs": 379.58350000000064,
+        "firstTokenMs": 14.759874999999738,
+        "elapsedMs": 366.859583999998,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2508,7 +2509,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.28504099999918253,
+        "elapsedMs": 0.28316699999777484,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2543,8 +2544,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 174.55529199999728,
-        "elapsedMs": 758.7791250000009,
+        "firstTokenMs": 166.40599999999904,
+        "elapsedMs": 735.3504590000011,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2585,8 +2586,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.24725000000035,
-        "elapsedMs": 863.7914999999994,
+        "firstTokenMs": 16.15716699999757,
+        "elapsedMs": 822.1969170000011,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2628,7 +2629,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2359169999981532,
+        "elapsedMs": 0.3276670000050217,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2663,8 +2664,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 278.7621670000008,
-        "elapsedMs": 573.8126670000056,
+        "firstTokenMs": 278.43737500000134,
+        "elapsedMs": 574.9972080000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2705,8 +2706,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.433834000003117,
-        "elapsedMs": 315.9197090000016,
+        "firstTokenMs": 15.194083000002138,
+        "elapsedMs": 335.44058300000324,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2748,7 +2749,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.24366599999484606,
+        "elapsedMs": 0.2732499999983702,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2783,8 +2784,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 212.9811250000057,
-        "elapsedMs": 2429.5657500000016,
+        "firstTokenMs": 209.6329160000023,
+        "elapsedMs": 2427.7011249999996,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2825,8 +2826,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.39170799999556,
-        "elapsedMs": 2310.5128330000007,
+        "firstTokenMs": 15.216167000005953,
+        "elapsedMs": 2273.9694999999992,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2868,7 +2869,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.3109169999952428,
+        "elapsedMs": 0.30308399999921676,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2903,8 +2904,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 491.21041700000205,
-        "elapsedMs": 2747.9284590000025,
+        "firstTokenMs": 478.84258399999817,
+        "elapsedMs": 2728.1132919999945,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2945,8 +2946,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 18.24237500000163,
-        "elapsedMs": 2336.3781249999956,
+        "firstTokenMs": 17.485082999999577,
+        "elapsedMs": 2268.9527499999967,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2988,7 +2989,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2685829999973066,
+        "elapsedMs": 0.3077919999996084,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3023,8 +3024,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 152.9892919999984,
-        "elapsedMs": 524.0897499999992,
+        "firstTokenMs": 150.47437499999796,
+        "elapsedMs": 518.2048749999958,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3065,8 +3066,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.771332999996957,
-        "elapsedMs": 339.96808299999975,
+        "firstTokenMs": 14.230499999997846,
+        "elapsedMs": 325.12445899999875,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3087,11 +3088,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 3,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -3108,7 +3109,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.22420899999997346,
+        "elapsedMs": 0.2129999999961001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3123,11 +3124,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 3,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+        "answer": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -3143,8 +3144,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 294.96800000000076,
-        "elapsedMs": 676.3676669999986,
+        "firstTokenMs": 374.3188330000048,
+        "elapsedMs": 826.6136670000051,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3165,11 +3166,11 @@
         "query": "Did the DICT secretary resign?",
         "repetition": 3,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).\n\nQUESTION: Did the DICT secretary resign?",
-        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda stays on temporarily until a replacement is chosen.\n",
+        "prompt": "PUBLIC RECORD:\nA Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12). New Secretary: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).\n\nQUESTION: Did the DICT secretary resign?",
+        "rawOutput": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "stopReason": "eogToken",
         "tokenLimitReached": false,
-        "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda stays on temporarily until a replacement is chosen.\n",
+        "answer": "Yes, according to the release, the DICT Secretary Henry Aguda resigned. The release states that Aguda “stays on temporarily until a replacement is chosen.”",
         "recordIds": ["off-006"],
         "sources": [
           {
@@ -3185,8 +3186,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.36358399999881,
-        "elapsedMs": 454.32170900000347,
+        "firstTokenMs": 15.420624999998836,
+        "elapsedMs": 447.04308299999684,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3319,7 +3320,7 @@
       "Extractive controls can replace correct paraphrases. Every replacement is reported.",
       "Unpaired end-to-end comparison: lanes make separate generations, so differences are not a causal estimate of control benefit."
     ],
-    "finishedAt": "2026-12-25T02:06:08.278Z",
+    "finishedAt": "2026-12-25T02:14:49.280Z",
     "summary": {
       "record-only": {
         "denominator": 21,
@@ -3329,8 +3330,8 @@
         "providerErrors": 0,
         "modelCalls": 0,
         "tokenLimitStops": 0,
-        "p50Ms": 0.2685829999973066,
-        "p95Ms": 0.8695420000003651
+        "p50Ms": 0.2710829999996349,
+        "p95Ms": 0.3276670000050217
       },
       "retrieved-model": {
         "denominator": 21,
@@ -3340,8 +3341,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 575.9269170000007,
-        "p95Ms": 2429.5657500000016
+        "p50Ms": 600.6312499999985,
+        "p95Ms": 2578.9473749999997
       },
       "application-controls": {
         "denominator": 21,
@@ -3351,8 +3352,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 676.3676669999986,
-        "p95Ms": 2732.8330829999995
+        "p50Ms": 719.799667000003,
+        "p95Ms": 2728.1132919999945
       }
     }
   }
