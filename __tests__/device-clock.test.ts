@@ -97,4 +97,13 @@ describe('date and time questions in the orchestrator', () => {
     expect(response.audit?.kbDocIds).toEqual(['hours']);
     expect(response.text).toContain('We open at 9:15');
   });
+
+  it.each(['What time do you open?', 'store hours', 'when do you close'])(
+    'gives the store hours of the sample app for "%s"',
+    async question => {
+      const response = await processMessage(question);
+      expect(response.audit?.kbDocIds[0]).toBe('faq-056');
+      expect(response.text).toContain('10:00 AM');
+    },
+  );
 });

@@ -778,5 +778,14 @@
     "keywords": ["free WiFi", "WiFi hotspot", "public WiFi", "ACME WiFi", "free internet"],
     "tags": ["wifi", "free-services", "hotspot"],
     "metadata": {}
+  },
+  {
+    "id": "faq-056",
+    "category": "faq",
+    "title": "Store hours",
+    "content": "Most ACME stores are open from 10:00 AM to 9:00 PM each day. The BGC store opens at 11:00 AM. The Mall of Asia store is open until 10:00 PM each day, the Greenbelt store until 10:00 PM on Friday and Saturday, and the Davao store until 10:00 PM from Friday to Sunday.",
+    "keywords": ["store hours", "opening hours", "closing time", "open", "close"],
+    "tags": ["store", "hours"],
+    "metadata": {}
   }
 ]
