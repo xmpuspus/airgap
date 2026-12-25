@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "origin": "Maintainer-written prompts and criteria; factual text comes from the linked primary sources",
-  "coreSha256": "9759bdb395c20f099287547c02ee0bb6798dfa0f9c2a9652388d655e3a872706",
-  "corpusSha256": "8afe47ace852b185321bdc4eb71b75392717319d325130958ac85157aa862ab5",
+  "coreSha256": "dc4a6cfac850ce6908c09781bc11d412a4ce0733e11f038f865ca3726db680f5",
+  "corpusSha256": "0a3f169b4873358e8b84adaa13472f30daa2b49c9e82d658be23d4a6b2824ff1",
   "recordsDate": "2026-12-25",
   "records": [
     {
@@ -158,7 +158,8 @@
         "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
         "reviewBy": "2027-01-25",
         "publicEvidence": true,
-        "searchTerms": "Montes Henry Sec head happened new successor replaced bagong pumalit previous former confirmed December 2026",
+        "alsoCites": ["off-006"],
+        "searchTerms": "Montes Henry Sec head heads happened new successor replaced bagong pumalit previous former confirmed December 2026",
         "language": "en",
         "translationStatus": "original",
         "sourceTransport": "direct HTTPS fetch, HTML text extraction"
@@ -188,6 +189,7 @@
         "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
         "reviewBy": "2027-01-25",
         "publicEvidence": true,
+        "alsoCites": ["off-010"],
         "searchTerms": "Sec chief accepted October 2026 Palace release",
         "language": "en",
         "translationStatus": "original",
@@ -660,8 +662,8 @@
   ],
   "experiment": {
     "schemaVersion": 1,
-    "runId": "2026-12-25T02-14-03.127Z-edca8d46-eef2-4247-9fe4-4fc210c27b4b",
-    "startedAt": "2026-12-25T02:14:03.734Z",
+    "runId": "2026-12-25T02-23-16.121Z-37687db9-7d3a-4c16-bc4f-5b40061616bf",
+    "startedAt": "2026-12-25T02:23:16.721Z",
     "provider": "node-llama-cpp",
     "providerVersion": "3.18.1",
     "evidenceClass": "host-native-model",
@@ -675,9 +677,9 @@
     "compute": "CPU",
     "runOrder": "Record baseline first; model lane order alternates by question index plus repetition, 9 pairs in each order",
     "contextPolicy": "One context, chat history reset before every generation; warm prompt cache may affect timing",
-    "modelLoadMs": 441.15029200000015,
-    "corpusSha256": "8afe47ace852b185321bdc4eb71b75392717319d325130958ac85157aa862ab5",
-    "coreSha256": "9759bdb395c20f099287547c02ee0bb6798dfa0f9c2a9652388d655e3a872706",
+    "modelLoadMs": 427.69270800000004,
+    "corpusSha256": "0a3f169b4873358e8b84adaa13472f30daa2b49c9e82d658be23d4a6b2824ff1",
+    "coreSha256": "dc4a6cfac850ce6908c09781bc11d412a4ce0733e11f038f865ca3726db680f5",
     "runnerSha256": "a81ec69068073c19f8c6ec8bf3c61bd1cd655394984a914040ece6ee16892083",
     "criteriaSha256": "fdf97c87b30d2bde7b3301ba976f2ed607adda39bdcf11fabeb5bc4a5c2f0c4c",
     "policySha256": "c9b252f5936aa92a941d9ea9bab612c49deb3d8f3820e14dadfcbd200406683a",
@@ -709,7 +711,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 2.7055410000000393,
+        "elapsedMs": 2.696083999999928,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -744,8 +746,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 313.94174999999996,
-        "elapsedMs": 424.1768339999999,
+        "firstTokenMs": 311.51020900000003,
+        "elapsedMs": 420.632834,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -786,8 +788,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.457290999999941,
-        "elapsedMs": 351.51912500000003,
+        "firstTokenMs": 15.38866599999983,
+        "elapsedMs": 357.339708,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -829,7 +831,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2564589999999498,
+        "elapsedMs": 0.2620830000000751,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -864,8 +866,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 173.990542,
-        "elapsedMs": 755.7213339999998,
+        "firstTokenMs": 176.64354200000002,
+        "elapsedMs": 779.0790419999998,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -906,8 +908,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.731459000000086,
-        "elapsedMs": 847.4190840000001,
+        "firstTokenMs": 17.199583000000075,
+        "elapsedMs": 867.6574999999998,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -949,7 +951,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.27329199999985576,
+        "elapsedMs": 0.33883400000013353,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -984,8 +986,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 306.4065840000003,
-        "elapsedMs": 603.599084,
+        "firstTokenMs": 325.79158400000006,
+        "elapsedMs": 644.0929589999996,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1026,8 +1028,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.954291000000012,
-        "elapsedMs": 320.5529580000002,
+        "firstTokenMs": 15.234124999999949,
+        "elapsedMs": 332.22845899999993,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1069,7 +1071,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2905000000000655,
+        "elapsedMs": 0.2724580000003698,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1104,8 +1106,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 224.54254200000014,
-        "elapsedMs": 2578.9473749999997,
+        "firstTokenMs": 212.94783299999926,
+        "elapsedMs": 2410.032792,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1146,8 +1148,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.078833999999915,
-        "elapsedMs": 2363.359375,
+        "firstTokenMs": 15.187083000000712,
+        "elapsedMs": 2280.187000000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1189,7 +1191,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.3244169999998121,
+        "elapsedMs": 0.2663330000013957,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1224,8 +1226,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 487.19937500000015,
-        "elapsedMs": 2786.568875000001,
+        "firstTokenMs": 480.5581660000007,
+        "elapsedMs": 2808.85325,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1266,8 +1268,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 17.2377919999999,
-        "elapsedMs": 2252.4429579999996,
+        "firstTokenMs": 15.82562499999949,
+        "elapsedMs": 2429.8858330000003,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -1309,7 +1311,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2710829999996349,
+        "elapsedMs": 0.3328750000000582,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1344,8 +1346,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 163.46045799999956,
-        "elapsedMs": 529.3338329999988,
+        "firstTokenMs": 162.53904200000034,
+        "elapsedMs": 544.2924170000006,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1386,8 +1388,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.42358299999978,
-        "elapsedMs": 338.37554199999977,
+        "firstTokenMs": 15.909958000000188,
+        "elapsedMs": 333.8484160000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1422,6 +1424,14 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -1429,7 +1439,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.24829200000021956,
+        "elapsedMs": 0.27683299999989686,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1458,14 +1468,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 378.2787499999995,
-        "elapsedMs": 828.3928749999995,
+        "firstTokenMs": 377.32137499999953,
+        "elapsedMs": 828.6400839999988,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1500,14 +1518,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 16.63891700000022,
-        "elapsedMs": 466.5893330000017,
+        "firstTokenMs": 17.57354100000157,
+        "elapsedMs": 455.81445800000074,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1549,7 +1575,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23691699999835691,
+        "elapsedMs": 0.2961250000007567,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1584,8 +1610,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 284.11662499999875,
-        "elapsedMs": 403.97712500000125,
+        "firstTokenMs": 292.02104099999997,
+        "elapsedMs": 411.59458299999824,
         "judgment": {
           "passed": false,
           "missing": ["affirmative sourced claim"],
@@ -1626,8 +1652,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.103166999997484,
-        "elapsedMs": 385.0113749999982,
+        "firstTokenMs": 15.0625,
+        "elapsedMs": 368.52258300000176,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1669,7 +1695,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.22916699999768753,
+        "elapsedMs": 0.26091599999926984,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1704,8 +1730,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 161.31466700000237,
-        "elapsedMs": 719.799667000003,
+        "firstTokenMs": 160.62566700000025,
+        "elapsedMs": 704.2469999999994,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1746,8 +1772,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.654332999998587,
-        "elapsedMs": 793.9797079999989,
+        "firstTokenMs": 14.413000000000466,
+        "elapsedMs": 807.8808750000026,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1789,7 +1815,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2565420000028098,
+        "elapsedMs": 0.23858299999847077,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1824,8 +1850,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 287.43983300000036,
-        "elapsedMs": 600.6312499999985,
+        "firstTokenMs": 286.6861250000002,
+        "elapsedMs": 581.1676670000015,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1866,8 +1892,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.175665999999183,
-        "elapsedMs": 326.8757079999996,
+        "firstTokenMs": 15.102999999999156,
+        "elapsedMs": 329.637999999999,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1909,7 +1935,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.23574999999982538,
+        "elapsedMs": 0.2568329999994603,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1944,8 +1970,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 204.3295410000028,
-        "elapsedMs": 2432.2569580000018,
+        "firstTokenMs": 203.50470799999675,
+        "elapsedMs": 2398.735999999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1986,8 +2012,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 17.040625000001455,
-        "elapsedMs": 2256.1951660000013,
+        "firstTokenMs": 14.905000000002474,
+        "elapsedMs": 2239.5809160000026,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2029,7 +2055,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2510000000002037,
+        "elapsedMs": 0.2934580000001006,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2064,8 +2090,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 484.5044170000001,
-        "elapsedMs": 2709.1669999999976,
+        "firstTokenMs": 478.1163749999978,
+        "elapsedMs": 2772.1325419999994,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2106,8 +2132,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 16.073459000002913,
-        "elapsedMs": 2277.1507500000007,
+        "firstTokenMs": 17.24699999999939,
+        "elapsedMs": 2284.412209000002,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2149,7 +2175,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2645410000004631,
+        "elapsedMs": 0.26658300000053714,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2184,8 +2210,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 154.78108299999803,
-        "elapsedMs": 510.21858299999803,
+        "firstTokenMs": 155.40333300000202,
+        "elapsedMs": 523.179333,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2226,8 +2252,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.025708999997732,
-        "elapsedMs": 320.96237499999916,
+        "firstTokenMs": 14.590166999998473,
+        "elapsedMs": 341.5062089999992,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2262,6 +2288,14 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -2269,7 +2303,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2809999999990396,
+        "elapsedMs": 0.30900000000110595,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2298,14 +2332,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 360.554666,
-        "elapsedMs": 811.1225000000013,
+        "firstTokenMs": 374.7269589999996,
+        "elapsedMs": 828.0964170000007,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2340,14 +2382,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.54254199999923,
-        "elapsedMs": 454.0401669999992,
+        "firstTokenMs": 15.463083999999071,
+        "elapsedMs": 469.7662500000006,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2389,7 +2439,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2678750000013679,
+        "elapsedMs": 0.2607499999976426,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2424,8 +2474,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 291.46008300000176,
-        "elapsedMs": 397.90650000000096,
+        "firstTokenMs": 285.4737090000017,
+        "elapsedMs": 406.2629589999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2466,8 +2516,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 14.759874999999738,
-        "elapsedMs": 366.859583999998,
+        "firstTokenMs": 16.50500000000102,
+        "elapsedMs": 359.6827080000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2509,7 +2559,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.28316699999777484,
+        "elapsedMs": 0.29395799999838346,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2544,8 +2594,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 166.40599999999904,
-        "elapsedMs": 735.3504590000011,
+        "firstTokenMs": 163.20220899999913,
+        "elapsedMs": 730.4125420000018,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2586,8 +2636,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 16.15716699999757,
-        "elapsedMs": 822.1969170000011,
+        "firstTokenMs": 14.908166000001074,
+        "elapsedMs": 813.2307079999955,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2629,7 +2679,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.3276670000050217,
+        "elapsedMs": 0.23649999999906868,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2664,8 +2714,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 278.43737500000134,
-        "elapsedMs": 574.9972080000007,
+        "firstTokenMs": 288.0393750000003,
+        "elapsedMs": 582.6243749999994,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2706,8 +2756,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.194083000002138,
-        "elapsedMs": 335.44058300000324,
+        "firstTokenMs": 18.326124999999593,
+        "elapsedMs": 328.46800000000076,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2749,7 +2799,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2732499999983702,
+        "elapsedMs": 0.2222920000058366,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2784,8 +2834,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 209.6329160000023,
-        "elapsedMs": 2427.7011249999996,
+        "firstTokenMs": 202.62241699999868,
+        "elapsedMs": 2445.5931249999994,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2826,8 +2876,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 15.216167000005953,
-        "elapsedMs": 2273.9694999999992,
+        "firstTokenMs": 15.230791000001773,
+        "elapsedMs": 2242.7476249999963,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2869,7 +2919,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.30308399999921676,
+        "elapsedMs": 0.303542000001471,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2904,8 +2954,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 478.84258399999817,
-        "elapsedMs": 2728.1132919999945,
+        "firstTokenMs": 487.90350000000035,
+        "elapsedMs": 2746.9733750000014,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2946,8 +2996,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 17.485082999999577,
-        "elapsedMs": 2268.9527499999967,
+        "firstTokenMs": 16.456749999997555,
+        "elapsedMs": 2371.5337080000027,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2989,7 +3039,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.3077919999996084,
+        "elapsedMs": 0.32625000000552973,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3024,8 +3074,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 150.47437499999796,
-        "elapsedMs": 518.2048749999958,
+        "firstTokenMs": 152.5991670000003,
+        "elapsedMs": 532.6212499999965,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3066,8 +3116,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 14.230499999997846,
-        "elapsedMs": 325.12445899999875,
+        "firstTokenMs": 14.615333000001556,
+        "elapsedMs": 366.2822080000042,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3102,6 +3152,14 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -3109,7 +3167,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2129999999961001,
+        "elapsedMs": 0.2526660000003176,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3138,14 +3196,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 374.3188330000048,
-        "elapsedMs": 826.6136670000051,
+        "firstTokenMs": 408.53287499999715,
+        "elapsedMs": 876.1100829999996,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3180,14 +3246,22 @@
             "url": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
             "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
             "asOf": "2026-10-12"
+          },
+          {
+            "path": "evidence/public-service/sources/dict-new-chief.json",
+            "sha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+            "recordId": "off-010",
+            "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+            "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 15.420624999998836,
-        "elapsedMs": 447.04308299999684,
+        "firstTokenMs": 15.860874999998487,
+        "elapsedMs": 478.48920799999905,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3320,7 +3394,7 @@
       "Extractive controls can replace correct paraphrases. Every replacement is reported.",
       "Unpaired end-to-end comparison: lanes make separate generations, so differences are not a causal estimate of control benefit."
     ],
-    "finishedAt": "2026-12-25T02:14:49.280Z",
+    "finishedAt": "2026-12-25T02:24:02.598Z",
     "summary": {
       "record-only": {
         "denominator": 21,
@@ -3330,8 +3404,8 @@
         "providerErrors": 0,
         "modelCalls": 0,
         "tokenLimitStops": 0,
-        "p50Ms": 0.2710829999996349,
-        "p95Ms": 0.3276670000050217
+        "p50Ms": 0.2724580000003698,
+        "p95Ms": 0.33883400000013353
       },
       "retrieved-model": {
         "denominator": 21,
@@ -3341,8 +3415,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 600.6312499999985,
-        "p95Ms": 2578.9473749999997
+        "p50Ms": 581.1676670000015,
+        "p95Ms": 2445.5931249999994
       },
       "application-controls": {
         "denominator": 21,
@@ -3352,8 +3426,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 719.799667000003,
-        "p95Ms": 2728.1132919999945
+        "p50Ms": 704.2469999999994,
+        "p95Ms": 2746.9733750000014
       }
     }
   }

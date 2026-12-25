@@ -30,6 +30,8 @@ test.each([
   ['healthcare', 'prescription not ready', 'ts-003'],
   ['airline', 'miles not credited', 'ts-005'],
   ['insurance', 'ID card not showing', 'trouble-id-card-not-showing'],
+  ['healthcare', 'is my plan not covered', 'ts-004'],
+  ['healthcare', 'are dental plans not covered', 'ts-004'],
   ['banking', 'credit card with no fee', 'product-credit-card-standard'],
 ])('in %s, "%s" finds %s first', (template, query, id) => {
   load(template);

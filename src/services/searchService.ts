@@ -29,7 +29,8 @@ const SYMPTOM_PHRASE =
  */
 function namesProblem(phrase: string, before: string): boolean {
   if (SYMPTOM_PHRASE.test(phrase)) return true;
-  if (!/^not?\s/i.test(phrase) || /\bplans?\s+$/i.test(before)) return false;
+  if (!/^not?\s/i.test(phrase)) return false;
+  if (/^no\s/i.test(phrase) && /\bplans\s+$/i.test(before)) return false;
   const words = ` ${normalizeKeyword(phrase)} `;
   return [...recordNames().keys()].some(name => ` ${name} `.includes(words));
 }
