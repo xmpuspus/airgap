@@ -51,6 +51,7 @@ test.each([
   ['Are you open on holidays?', 'faq-056'],
   ['are you closed today', 'faq-056'],
   ['do you close on holidays', 'faq-056'],
+  ['Open a new line today', 'faq-003'],
 ])('the store hours do not answer for customer support: "%s"', (question, id) => {
   load('telco');
   expect(searchKB(question)[0]?.id).toBe(id);

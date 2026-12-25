@@ -93,7 +93,7 @@ const STOP = new Set(
 );
 function terms(text: string): string[] {
   // "SEC" is the Securities and Exchange Commission. "DICT sec" and "DICT SEC" are a Secretary.
-  const spelled = text.replace(/([A-Z]{2} )?\bSEC\b/g, (all, agency) => (agency ? all : 'SECP'));
+  const spelled = text.replace(/(DICT )?\bSEC\b/g, (all, dict) => (dict ? all : 'SECP'));
   return normalize(spelled)
     .split(' ')
     .filter(t => t && !STOP.has(t));

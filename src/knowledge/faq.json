@@ -794,8 +794,8 @@
       "store hours",
       "opening hours",
       "closing time",
-      "are you open today",
-      "are you closed today",
+      "are you open",
+      "are you closed",
       "do you close on holidays"
     ],
     "tags": ["store", "hours"],

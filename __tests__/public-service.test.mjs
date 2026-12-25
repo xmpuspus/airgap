@@ -124,6 +124,8 @@ test('each question about who has the DICT post gets the current Secretary', () 
     'WHO IS THE DICT SEC?',
     'Who is Robert Joseph Montes de Claro?',
     'Who was the previous DICT secretary?',
+    'What happened to Aguda?',
+    'Who is the head of DICT?',
   ]) {
     const answer = answerPublicService(query, records);
     assert.deepEqual(answer.recordIds, ['off-010'], query);
@@ -199,7 +201,11 @@ test('unknown details and empty input cannot borrow the closest record', () => {
     // SEC in capitals is the Securities and Exchange Commission, not a Secretary.
     'Who is the head of SEC?',
     'Who is the new SEC chief?',
+    'Sino ang head ng sec?',
+    'WHO IS THE NEW SECRETARY OF THE SEC?',
     'SEC',
+    'Who is the head?',
+    'What happened?',
     'Who was the DICT secretary before Aguda?',
     'Sino ang DICT secretary bago si Aguda?',
     'What happened before?',
