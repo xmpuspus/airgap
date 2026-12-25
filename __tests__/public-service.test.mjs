@@ -101,6 +101,11 @@ test('a second sequential run has the same answers and paths', () => {
   assert.deepEqual(run(), run());
 });
 
+// Both DICT records state a fact from the other source, so both show the two links.
+const dictLinks = ['off-006', 'off-010'].map(
+  id => records.find(record => record.id === id).metadata.source,
+);
+
 test('each question about who has the DICT post gets the current Secretary', () => {
   for (const query of [
     'Who is the secretary of DICT now?',
@@ -116,15 +121,15 @@ test('each question about who has the DICT post gets the current Secretary', () 
     'Who is Henry Aguda?',
     'Who replaced Aguda?',
     'Sino ang pumalit kay Aguda?',
-    'What happened to Aguda?',
+    'WHO IS THE DICT SEC?',
     'Who is Robert Joseph Montes de Claro?',
-    'Who was the DICT secretary before de Claro?',
-    'Who is the head of DICT?',
+    'Who was the previous DICT secretary?',
   ]) {
     const answer = answerPublicService(query, records);
     assert.deepEqual(answer.recordIds, ['off-010'], query);
     assert.match(answer.answer, /Robert Joseph Montes de Claro/);
     assert.match(answer.answer, /Henry Aguda/);
+    for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
   }
 });
 
@@ -132,13 +137,18 @@ test('each question about the DICT resignation gets the resignation, and says th
   for (const query of [
     'Did the DICT chief resign?',
     'Did Henry Aguda resign?',
+    'Who resigned as DICT secretary?',
     'Did the secretary of DICT resign?',
     'Nagbitiw ba si Aguda?',
     'DICT secretary resignation',
   ]) {
     const answer = answerPublicService(query, records);
     assert.deepEqual(answer.recordIds, ['off-006'], query);
-    assert.match(answer.answer, /confirmed a new Secretary on 2026-12-15/);
+    assert.match(
+      answer.answer,
+      /confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15/,
+    );
+    for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
   }
 });
 
@@ -186,6 +196,17 @@ test('unknown details and empty input cannot borrow the closest record', () => {
     'What date can I get my passport?',
     'Who is the president in 2010?',
     "Who is the president's wife?",
+    // SEC in capitals is the Securities and Exchange Commission, not a Secretary.
+    'Who is the head of SEC?',
+    'Who is the new SEC chief?',
+    'SEC',
+    'Who was the DICT secretary before Aguda?',
+    'Sino ang DICT secretary bago si Aguda?',
+    'What happened before?',
+    // These words help to order the records, but they do not say a subject.
+    'What is new?',
+    'Who is the previous?',
+    'December 2026',
   ]) {
     const answer = answerPublicService(query, records);
     assert.equal(answer.answerPath, 'refusal', query);

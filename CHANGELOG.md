@@ -117,7 +117,7 @@ minor releases.
 - The replies of four templates show the website of the company. Before, they showed `{{website}}`.
 - `npm run setup` uses the template that you pick. Before, it took the menu for your answer. It asks again
   after a wrong number, and it stops if the input ends.
-- Search by words puts a record first if your question is one of its keywords.
+- In search by words, a record moves up if your question is one of its keywords.
 - The government template has the DICT Secretary and the Vice President as of 2026-12-25. Its NBI and
   holiday records point to pages that still exist.
 - If the search model returns unusable numbers for a question, the app searches by words.

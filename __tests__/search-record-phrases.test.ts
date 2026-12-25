@@ -23,6 +23,7 @@ afterEach(() => revertToCompiledKnowledge());
 test.each([
   ['water-utility', 'No water at any faucet', 'ts-001'],
   ['water-utility', 'there is no water in my house', 'ts-001'],
+  ['water-utility', 'no water pressure', 'faq-004'],
   ['electric-utility', 'no power', 'ts-001'],
   ['electric-utility', 'we have no electricity', 'ts-001'],
   ['healthcare', 'I have no insurance', 'faq-014'],
@@ -46,6 +47,10 @@ test.each([
   ['What time do you open?', 'faq-056'],
   ['are you open on Sunday', 'faq-056'],
   ['when do you close', 'faq-056'],
+  ['are you open today', 'faq-056'],
+  ['Are you open on holidays?', 'faq-056'],
+  ['are you closed today', 'faq-056'],
+  ['do you close on holidays', 'faq-056'],
 ])('the store hours do not answer for customer support: "%s"', (question, id) => {
   load('telco');
   expect(searchKB(question)[0]?.id).toBe(id);
@@ -54,6 +59,8 @@ test.each([
 test.each([
   ['no appointment needed', 'svc-002'],
   ['I have no appointment', 'faq-008'],
+  ['I got no appointment confirmation', 'ts-002'],
+  ['no appointment reminder received', 'ts-002'],
 ])('a record with the keyword comes first for "%s"', (question, id) => {
   // Most templates weigh a title more than a keyword. The sample app does not.
   const search = config.knowledge.search!;

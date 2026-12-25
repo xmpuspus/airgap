@@ -506,7 +506,7 @@
       "bill explained",
       "excess charges",
       "overage",
-      "dispute a charge"
+      "open a dispute"
     ],
     "tags": ["billing", "postpaid", "charges"],
     "metadata": {}
@@ -790,7 +790,14 @@
     "category": "faq",
     "title": "Store hours",
     "content": "Most ACME stores are open from 10:00 AM to 9:00 PM each day. The BGC store opens at 11:00 AM. The Mall of Asia store is open until 10:00 PM each day, the Greenbelt store until 10:00 PM on Friday and Saturday, and the Davao store until 10:00 PM from Friday to Sunday.",
-    "keywords": ["store hours", "opening hours", "closing time", "when do you close"],
+    "keywords": [
+      "store hours",
+      "opening hours",
+      "closing time",
+      "are you open today",
+      "are you closed today",
+      "do you close on holidays"
+    ],
     "tags": ["store", "hours"],
     "metadata": {}
   }

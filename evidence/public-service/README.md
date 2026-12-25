@@ -33,8 +33,8 @@ not original response bytes. No government backend or citizen transaction was si
 | `off-006` and `off-009` | None, because the PCO site asks for a human check                                                                          | Dated releases of the past. The same facts      |
 
 All nine records have the new review deadline, 2027-01-25. In these records, the `asOf` date is the day of the
-saved source text, so `off-006` and `off-009` still show October. `off-006` also gives the date on which the
-Commission on Appointments confirmed the new Secretary. That date comes from the source of `off-010`.
+saved source text, so six of them still show October. The two DICT records `off-006` and `off-010` each
+state one fact from the source of the other one, and show both links.
 
 This review replaced the text in `sources/nbi.json` and `sources/holidays.json`. The five older reports,
 `experiment-*.json`, cite the text from October. To read it, use

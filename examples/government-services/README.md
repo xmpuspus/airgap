@@ -45,7 +45,8 @@ reports.
 
 The other seven templates use fictional data. This template copies public facts from official
 Philippine pages: the Presidential Communications Office, the Philippine News Agency, the
-DFA passport FAQ, the NBI, the SSS, the BIR, PSAHelpline, and a DILG regional page. The current
+Official Gazette, the DFA passport FAQ, the NBI, the SSS, the BIR, PSAHelpline, and a DILG
+regional page. The current
 nine-record pack has exact saved source paths and hashes. Other historical template records
 are stored for compatibility and are excluded from these public answers.
 

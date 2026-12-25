@@ -74,14 +74,14 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
 const COUNTRY_LIFT = 1.25;
 
 /**
- * Finds records by the words of a query. A record comes first if the query, or a problem in
- * it such as "no water", is its title or one of its keywords.
+ * Finds records by the words of a query. A record comes first if the query is its title or one
+ * of its keywords, also without small words: "I have no appointment" is "no appointment".
  */
 function searchWords(query: string) {
-  const problems = NEGATION_PATTERNS.flatMap(pattern => query.match(pattern) ?? []);
-  const named = new Set(
-    [query, ...problems].flatMap(name => recordNames().get(normalizeKeyword(name)) ?? []),
-  );
+  const names = recordNames();
+  const whole = normalizeKeyword(query);
+  const short = whole.split(' ').filter(word => !isSmallWord(word));
+  const named = new Set([...(names.get(whole) ?? []), ...(names.get(short.join(' ')) ?? [])]);
   const first = ({id}: {id: string}) => Number(named.has(id));
   return [...rankWords(query)].sort((a, b) => first(b) - first(a));
 }

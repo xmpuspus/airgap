@@ -87,12 +87,14 @@ export function normalize(text: string): string {
 }
 
 const STOP = new Set(
-  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag na pa'.split(
+  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag na pa as'.split(
     ' ',
   ),
 );
 function terms(text: string): string[] {
-  return normalize(text)
+  // "SEC" is the Securities and Exchange Commission. "DICT sec" and "DICT SEC" are a Secretary.
+  const spelled = text.replace(/([A-Z]{2} )?\bSEC\b/g, (all, agency) => (agency ? all : 'SECP'));
+  return normalize(spelled)
     .split(' ')
     .filter(t => t && !STOP.has(t));
 }
@@ -179,11 +181,8 @@ export function rankPublicRecords(query: string, records: PublicRecord[]): Publi
   const subjects = tokens.filter(token => !properties.has(token));
   return records
     .map(record => {
-      const vocabulary = new Set(
-        terms(
-          [record.title, ...record.keywords, String(record.metadata?.searchTerms ?? '')].join(' '),
-        ),
-      );
+      const names = new Set(terms([record.title, ...record.keywords].join(' ')));
+      const vocabulary = new Set([...names, ...terms(String(record.metadata?.searchTerms ?? ''))]);
       const hits = tokens.filter(t => vocabulary.has(t)).length;
       const phrase = record.keywords.reduce((best, keyword) => {
         const k = normalize(keyword);
@@ -192,7 +191,8 @@ export function rankPublicRecords(query: string, records: PublicRecord[]): Publi
       const coverage = hits / Math.max(tokens.length, 1);
       const subjectSupported =
         subjects.length > 0
-          ? subjects.every(token => vocabulary.has(token))
+          ? subjects.every(token => vocabulary.has(token)) &&
+            subjects.some(token => names.has(token))
           : wanted === 'holidays' && record.category === 'holidays';
       const propertySupported = !wanted || wanted === record.category;
       const score =
