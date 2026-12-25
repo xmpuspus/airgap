@@ -259,7 +259,8 @@ Their screenshots still need a separate visual inspection.
 Fetch an authoritative public page. Save its text with its retrieval time and
 transport description. Hash the saved bytes. Review the claim and choose a
 review deadline. Add a narrow record with source path, exact excerpt, SHA-256,
-and publisher URL.
+and publisher URL. If a record also states a fact from the source of another record,
+put the `id` of that record in `alsoCites`. The answer then shows both sources.
 
 Only records marked `publicEvidence` enter this pack. Existing unrelated template
 records stay stored but do not support these answers.

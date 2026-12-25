@@ -23,10 +23,13 @@ const NEGATION_PATTERNS = [
 const SYMPTOM_PHRASE =
   /^(?:no\s+(?:signal|internet|service|connection)|not\s+(?:working|loading|connecting))$/i;
 
-/** "No water" is a problem and not an exclusion when a record has these words for itself. */
-function namesProblem(phrase: string): boolean {
+/**
+ * "No water" is a problem and not an exclusion when a record has these words for itself.
+ * In "plans no wifi", the text before the phrase shows that the person asks for plans.
+ */
+function namesProblem(phrase: string, before: string): boolean {
   if (SYMPTOM_PHRASE.test(phrase)) return true;
-  if (!/^not?\s/i.test(phrase)) return false;
+  if (!/^not?\s/i.test(phrase) || /\bplans?\s+$/i.test(before)) return false;
   const words = ` ${normalizeKeyword(phrase)} `;
   return [...recordNames().keys()].some(name => ` ${name} `.includes(words));
 }
@@ -39,7 +42,7 @@ export function extractNegatedTerms(query: string): string[] {
   const negated: string[] = [];
   for (const pattern of NEGATION_PATTERNS) {
     for (const match of query.matchAll(pattern)) {
-      if (match[1] && !namesProblem(match[0])) {
+      if (match[1] && !namesProblem(match[0], query.slice(0, match.index))) {
         negated.push(match[1].toLowerCase());
       }
     }
@@ -50,7 +53,9 @@ export function extractNegatedTerms(query: string): string[] {
 function stripNegations(query: string): string {
   let stripped = query;
   for (const pattern of NEGATION_PATTERNS) {
-    stripped = stripped.replace(pattern, match => (namesProblem(match) ? match : ''));
+    stripped = stripped.replace(pattern, (match, _word, at: number, text: string) =>
+      namesProblem(match, text.slice(0, at)) ? match : '',
+    );
   }
   return stripped.replace(/\s+/g, ' ').trim();
 }

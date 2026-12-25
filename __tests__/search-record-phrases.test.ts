@@ -96,9 +96,14 @@ test('an exclusion in the same question does not remove the problem', () => {
   expect(found.some(doc => doc.keywords.includes('autopay'))).toBe(false);
 });
 
-test('words that no record has as a problem still leave records out', () => {
-  load('water-utility');
-  expect(searchKB('bill not autopay').every(doc => !doc.keywords.includes('autopay'))).toBe(true);
-  load('telco');
-  expect(searchKB('plans not postpaid').every(doc => !/postpaid/i.test(doc.title))).toBe(true);
+test.each([
+  ['water-utility', 'bill not autopay', /autopay/i],
+  ['telco', 'plans not postpaid', /postpaid/i],
+  // A record has the problem "no WiFi", but this person asks for plans.
+  ['telco', 'plans no wifi', /wifi|fiber/i],
+])('in %s, "%s" leaves these records out', (template, question, unwanted) => {
+  load(template);
+  const found = searchKB(question).map(({title, keywords}) => [title, ...keywords].join(' '));
+  expect(found.length).toBeGreaterThan(0);
+  expect(found.filter(names => unwanted.test(names))).toEqual([]);
 });

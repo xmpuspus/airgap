@@ -92,8 +92,8 @@ const STOP = new Set(
   ),
 );
 function terms(text: string): string[] {
-  // "SEC" is the Securities and Exchange Commission. "DICT sec" and "DICT SEC" are a Secretary.
-  const spelled = text.replace(/(DICT )?\bSEC\b/g, (all, dict) => (dict ? all : 'SECP'));
+  // "SEC" is the Securities and Exchange Commission. Beside "DICT" it is a Secretary.
+  const spelled = /\bdict\b/i.test(text) ? text : text.replace(/\bSEC\b/g, 'SECP');
   return normalize(spelled)
     .split(' ')
     .filter(t => t && !STOP.has(t));
@@ -274,6 +274,12 @@ export function answerPublicService(
   recordsDate: Date = new Date(),
 ): PublicAnswer {
   records = records.filter(isPublicRecord);
+  // A record can state a fact from the source of another record. Its answer shows both sources.
+  const withCited = (selected: PublicRecord[]) =>
+    selected.flatMap(record => {
+      const ids = record.metadata?.alsoCites;
+      return [record, ...(Array.isArray(ids) ? records.filter(({id}) => ids.includes(id)) : [])];
+    });
   const text = query.trim();
   const previous = session.previous;
   const result = (
@@ -290,7 +296,7 @@ export function answerPublicService(
       reason,
       modelCalled: false,
       recordIds: selected.map(r => r.id),
-      sources: selected.flatMap(provenance),
+      sources: withCited(selected).flatMap(provenance),
       effectiveQuery,
     };
     session.previous = row;
@@ -414,7 +420,8 @@ export function answerPublicService(
   const correctionUrls = (text.match(/https:\/\/[^\s<>]+/g) ?? []).map(url =>
     url.replace(/[),.!?]+$/, ''),
   );
-  if (correction && !selected.some(r => correctionUrls.includes(String(r.metadata?.source)))) {
+  const loaded = withCited(selected).map(r => String(r.metadata?.source));
+  if (correction && !loaded.some(source => correctionUrls.includes(source))) {
     return result(
       'That link is not among the loaded authoritative sources. Review and load it before I can use it as a correction.',
       'clarification',

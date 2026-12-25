@@ -101,10 +101,26 @@ test('a second sequential run has the same answers and paths', () => {
   assert.deepEqual(run(), run());
 });
 
-// Both DICT records state a fact from the other source, so both show the two links.
+// Both DICT records state a fact from the other source, so both answers show the two sources.
 const dictLinks = ['off-006', 'off-010'].map(
   id => records.find(record => record.id === id).metadata.source,
 );
+const showsBothSources = answer => {
+  for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
+  assert.deepEqual(answer.sources.map(({recordId}) => recordId).sort(), ['off-006', 'off-010']);
+};
+
+test('a link from either source of a DICT answer counts as a loaded source', () => {
+  for (const query of ['Who is the DICT secretary?', 'Did the DICT secretary resign?']) {
+    for (const link of dictLinks) {
+      const session = {};
+      const first = answerPublicService(query, records, session);
+      const second = answerPublicService(`According to ${link}`, records, session);
+      assert.equal(second.reason, 'sourced_correction', `${query} ${link}`);
+      assert.deepEqual(second.recordIds, first.recordIds);
+    }
+  }
+});
 
 test('each question about who has the DICT post gets the current Secretary', () => {
   for (const query of [
@@ -122,6 +138,9 @@ test('each question about who has the DICT post gets the current Secretary', () 
     'Who replaced Aguda?',
     'Sino ang pumalit kay Aguda?',
     'WHO IS THE DICT SEC?',
+    'Who is the SEC of DICT?',
+    'IS SEC AGUDA STILL IN DICT?',
+    'Who heads the DICT?',
     'Who is Robert Joseph Montes de Claro?',
     'Who was the previous DICT secretary?',
     'What happened to Aguda?',
@@ -131,7 +150,7 @@ test('each question about who has the DICT post gets the current Secretary', () 
     assert.deepEqual(answer.recordIds, ['off-010'], query);
     assert.match(answer.answer, /Robert Joseph Montes de Claro/);
     assert.match(answer.answer, /Henry Aguda/);
-    for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
+    showsBothSources(answer);
   }
 });
 
@@ -150,7 +169,7 @@ test('each question about the DICT resignation gets the resignation, and says th
       answer.answer,
       /confirmed the new Secretary, Robert Joseph Montes de Claro, on 2026-12-15/,
     );
-    for (const link of dictLinks) assert.ok(answer.answer.includes(link), link);
+    showsBothSources(answer);
   }
 });
 
@@ -379,7 +398,7 @@ test('motive and allegation questions get the dated record and no narrative', ()
   assert.equal(motive.answerPath, 'refusal');
   assert.equal(motive.reason, 'no_commentary');
   assert.deepEqual(motive.recordIds, ['off-006']);
-  assert.equal(motive.sources.length, 1);
+  showsBothSources(motive);
   assert.match(motive.answer, /^I don't explain reasons/);
   assert.match(motive.answer, /accepted the resignation/);
   assert.doesNotMatch(motive.answer, /Discord|Ombudsman/);
