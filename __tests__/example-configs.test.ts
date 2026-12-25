@@ -3,6 +3,7 @@
 
 import {existsSync, readFileSync, readdirSync} from 'fs';
 import path from 'path';
+import {interpolate} from '../src/config/loader';
 import {validateConfig} from '../src/config/validate';
 
 const EXAMPLES = path.join(__dirname, '..', 'examples');
@@ -24,6 +25,17 @@ describe.each(templates)('examples/%s', template => {
     expect(cfg.brand.botName).toBeTruthy();
     expect(cfg.brand.hotline).toBeTruthy();
     expect(cfg.quickReplies.length).toBeGreaterThan(0);
+  });
+
+  test('fills each placeholder in the texts that a customer reads', () => {
+    const groups = [cfg.prompts, cfg.safety?.refusalTemplates, cfg.onboarding];
+    const texts = groups
+      .flatMap(group => Object.values(group ?? {}))
+      .filter((text): text is string => typeof text === 'string');
+    expect(texts.length).toBeGreaterThan(3);
+    // The queue fills in the name of the action itself.
+    const shown = texts.map(text => interpolate(text, cfg).replaceAll('{{actionLabel}}', 'x'));
+    expect(shown.filter(text => text.includes('{{'))).toEqual([]);
   });
 
   test('starts in demo mode with the demo provider enabled', () => {

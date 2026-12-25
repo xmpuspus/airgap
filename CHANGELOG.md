@@ -112,8 +112,9 @@ minor releases.
   record about an "item". The right record is now first for 115 of 150 test questions, up from 108.
 - "What time do you open?" now searches the records. Before, it got the clock of the phone. The telecom
   template has a new record with the store hours.
-- "No water at any faucet" finds the record with that title. Before, the search left out each record
-  about water. The same is true for words such as "no power" and "miles not credited".
+- "Miles not credited" and "I have no insurance" find the records about these problems. Before, the
+  search read "not credited" as a wish to leave out such records.
+- The replies of four templates show the website of the company. Before, they showed `{{website}}`.
 - `npm run setup` uses the template that you pick. Before, it took the menu for your answer.
 - The government template has the DICT Secretary and the Vice President as of 2026-12-25. Its NBI and
   holiday records point to pages that still exist.

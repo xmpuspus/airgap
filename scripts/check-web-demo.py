@@ -124,6 +124,18 @@ def check_size(browser, base, width, height, shots):
         first.click()
         expect(page.locator(".message.bot")).to_have_count(before + 1)
         assert page.locator(".message.bot").last.inner_text().strip(), name
+        # A question about another topic shows the reply with the contact details.
+        expect(ask(page, "zzxq vvkw")).not_to_contain_text("{{")
+        if name == "government-services":
+            # The note counts only the records that can give an answer.
+            records = [
+                record
+                for file in (ROOT / "examples" / name / "knowledge").glob("*.json")
+                for record in json.loads(file.read_text())
+            ]
+            usable = sum(bool(record["metadata"].get("publicEvidence")) for record in records)
+            assert usable < len(records)
+            expect(page.locator("#chat-note")).to_contain_text(f"come from {usable} documents")
 
     offline_noise = [e for e in errors if "ERR_INTERNET_DISCONNECTED" not in e]
     assert not offline_noise, offline_noise

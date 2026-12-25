@@ -372,6 +372,7 @@ export function interpolate(template: string, config: AirgapConfig): string {
     currency: config.locale?.currency ?? 'PHP',
     featureList,
     tagline: config.brand.tagline ?? '',
+    website: config.brand.website ?? '',
     modelSizeMB: String(sizeMB),
     modelSize,
   };

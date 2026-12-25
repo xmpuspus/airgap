@@ -4,6 +4,7 @@
 
 import {brand, config, interpolate, prompts, quickReplies} from '../../src/config/loader';
 import {getAllDocuments, getDocumentById, replaceKnowledgeFromBundle} from '../../src/knowledge';
+import {isGovernmentDomain} from '../../src/services/actionQueueTypes';
 import {connectivityService} from '../../src/services/connectivityService';
 import {offlineQueue} from '../../src/services/offlineQueue';
 import {
@@ -87,7 +88,10 @@ const api = {
   brand,
   theme: config.theme,
   recordsDate: config.knowledge.demoRecordsDate,
-  recordCount: () => getAllDocuments().length,
+  // The government sample answers only from records with saved evidence.
+  recordCount: () =>
+    getAllDocuments().filter(({metadata}) => !isGovernmentDomain() || metadata?.publicEvidence)
+      .length,
   welcome: interpolate(prompts.welcome, config),
   quickReplies,
 };
