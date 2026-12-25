@@ -36,6 +36,8 @@ describe.each(templates)('examples/%s', template => {
     // The queue fills in the name of the action itself.
     const shown = texts.map(text => interpolate(text, cfg).replaceAll('{{actionLabel}}', 'x'));
     expect(shown.filter(text => text.includes('{{'))).toEqual([]);
+    const website = texts.findIndex(text => text.includes('{{website}}'));
+    if (website >= 0) expect(shown[website]).toContain(cfg.brand.website);
   });
 
   test('starts in demo mode with the demo provider enabled', () => {

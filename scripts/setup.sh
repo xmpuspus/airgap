@@ -54,7 +54,8 @@ prompt() {
 prompt_required() {
   local label="$1" var
   while true; do
-    read -r -p "  $label: " var
+    # A last answer without a line end still counts. An input that ends stops the setup.
+    read -r -p "  $label: " var || [[ -n "$var" ]] || exit 1
     if [[ -n "${var// }" ]]; then
       echo "$var"
       return
@@ -73,12 +74,16 @@ pick_template() {
     done
     echo ""
   } >&2
-  read -r -p "  Choose [1-${#TEMPLATES[@]}]: " choice
-  if [[ "$choice" =~ ^[1-9][0-9]*$ ]] && ((choice >= 1 && choice <= ${#TEMPLATES[@]})); then
-    echo "${TEMPLATES[$((choice - 1))]}"
-  else
-    echo "telco"
-  fi
+  local choice
+  while true; do
+    read -r -p "  Choose [1]: " choice || [[ -n "$choice" ]] || exit 1
+    choice="${choice:-1}"
+    if [[ "$choice" =~ ^[1-9][0-9]?$ ]] && ((choice <= ${#TEMPLATES[@]})); then
+      echo "${TEMPLATES[$((choice - 1))]}"
+      return
+    fi
+    echo "  Enter a number from 1 to ${#TEMPLATES[@]}." >&2
+  done
 }
 
 echo ""

@@ -125,7 +125,11 @@ def check_size(browser, base, width, height, shots):
         expect(page.locator(".message.bot")).to_have_count(before + 1)
         assert page.locator(".message.bot").last.inner_text().strip(), name
         # A question about another topic shows the reply with the contact details.
-        expect(ask(page, "zzxq vvkw")).not_to_contain_text("{{")
+        reply = ask(page, "zzxq vvkw")
+        expect(reply).not_to_contain_text("{{")
+        config = json.loads((ROOT / "examples" / name / "airgap.config.json").read_text())
+        if "{{website}}" in config["prompts"].get("fallback", ""):
+            expect(reply).to_contain_text(config["brand"]["website"])
         if name == "government-services":
             # The note counts only the records that can give an answer.
             records = [

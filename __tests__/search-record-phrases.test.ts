@@ -2,6 +2,7 @@
 // leave out the records about water.
 import {readFileSync, readdirSync} from 'fs';
 import {join} from 'path';
+import {config} from '../src/config/loader';
 import {replaceKnowledgeFromBundle, revertToCompiledKnowledge} from '../src/knowledge';
 import {searchKB} from '../src/services/searchService';
 
@@ -32,6 +33,59 @@ test.each([
 ])('in %s, "%s" finds %s first', (template, query, id) => {
   load(template);
   expect(searchKB(query)[0]?.id).toBe(id);
+});
+
+test.each([
+  ['Is your hotline open 24 hours?', 'faq-006'],
+  ['what are your support hours', 'faq-006'],
+  ['How do I open a ticket?', 'faq-006'],
+  ['is my ticket still open', 'faq-006'],
+  ['close my ticket', 'faq-006'],
+  ['open a complaint', 'faq-006'],
+  ['I want to open a dispute', 'faq-036'],
+  ['What time do you open?', 'faq-056'],
+  ['are you open on Sunday', 'faq-056'],
+  ['when do you close', 'faq-056'],
+])('the store hours do not answer for customer support: "%s"', (question, id) => {
+  load('telco');
+  expect(searchKB(question)[0]?.id).toBe(id);
+});
+
+test.each([
+  ['no appointment needed', 'svc-002'],
+  ['I have no appointment', 'faq-008'],
+])('a record with the keyword comes first for "%s"', (question, id) => {
+  // Most templates weigh a title more than a keyword. The sample app does not.
+  const search = config.knowledge.search!;
+  const {boostTitle, boostKeywords} = search;
+  Object.assign(search, {boostTitle: 3, boostKeywords: 2});
+  try {
+    load('healthcare');
+    expect(searchKB(question)[0]?.id).toBe(id);
+  } finally {
+    Object.assign(search, {boostTitle, boostKeywords});
+  }
+});
+
+test('"exclude" leaves records out, also when a title has the same words', () => {
+  const record = (id: string, title: string) => {
+    return {id, title, content: `${title}.`, category: 'faq', keywords: [], tags: [], metadata: {}};
+  };
+  const records = [
+    record('prepaid', 'Prepaid mobile plans'),
+    record('postpaid', 'Postpaid mobile plans'),
+    record('help', 'How to exclude postpaid plans from a comparison'),
+  ];
+  replaceKnowledgeFromBundle(JSON.stringify({files: {'all.json': JSON.stringify(records)}}));
+  const found = searchKB('Show me mobile plans, exclude postpaid').map(({id}) => id);
+  expect(found).toEqual(['prepaid']);
+});
+
+test('an exclusion in the same question does not remove the problem', () => {
+  load('water-utility');
+  const found = searchKB('no water, not autopay');
+  expect(found[0]?.id).toBe('ts-001');
+  expect(found.some(doc => doc.keywords.includes('autopay'))).toBe(false);
 });
 
 test('words that no record has as a problem still leave records out', () => {

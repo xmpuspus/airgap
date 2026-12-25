@@ -127,46 +127,14 @@
     }
   },
   {
-    "id": "off-006",
-    "category": "officials",
-    "title": "Resignation of DICT Secretary Henry Aguda",
-    "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
-    "keywords": [
-      "Aguda",
-      "Henry Aguda",
-      "Secretary Aguda",
-      "Sec Aguda",
-      "DICT secretary resignation",
-      "Aguda resignation",
-      "resign",
-      "resigned",
-      "resignation",
-      "nagbitiw",
-      "nag-resign"
-    ],
-    "tags": ["officials", "executive", "dict"],
-    "metadata": {
-      "source": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
-      "publisher": "Presidential Communications Office",
-      "asOf": "2026-10-12",
-      "sourcePath": "evidence/public-service/sources/dict-cabinet-change.json",
-      "sourceSha256": "f7f89daeef57f37e2090bc49a37eebd26273018aceb37b6ece4b5dc8c27ab88b",
-      "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
-      "reviewBy": "2027-01-25",
-      "publicEvidence": true,
-      "searchTerms": "DICT secretary resignation accepted October 2026 Palace release",
-      "language": "en",
-      "translationStatus": "original",
-      "sourceTransport": "direct HTTPS fetch, HTML text extraction"
-    }
-  },
-  {
     "id": "off-010",
     "category": "officials",
     "title": "Secretary of the Department of Information and Communications Technology",
-    "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
+    "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). A Palace release dated 2026-10-11 says the President accepted the resignation of the earlier Secretary, Henry Aguda. Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
     "keywords": [
       "DICT secretary",
+      "secretary of DICT",
+      "secretary ng DICT",
       "kalihim ng DICT",
       "sino ang DICT secretary",
       "who is the DICT secretary",
@@ -187,7 +155,37 @@
       "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
       "reviewBy": "2027-01-25",
       "publicEvidence": true,
-      "searchTerms": "new successor replaced Aguda confirmed December 2026",
+      "searchTerms": "Henry Aguda Sec new successor replaced bago bagong pumalit confirmed December 2026",
+      "language": "en",
+      "translationStatus": "original",
+      "sourceTransport": "direct HTTPS fetch, HTML text extraction"
+    }
+  },
+  {
+    "id": "off-006",
+    "category": "officials",
+    "title": "Resignation of DICT Secretary Henry Aguda",
+    "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. After that release, the Commission on Appointments confirmed a new Secretary on 2026-12-15. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
+    "keywords": [
+      "DICT secretary resignation",
+      "Aguda resignation",
+      "resign",
+      "resigned",
+      "resignation",
+      "nagbitiw",
+      "nag-resign"
+    ],
+    "tags": ["officials", "executive", "dict"],
+    "metadata": {
+      "source": "https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/",
+      "publisher": "Presidential Communications Office",
+      "asOf": "2026-10-12",
+      "sourcePath": "evidence/public-service/sources/dict-cabinet-change.json",
+      "sourceSha256": "f7f89daeef57f37e2090bc49a37eebd26273018aceb37b6ece4b5dc8c27ab88b",
+      "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
+      "reviewBy": "2027-01-25",
+      "publicEvidence": true,
+      "searchTerms": "Sec chief accepted October 2026 Palace release",
       "language": "en",
       "translationStatus": "original",
       "sourceTransport": "direct HTTPS fetch, HTML text extraction"

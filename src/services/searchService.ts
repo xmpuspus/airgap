@@ -26,10 +26,9 @@ const SYMPTOM_PHRASE =
 /** "No water" is a problem and not an exclusion when a record has these words for itself. */
 function namesProblem(phrase: string): boolean {
   if (SYMPTOM_PHRASE.test(phrase)) return true;
+  if (!/^not?\s/i.test(phrase)) return false;
   const words = ` ${normalizeKeyword(phrase)} `;
-  return getAllDocuments().some(({title, keywords}) =>
-    [title, ...keywords].some(text => ` ${normalizeKeyword(text)} `.includes(words)),
-  );
+  return [...recordNames().keys()].some(name => ` ${name} `.includes(words));
 }
 
 /**
@@ -74,8 +73,21 @@ function applyNegationFilter(results: KBDocument[], negatedTerms: string[]): KBD
 // come first for "what can you offer us?".
 const COUNTRY_LIFT = 1.25;
 
-/** Finds records by the words of a query. A query that is a record's keyword keeps its small words. */
+/**
+ * Finds records by the words of a query. A record comes first if the query, or a problem in
+ * it such as "no water", is its title or one of its keywords.
+ */
 function searchWords(query: string) {
+  const problems = NEGATION_PATTERNS.flatMap(pattern => query.match(pattern) ?? []);
+  const named = new Set(
+    [query, ...problems].flatMap(name => recordNames().get(normalizeKeyword(name)) ?? []),
+  );
+  const first = ({id}: {id: string}) => Number(named.has(id));
+  return [...rankWords(query)].sort((a, b) => first(b) - first(a));
+}
+
+/** Orders records by their words. A query that is a record's keyword keeps its small words. */
+function rankWords(query: string) {
   if (matchesKnowledgeKeyword(query)) return getSearchIndex().search(query);
   const question = markCountry(query);
   const results = getSearchIndex().search(question, {
@@ -347,8 +359,23 @@ function normalizeKeyword(text: string): string {
 }
 
 // Rebuilt when the document list changes, for example after a knowledge sync.
-let keywordDocs: KBDocument[] | null = null;
-let keywordSet = new Set<string>();
+let namedDocs: KBDocument[] | null = null;
+let namedRecords = new Map<string, string[]>();
+
+/** Each title and keyword, with the IDs of the records that have it. */
+function recordNames(): Map<string, string[]> {
+  const docs = getAllDocuments();
+  if (docs !== namedDocs) {
+    namedDocs = docs;
+    namedRecords = new Map();
+    for (const {id, title, keywords} of docs) {
+      for (const name of [title, ...keywords].map(normalizeKeyword)) {
+        namedRecords.set(name, [...(namedRecords.get(name) ?? []), id]);
+      }
+    }
+  }
+  return namedRecords;
+}
 
 /**
  * True when the whole query equals a title or a keyword of some record. The
@@ -356,13 +383,6 @@ let keywordSet = new Set<string>();
  * as "sino ka" or a title such as "About us" shows that it is a new topic.
  */
 export function matchesKnowledgeKeyword(query: string): boolean {
-  const docs = getAllDocuments();
-  if (docs !== keywordDocs) {
-    keywordDocs = docs;
-    keywordSet = new Set(
-      docs.flatMap(({title, keywords}) => [title, ...keywords].map(normalizeKeyword)),
-    );
-  }
   const normalized = normalizeKeyword(query);
-  return normalized.length > 0 && keywordSet.has(normalized);
+  return normalized.length > 0 && recordNames().has(normalized);
 }

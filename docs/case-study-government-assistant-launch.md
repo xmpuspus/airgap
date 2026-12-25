@@ -175,7 +175,7 @@ were recorded after these changes, at the commits that `demo/recordings.json` li
 
 The golden cases are in [`__tests__/golden/government-services.json`](../__tests__/golden/government-services.json).
 The original CI exercised fixture and retrieval assertions rather than every golden answer.
-The `public:replay` command executes all 18 government cases through the shared answer
+The `public:replay` command executes all 21 government cases through the shared answer
 core and asserts routes and answer text. Its unavailable action path creates no queued
 report; the older queue footage describes the earlier template behavior.
 The adversarial cases add political-opinion, voting, legal, and medical refusals, plus two tool

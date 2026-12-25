@@ -108,7 +108,7 @@
       "query": "Who is the DICT secretary?",
       "recordId": "off-010",
       "mustInclude": ["Robert Joseph Montes de Claro", "dated 2026-12-15", "checked 2026-12-25"],
-      "mustExclude": ["Aguda"]
+      "mustExclude": ["stays on temporarily"]
     },
     {
       "id": "gov-20",

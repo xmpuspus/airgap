@@ -103,7 +103,7 @@ describe('date and time questions in the orchestrator', () => {
     async question => {
       const response = await processMessage(question);
       expect(response.audit?.kbDocIds[0]).toBe('faq-056');
-      expect(response.text).toContain('10:00 AM');
+      expect(response.text).toContain('from 10:00 AM to 9:00 PM');
     },
   );
 });

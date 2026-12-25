@@ -3,6 +3,7 @@
 // native.mjs. Nothing here answers a question by itself.
 
 import {brand, config, interpolate, prompts, quickReplies} from '../../src/config/loader';
+import {isPublicRecord} from '../../src/core/publicService';
 import {getAllDocuments, getDocumentById, replaceKnowledgeFromBundle} from '../../src/knowledge';
 import {isGovernmentDomain} from '../../src/services/actionQueueTypes';
 import {connectivityService} from '../../src/services/connectivityService';
@@ -90,8 +91,7 @@ const api = {
   recordsDate: config.knowledge.demoRecordsDate,
   // The government sample answers only from records with saved evidence.
   recordCount: () =>
-    getAllDocuments().filter(({metadata}) => !isGovernmentDomain() || metadata?.publicEvidence)
-      .length,
+    getAllDocuments().filter(doc => !isGovernmentDomain() || isPublicRecord(doc)).length,
   welcome: interpolate(prompts.welcome, config),
   quickReplies,
 };

@@ -20,19 +20,25 @@ not original response bytes. No government backend or citizen transaction was si
 | [PCO ghost internet](sources/ghost-internet.json)      | Ombudsman investigation statement, 2026-09-25        |
 | [PNA DICT chief](sources/dict-new-chief.json)          | New DICT Secretary, report of 2026-12-15             |
 
-## The review of 2026-12-25 read a public page for each current record
+## On 2026-12-25 an AI agent read a public page for seven of the nine current records
 
-| Record                  | Page that the maintainer read                                                                                              | Result                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `req-002`               | [NBI](https://nbi.gov.ph/nbi-clearance/)                                                                                   | Same text at a new address, saved again             |
-| `hol-001`               | [Official Gazette](https://www.officialgazette.gov.ph/nationwide-holidays/2026/)                                           | Same dates. It replaces an address that is gone     |
-| `hot-005`               | [SSS](https://www.sss.gov.ph/)                                                                                             | Same hotline                                        |
-| `fee-011` and `svc-011` | [DFA passport questions](https://consular.dfa.gov.ph/passport-faq/)                                                        | Same fees, and appointments are still free          |
-| `off-010`               | [PNA on the DICT](https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief)                                       | New record                                          |
-| `off-001`               | [PNA on the Vice President](https://www.pna.gov.ph/article/vp-sotto-eyes-consensus-builder-role-under-pbbm-administration) | Same President                                      |
-| `off-006` and `off-009` | None, because the PCO site asks for a human check                                                                          | Dated releases of the past, so the text is the same |
+| Record                  | Page that the agent read                                                                                                   | Result                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `req-002`               | [NBI](https://nbi.gov.ph/nbi-clearance/)                                                                                   | Same text at a new address, saved again         |
+| `hol-001`               | [Official Gazette](https://www.officialgazette.gov.ph/nationwide-holidays/2026/)                                           | Same dates. It replaces an address that is gone |
+| `hot-005`               | [SSS](https://www.sss.gov.ph/)                                                                                             | Same hotline                                    |
+| `fee-011` and `svc-011` | [DFA passport questions](https://consular.dfa.gov.ph/passport-faq/)                                                        | Same fees, and appointments are still free      |
+| `off-010`               | [PNA on the DICT](https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief)                                       | New record                                      |
+| `off-001`               | [PNA on the Vice President](https://www.pna.gov.ph/article/vp-sotto-eyes-consensus-builder-role-under-pbbm-administration) | Same President                                  |
+| `off-006` and `off-009` | None, because the PCO site asks for a human check                                                                          | Dated releases of the past. The same facts      |
 
-The `asOf` date changes only if the maintainer saves the source page of the record again.
+All nine records have the new review deadline, 2027-01-25. In these records, the `asOf` date is the day of the
+saved source text, so `off-006` and `off-009` still show October. `off-006` also gives the date on which the
+Commission on Appointments confirmed the new Secretary. That date comes from the source of `off-010`.
+
+This review replaced the text in `sources/nbi.json` and `sources/holidays.json`. The five older reports,
+`experiment-*.json`, cite the text from October. To read it, use
+`git show c640c53:evidence/public-service/sources/nbi.json`, or the same command with `holidays.json`.
 
 The workbench uses the actual [Customs PDF](sources/boc-ocom-memo-01-2024.pdf)
 with Proclamation 368 attached on pages 2–4, and the one-page

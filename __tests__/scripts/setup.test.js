@@ -17,7 +17,12 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(copy, {recursive: true, force: true}));
 
 const setup = answers =>
-  spawnSync('bash', ['scripts/setup.sh'], {cwd: copy, encoding: 'utf8', input: answers.join('\n')});
+  spawnSync('bash', ['scripts/setup.sh'], {
+    cwd: copy,
+    encoding: 'utf8',
+    input: answers.join('\n'),
+    timeout: 5000,
+  });
 
 test('uses the template that the person picks', () => {
   const run = setup(['Metro Bank', 'MetroBot', '3', '', '', '', 'y', '']);
@@ -31,6 +36,23 @@ test('uses the template that the person picks', () => {
   const config = JSON.parse(fs.readFileSync(path.join(copy, 'airgap.config.json'), 'utf8'));
   expect(config.brand).toMatchObject({name: 'Metro Bank', botName: 'MetroBot'});
   expect(config.$schema).toBe('./airgap.schema.json');
+});
+
+test('asks again for a template number that is not in the menu', () => {
+  const run = setup(['Metro Bank', 'MetroBot', '12', '3', '', '', '', 'y', '']);
+  expect(run.status).toBe(0);
+  expect(run.stderr).toContain('Enter a number from 1 to 9.');
+  expect(run.stdout).toContain('Template : banking');
+});
+
+test('stops without a change when the input ends', () => {
+  const config = path.join(copy, 'airgap.config.json');
+  const before = fs.readFileSync(config, 'utf8');
+  for (const answers of [[], ['Metro Bank'], ['Metro Bank', 'MetroBot', '12']]) {
+    const run = setup(answers);
+    expect([run.error, run.status]).toEqual([undefined, 1]);
+  }
+  expect(fs.readFileSync(config, 'utf8')).toBe(before);
 });
 
 test('asks again for a missing name, and keeps the hint out of the name', () => {

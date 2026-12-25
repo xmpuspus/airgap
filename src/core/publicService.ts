@@ -87,7 +87,7 @@ export function normalize(text: string): string {
 }
 
 const STOP = new Set(
-  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag'.split(
+  'who what when was is are the a an of for to how do i my me in on this that current ang ng sa mga ano sino paano kasalukuyang ba ka dyan please po about could can you tell give number did does has have had were been be still now ngayon more information info explain details regarding against si ni kay nag na pa'.split(
     ' ',
   ),
 );
@@ -123,6 +123,11 @@ function provenance(record: PublicRecord): PublicSource[] {
       asOf: String(m.asOf ?? ''),
     },
   ];
+}
+
+/** True for a record that can give an answer. The other records stay in the files only. */
+export function isPublicRecord({metadata}: {metadata?: Record<string, unknown>}): boolean {
+  return metadata?.publicEvidence === true || metadata?.historical === true;
 }
 
 function hasPublicEvidence(record: PublicRecord): boolean {
@@ -268,9 +273,7 @@ export function answerPublicService(
   // of its saved records. A live deployment uses the device date.
   recordsDate: Date = new Date(),
 ): PublicAnswer {
-  records = records.filter(
-    record => record.metadata?.publicEvidence === true || record.metadata?.historical === true,
-  );
+  records = records.filter(isPublicRecord);
   const text = query.trim();
   const previous = session.previous;
   const result = (
