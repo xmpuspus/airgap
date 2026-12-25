@@ -59,17 +59,20 @@ prompt_required() {
       echo "$var"
       return
     fi
-    echo "  A value is needed."
+    echo "  A value is needed." >&2
   done
 }
 
+# The caller takes stdout as the answer, so everything else goes to stderr.
 pick_template() {
-  echo ""
-  echo "  Industry template:"
-  for i in "${!TEMPLATES[@]}"; do
-    printf "    %d) %s\n" "$((i + 1))" "${TEMPLATES[$i]}"
-  done
-  echo ""
+  {
+    echo ""
+    echo "  Industry template:"
+    for i in "${!TEMPLATES[@]}"; do
+      printf "    %d) %s\n" "$((i + 1))" "${TEMPLATES[$i]}"
+    done
+    echo ""
+  } >&2
   read -r -p "  Choose [1-${#TEMPLATES[@]}]: " choice
   if [[ "$choice" =~ ^[1-9][0-9]*$ ]] && ((choice >= 1 && choice <= ${#TEMPLATES[@]})); then
     echo "${TEMPLATES[$((choice - 1))]}"
@@ -120,6 +123,7 @@ fi
 
 echo "  Setting brand fields..."
 CONFIG="$ROOT/airgap.config.json"
+json_set "$CONFIG" '.$schema' './airgap.schema.json'
 json_set "$CONFIG" '.brand.name' "$COMPANY_NAME"
 json_set "$CONFIG" '.brand.botName' "$BOT_NAME"
 json_set "$CONFIG" '.brand.hotline' "$HOTLINE"

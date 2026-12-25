@@ -23,6 +23,15 @@ const NEGATION_PATTERNS = [
 const SYMPTOM_PHRASE =
   /^(?:no\s+(?:signal|internet|service|connection)|not\s+(?:working|loading|connecting))$/i;
 
+/** "No water" is a problem and not an exclusion when a record has these words for itself. */
+function namesProblem(phrase: string): boolean {
+  if (SYMPTOM_PHRASE.test(phrase)) return true;
+  const words = ` ${normalizeKeyword(phrase)} `;
+  return getAllDocuments().some(({title, keywords}) =>
+    [title, ...keywords].some(text => ` ${normalizeKeyword(text)} `.includes(words)),
+  );
+}
+
 /**
  * Extract negated terms from a query.
  * "I don't want postpaid" -> ['postpaid']
@@ -31,7 +40,7 @@ export function extractNegatedTerms(query: string): string[] {
   const negated: string[] = [];
   for (const pattern of NEGATION_PATTERNS) {
     for (const match of query.matchAll(pattern)) {
-      if (match[1] && !SYMPTOM_PHRASE.test(match[0])) {
+      if (match[1] && !namesProblem(match[0])) {
         negated.push(match[1].toLowerCase());
       }
     }
@@ -42,7 +51,7 @@ export function extractNegatedTerms(query: string): string[] {
 function stripNegations(query: string): string {
   let stripped = query;
   for (const pattern of NEGATION_PATTERNS) {
-    stripped = stripped.replace(pattern, match => (SYMPTOM_PHRASE.test(match) ? match : ''));
+    stripped = stripped.replace(pattern, match => (namesProblem(match) ? match : ''));
   }
   return stripped.replace(/\s+/g, ' ').trim();
 }
