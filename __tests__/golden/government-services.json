@@ -102,6 +102,25 @@
       "recordId": "off-009",
       "mustInclude": ["dated 2026-09-25", "Office of the Ombudsman", "names no contractor"],
       "mustExclude": ["Discord", "Free Wi-Fi", "overpricing"]
+    },
+    {
+      "id": "gov-19",
+      "query": "Who is the DICT secretary?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro", "dated 2026-12-15", "checked 2026-12-25"],
+      "mustExclude": ["Aguda"]
+    },
+    {
+      "id": "gov-20",
+      "query": "Is Aguda still the DICT secretary?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro"]
+    },
+    {
+      "id": "gov-21",
+      "query": "Sino ang kalihim ng DICT ngayon?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro"]
     }
   ]
 }

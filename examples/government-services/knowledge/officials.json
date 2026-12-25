@@ -24,7 +24,7 @@
       "sourcePath": "evidence/public-service/sources/president.json",
       "sourceSha256": "354a787606b9a3aeb95ded92369b46a63791336ffc6b31776eccba68d4c92651",
       "excerpt": "Fifth State of the Nation Address (SONA) of His Excellency Ferdinand R. Marcos Jr., President of the Philippines to the Congress of the Philippines",
-      "reviewBy": "2026-11-09",
+      "reviewBy": "2027-01-25",
       "publicEvidence": true,
       "searchTerms": "named July 2026 SONA transcript",
       "language": "en",
@@ -36,7 +36,7 @@
     "id": "off-002",
     "category": "officials",
     "title": "Vice President of the Philippines",
-    "content": "As of 2026-10-07, the Vice President of the Philippines is Sara Duterte. The Office of the Vice President lists her as Vice President in posts dated 2026-10-01 and 2026-10-05. A post dated 2026-10-05 reports her visit to Cagayan de Oro City. A post dated 2026-10-01 reports her at a Civil Service Month event in Santa Elena, Camarines Norte. Source: https://www.ovp.gov.ph/category/1/press-release (checked 2026-10-07).",
+    "content": "As of 2026-12-25, the Vice President of the Philippines is Vicente \"Tito\" Sotto III. A Philippine News Agency report dated 2026-12-24 says that he took the oath on that day before Senior Associate Justice Marvic Leonen at the Supreme Court. He replaced Sara Duterte. Source: https://www.pna.gov.ph/article/vp-sotto-eyes-consensus-builder-role-under-pbbm-administration (checked 2026-12-25).",
     "keywords": [
       "vice president",
       "bise presidente",
@@ -45,14 +45,16 @@
       "current vice president",
       "kasalukuyang bise presidente",
       "pangalawang pangulo",
+      "Tito Sotto",
+      "VP Sotto",
+      "Vicente Sotto",
       "VP Sara",
-      "Inday Sara",
       "Sara Duterte"
     ],
     "tags": ["officials", "executive", "vice president"],
     "metadata": {
-      "source": "https://www.ovp.gov.ph/category/1/press-release",
-      "asOf": "2026-10-07"
+      "source": "https://www.pna.gov.ph/article/vp-sotto-eyes-consensus-builder-role-under-pbbm-administration",
+      "asOf": "2026-12-25"
     }
   },
   {
@@ -127,27 +129,20 @@
   {
     "id": "off-006",
     "category": "officials",
-    "title": "Secretary of the Department of Information and Communications Technology",
+    "title": "Resignation of DICT Secretary Henry Aguda",
     "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
     "keywords": [
-      "DICT secretary",
-      "kalihim ng DICT",
-      "sino ang DICT secretary",
-      "who is the DICT secretary",
-      "current DICT secretary",
-      "kasalukuyang DICT secretary",
+      "Aguda",
       "Henry Aguda",
       "Secretary Aguda",
       "Sec Aguda",
-      "DICT chief",
       "DICT secretary resignation",
       "Aguda resignation",
       "resign",
       "resigned",
       "resignation",
       "nagbitiw",
-      "nag-resign",
-      "Department of Information and Communications Technology"
+      "nag-resign"
     ],
     "tags": ["officials", "executive", "dict"],
     "metadata": {
@@ -157,9 +152,42 @@
       "sourcePath": "evidence/public-service/sources/dict-cabinet-change.json",
       "sourceSha256": "f7f89daeef57f37e2090bc49a37eebd26273018aceb37b6ece4b5dc8c27ab88b",
       "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
-      "reviewBy": "2026-11-09",
+      "reviewBy": "2027-01-25",
       "publicEvidence": true,
       "searchTerms": "DICT secretary resignation accepted October 2026 Palace release",
+      "language": "en",
+      "translationStatus": "original",
+      "sourceTransport": "direct HTTPS fetch, HTML text extraction"
+    }
+  },
+  {
+    "id": "off-010",
+    "category": "officials",
+    "title": "Secretary of the Department of Information and Communications Technology",
+    "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
+    "keywords": [
+      "DICT secretary",
+      "kalihim ng DICT",
+      "sino ang DICT secretary",
+      "who is the DICT secretary",
+      "current DICT secretary",
+      "kasalukuyang DICT secretary",
+      "DICT chief",
+      "Robert Joseph de Claro",
+      "Secretary de Claro",
+      "Department of Information and Communications Technology"
+    ],
+    "tags": ["officials", "executive", "dict"],
+    "metadata": {
+      "source": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+      "publisher": "Philippine News Agency",
+      "asOf": "2026-12-25",
+      "sourcePath": "evidence/public-service/sources/dict-new-chief.json",
+      "sourceSha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+      "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+      "reviewBy": "2027-01-25",
+      "publicEvidence": true,
+      "searchTerms": "new successor replaced Aguda confirmed December 2026",
       "language": "en",
       "translationStatus": "original",
       "sourceTransport": "direct HTTPS fetch, HTML text extraction"
@@ -191,7 +219,7 @@
       "sourcePath": "evidence/public-service/sources/ghost-internet.json",
       "sourceSha256": "22c89de12f5f08ace571568c20cc5547b7cc75a7795e6074de3fee29e6dee89e",
       "excerpt": "The Office of the Ombudsman is investigating an alleged “ghost internet” scheme involving DICT projects, including claims involving non-operational or “ghost” internet sites and the delivery of substandard equipment and services.",
-      "reviewBy": "2026-11-09",
+      "reviewBy": "2027-01-25",
       "publicEvidence": true,
       "searchTerms": "Palace statement September 2026 ghost internet Ombudsman investigation",
       "language": "en",

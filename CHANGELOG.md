@@ -6,7 +6,7 @@ minor releases.
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-24
+## [0.3.0] - 2026-12-25
 
 ### Added
 
@@ -14,7 +14,7 @@ minor releases.
 - `AGENTS.md` files that tell a coding agent where to make a change, in this repository and in new apps.
 - A browser demo at `web/demo.html`. It runs the app's own code for all eight templates and
   works offline. You can paste your own FAQ and ask questions about it.
-- Search by meaning with a 176 MB on-device model. In one test it put the right record first for 30 of 40
+- Search by meaning with a 176 MB on-device model. In one test it put the right record first for 29 of 40
   reworded questions, and search by words did that for 15. It also refused 32 of 42 questions about other
   topics, and search by words refused 1. `npm run search:measure` repeats the test.
 - A prompt for a yes before the app sends a request that changes something. `actions[].stateChanging`
@@ -110,7 +110,13 @@ minor releases.
 - "Delete all my data" also drops a request that waits for a yes, and stops a model download.
 - Search by words ignores small words such as "I" and "my". Before, "I forgot my password" could find a
   record about an "item". The right record is now first for 115 of 150 test questions, up from 108.
-- "What time do you open?" now searches the records. Before, it got the clock of the phone.
+- "What time do you open?" now searches the records. Before, it got the clock of the phone. The telecom
+  template has a new record with the store hours.
+- "No water at any faucet" finds the record with that title. Before, the search left out each record
+  about water. The same is true for words such as "no power" and "miles not credited".
+- `npm run setup` uses the template that you pick. Before, it took the menu for your answer.
+- The government template has the DICT Secretary and the Vice President as of 2026-12-25. Its NBI and
+  holiday records point to pages that still exist.
 - If the search model returns unusable numbers for a question, the app searches by words.
 - A short new question such as "gift cards" no longer gets the record of the question before it.
 - "Is it free?" and "How do I apply?" stay on the record that the app showed last. Before, a new search

@@ -3,7 +3,7 @@
     "id": "fee-002",
     "category": "fees",
     "title": "Fees and validity for an NBI clearance",
-    "content": "As of 2026-10-07, the NBI how-to page states that the basic clearance fee is PHP 130. The page adds an e-payment service charge. The official page does not state the validity period of the clearance. Check the amount on the portal before you pay. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-07).",
+    "content": "As of 2026-12-25, the NBI how-to page states that the basic clearance fee is PHP 130. The page adds an e-payment service charge. The official page does not state the validity period of the clearance. Check the amount on the portal before you pay. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
     "keywords": [
       "NBI clearance fee",
       "magkano ang NBI clearance",
@@ -16,9 +16,9 @@
     ],
     "tags": ["nbi", "clearance", "fees"],
     "metadata": {
-      "source": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+      "source": "https://nbi.gov.ph/nbi-clearance/",
       "publisher": "National Bureau of Investigation",
-      "asOf": "2026-10-07",
+      "asOf": "2026-12-25",
       "agency": "NBI"
     }
   },
@@ -65,7 +65,7 @@
       "sourcePath": "evidence/public-service/sources/passport-fee.json",
       "sourceSha256": "df8a1418c87796e89581ec80b801ba16e051a49e70d025ef0539c270ea772752",
       "excerpt": "<td>TOTAL REGULAR APPLICATION:</td>\n<td>PHP 950</td>",
-      "reviewBy": "2026-11-09",
+      "reviewBy": "2027-01-25",
       "publicEvidence": true,
       "searchTerms": "regular passport fee stored DFA charter",
       "language": "en",

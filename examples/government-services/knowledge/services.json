@@ -3,7 +3,7 @@
     "id": "svc-002",
     "category": "services",
     "title": "How to apply for an NBI clearance",
-    "content": "As of 2026-10-07, you apply for an NBI clearance on the NBI Clearance Application Portal at clearance.nbi.gov.ph. 1. Complete the Applicant Information Form. 2. Click Apply for Clearance. 3. Choose an NBI branch, a date, and a time. 4. Choose a payment method and get a reference number. 5. Go to the branch. Staff take your photo, fingerprints, and signature. With no HIT, you get the clearance within minutes. If the system shows a HIT, you usually return after 5 to 10 working days. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-07).",
+    "content": "As of 2026-12-25, you apply for an NBI clearance on the NBI Clearance Application Portal at clearance.nbi.gov.ph. 1. Complete the Applicant Information Form. 2. Click Apply for Clearance. 3. Choose an NBI branch, a date, and a time. 4. Choose a payment method and get a reference number. 5. Go to the branch. Staff take your photo, fingerprints, and signature. With no HIT, you get the clearance within minutes. If the system shows a HIT, you usually return after 5 to 10 working days. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
     "keywords": [
       "NBI clearance",
       "NBI",
@@ -17,9 +17,9 @@
     ],
     "tags": ["nbi", "clearance", "employment"],
     "metadata": {
-      "source": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+      "source": "https://nbi.gov.ph/nbi-clearance/",
       "publisher": "National Bureau of Investigation",
-      "asOf": "2026-10-07",
+      "asOf": "2026-12-25",
       "agency": "NBI"
     }
   },
@@ -72,7 +72,7 @@
       "sourcePath": "evidence/public-service/sources/passport-application.json",
       "sourceSha256": "aba34f2a978ec9c0bf0e8d49ee662c1192b1f5a01dec750bbbd6caededa43eef",
       "excerpt": "PASSPORT APPOINTMENTS ARE FREE AND SHOULD ONLY BE MADE VIA HTTPS://PASSPORT.GOV.PH.",
-      "reviewBy": "2026-11-09",
+      "reviewBy": "2027-01-25",
       "publicEvidence": true,
       "language": "en",
       "translationStatus": "original",

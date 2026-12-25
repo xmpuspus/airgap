@@ -149,11 +149,11 @@ def check_lab_date(browser, base):
     page = browser.new_page()
     page.goto(f"{base}/lab.html", wait_until="networkidle")
     note = page.locator("#records-date")
-    expect(note).to_contain_text("the day these records were saved")
+    expect(note).to_contain_text("the day of the last review")
     page.locator("#use-today").check()
     expect(note).to_contain_text("Answering as of today")
     page.locator("#use-today").uncheck()
-    expect(note).to_contain_text("the day these records were saved")
+    expect(note).to_contain_text("the day of the last review")
     page.close()
 
 

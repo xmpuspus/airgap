@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "origin": "Maintainer-written prompts and criteria; factual text comes from the linked primary sources",
   "coreSha256": "6e833fb790e53e6ff520b321454f3931ea4056c5249d77ad4ec8198a5e101b19",
-  "corpusSha256": "5d69d4aa28c3196635efef792586cd3a7fef10cbb0b7742a6f15335857f21847",
-  "recordsDate": "2026-10-12",
+  "corpusSha256": "172c9e1c30ea92e0f923abde5b4bf8acf81a932d99fcd3524703e03c1fe7ff4c",
+  "recordsDate": "2026-12-25",
   "records": [
     {
       "id": "fee-011",
@@ -26,7 +26,7 @@
         "asOf": "2026-10-09",
         "agency": "DFA",
         "excerpt": "<td>TOTAL REGULAR APPLICATION:</td>\n<td>PHP 950</td>",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "searchTerms": "regular passport fee stored DFA charter",
         "language": "en",
@@ -38,7 +38,7 @@
       "id": "hol-001",
       "category": "holidays",
       "title": "Regular holidays in the Philippines for 2026",
-      "content": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+      "content": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
       "keywords": [
         "regular holidays 2026",
         "holidays 2026",
@@ -53,16 +53,16 @@
       "tags": ["holidays", "regular holiday", "2026"],
       "metadata": {
         "sourcePath": "evidence/public-service/sources/holidays.json",
-        "sourceSha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
-        "source": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-        "publisher": "Supreme Court E-Library",
-        "asOf": "2026-10-09",
-        "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-        "reviewBy": "2026-11-09",
+        "sourceSha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
+        "source": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+        "publisher": "Official Gazette",
+        "asOf": "2026-12-25",
+        "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "language": "en",
         "translationStatus": "original",
-        "sourceTransport": "web search text extraction",
+        "sourceTransport": "read in Chrome, page text extraction",
         "year": 2026,
         "validTo": "2026-12-31"
       }
@@ -88,7 +88,7 @@
         "publisher": "Social Security System",
         "asOf": "2026-10-09",
         "excerpt": "SSS Hotline: 1455",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "language": "en",
         "translationStatus": "original",
@@ -120,7 +120,7 @@
         "publisher": "Presidential Communications Office",
         "asOf": "2026-10-09",
         "excerpt": "Fifth State of the Nation Address (SONA) of His Excellency Ferdinand R. Marcos Jr., President of the Philippines to the Congress of the Philippines",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "searchTerms": "named July 2026 SONA transcript",
         "language": "en",
@@ -131,27 +131,20 @@
     {
       "id": "off-006",
       "category": "officials",
-      "title": "Secretary of the Department of Information and Communications Technology",
+      "title": "Resignation of DICT Secretary Henry Aguda",
       "content": "A Presidential Communications Office release dated 2026-10-11 says President Ferdinand R. Marcos Jr. accepted the resignation of DICT Secretary Henry Aguda, and that Aguda stays on temporarily until a replacement is chosen. The release gives no reason for the resignation. Source: https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/ (checked 2026-10-12).",
       "keywords": [
-        "DICT secretary",
-        "kalihim ng DICT",
-        "sino ang DICT secretary",
-        "who is the DICT secretary",
-        "current DICT secretary",
-        "kasalukuyang DICT secretary",
+        "Aguda",
         "Henry Aguda",
         "Secretary Aguda",
         "Sec Aguda",
-        "DICT chief",
         "DICT secretary resignation",
         "Aguda resignation",
         "resign",
         "resigned",
         "resignation",
         "nagbitiw",
-        "nag-resign",
-        "Department of Information and Communications Technology"
+        "nag-resign"
       ],
       "tags": ["officials", "executive", "dict"],
       "metadata": {
@@ -161,9 +154,42 @@
         "publisher": "Presidential Communications Office",
         "asOf": "2026-10-12",
         "excerpt": "President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "searchTerms": "DICT secretary resignation accepted October 2026 Palace release",
+        "language": "en",
+        "translationStatus": "original",
+        "sourceTransport": "direct HTTPS fetch, HTML text extraction"
+      }
+    },
+    {
+      "id": "off-010",
+      "category": "officials",
+      "title": "Secretary of the Department of Information and Communications Technology",
+      "content": "A Philippine News Agency report dated 2026-12-15 says the Commission on Appointments confirmed Robert Joseph Montes de Claro as Secretary of the Department of Information and Communications Technology (DICT). Source: https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief (checked 2026-12-25).",
+      "keywords": [
+        "DICT secretary",
+        "kalihim ng DICT",
+        "sino ang DICT secretary",
+        "who is the DICT secretary",
+        "current DICT secretary",
+        "kasalukuyang DICT secretary",
+        "DICT chief",
+        "Robert Joseph de Claro",
+        "Secretary de Claro",
+        "Department of Information and Communications Technology"
+      ],
+      "tags": ["officials", "executive", "dict"],
+      "metadata": {
+        "sourcePath": "evidence/public-service/sources/dict-new-chief.json",
+        "sourceSha256": "cbd545646a64abe2568d60db97fef04e4fe5d27acd3724db1d6e48cefec23326",
+        "source": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+        "publisher": "Philippine News Agency",
+        "asOf": "2026-12-25",
+        "excerpt": "confirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary",
+        "reviewBy": "2027-01-25",
+        "publicEvidence": true,
+        "searchTerms": "new successor replaced Aguda confirmed December 2026",
         "language": "en",
         "translationStatus": "original",
         "sourceTransport": "direct HTTPS fetch, HTML text extraction"
@@ -195,7 +221,7 @@
         "publisher": "Presidential Communications Office",
         "asOf": "2026-10-12",
         "excerpt": "The Office of the Ombudsman is investigating an alleged “ghost internet” scheme involving DICT projects, including claims involving non-operational or “ghost” internet sites and the delivery of substandard equipment and services.",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "searchTerms": "Palace statement September 2026 ghost internet Ombudsman investigation",
         "language": "en",
@@ -207,7 +233,7 @@
       "id": "req-002",
       "category": "requirements",
       "title": "Requirements for an NBI clearance",
-      "content": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+      "content": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
       "keywords": [
         "NBI requirements",
         "requirements sa NBI",
@@ -220,17 +246,17 @@
       "tags": ["nbi", "clearance", "requirements"],
       "metadata": {
         "sourcePath": "evidence/public-service/sources/nbi.json",
-        "sourceSha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
-        "source": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+        "sourceSha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
+        "source": "https://nbi.gov.ph/nbi-clearance/",
         "publisher": "National Bureau of Investigation",
-        "asOf": "2026-10-09",
+        "asOf": "2026-12-25",
         "agency": "NBI",
         "excerpt": "Two (2) Valid Government-issued IDs",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "language": "en",
         "translationStatus": "original",
-        "sourceTransport": "web open text extraction"
+        "sourceTransport": "direct HTTPS fetch, HTML text extraction"
       }
     },
     {
@@ -258,7 +284,7 @@
         "asOf": "2026-10-09",
         "agency": "DFA",
         "excerpt": "PASSPORT APPOINTMENTS ARE FREE AND SHOULD ONLY BE MADE VIA HTTPS://PASSPORT.GOV.PH.",
-        "reviewBy": "2026-11-09",
+        "reviewBy": "2027-01-25",
         "publicEvidence": true,
         "language": "en",
         "translationStatus": "original",
@@ -363,12 +389,12 @@
     },
     "evidence/public-service/sources/holidays.json": {
       "schemaVersion": 1,
-      "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-      "retrievedAt": "2026-10-09 03:48:23 UTC",
-      "transport": "web search text extraction",
+      "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+      "retrievedAt": "2026-12-25 01:32:00 UTC",
+      "transport": "read in Chrome, page text extraction",
       "originBytes": false,
-      "extractionNotice": "Fetched primary-source text supplied by the web tool. This is not an origin HTML/PDF archive; retrieval dates are distinct from publication dates.",
-      "text": "PROCLAMATION NO. 1006 - DECLARING THE REGULAR HOLIDAYS AND SPECIAL (NON-WORKING) DAYS FOR THE YEAR 2026 - Supreme Court E-Library (https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678)\n  Published: 1.1 years ago; Crawled: 2 days ago; 1006, September 03, 2025 ] ... Maundy Thursday  | -  | 2 April\n\nManila Bulletin, September 4, 2025 p.6; 121 OG No. 37, 9531 (September 15, 2025)\n\n## [ PROCLAMATION NO. 1006, September 03, 2025 ]\n\n### DECLARING THE REGULAR HOLIDAYS AND SPECIAL (NON-WORKING) DAYS FOR THE YEAR 2026\n\nWHEREAS, Republic Act (RA) No. 9492 dated 24 July 2007 amended Section 26, Chapter 7, Book I of Executive Order (EO) No. 292, also known as the Administrative Code of 1987, by declaring certain days (specific or movable) as special or regular holidays;\n\nWHEREAS, on 17 February 2026 (Tuesday), Chinese nationals all over the world will celebrate Spring Festival, popularly known as the Chinese New Year, which is one of the most revered and festive events celebrated not only in China but also in the Philippines, and such date may be declared as a special (non-working) day without detriment to public interest;\n\nWHEREAS, on 25 February 2026 (Wednesday), the country will commemorate the 40th Anniversary of the EDSA People Power Revolution which ushered political, social, and economic reforms in the country, thus, may be declared as a special (working) day;\n\nWHEREAS, Black Saturday, which falls on 04 April 2026, has been traditionally declared a special (non-working) day throughout the country, the observance of Holy Week being one of the most cherished traditions of our predominantly Catholic people;\n\nWHEREAS, RA No. 9256 dated 25 February 2004 declared August 21 of every year as national non-working holiday to commemorate the death anniversary of former Senator Benigno S. Aquino, Jr.;\n\nWHEREAS, RA No. 10966 dated 28 December 2017 provides that December 8 of every year shall be celebrated as a special non-working holiday in the entire country to commemorate the Feast of the Immaculate Conception of Mary;\n\nWHEREAS, declaring 02 November 2026 (Monday) and 24 December 2026 (Thursday) as additional special (non-working) days throughout the country will strengthen family ties by providing more time for the traditional All Saints' Day, All Souls' Day activities, and Christmas Day activities, as well as promote domestic tourism;\n\nWHEREAS, RA No. 9177 dated 13 November 2002 declared the first day of Shawwal, the tenth month of the Islamic calendar, as a regular holiday throughout the country for the observance of Eidul Fitr; and\n\nWHEREAS, RA No. 9849 dated 11 December 2009 provides that the tenth day of Zhul Hijja be as a national holiday in observance of Eidul Adha;\n\nNOW, THEREFORE, I, FERDINAND R. MARCOS, JR., by the virtue of the powers vested in me by the Constitution as President of the Philippines, do hereby declare:\n\nSECTION 1. The following regular holidays and special days for the year 2026 shall be observed in the country:\n\n  \nA. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)\nB. Special (Non-Working) Days  | \n |  \nNinoy Aquino Day  | -  | 21 August (Friday)\nAll Saints' Day  | -  | 1 November (Sunday)\nFeast of the Immaculate Conception of Mary  | -  | 8 December (Tuesday)\nLast Day of the Year  | -  | 31 December (Thursday)\nC. Special (Working) Day  | \n |  \nEDSA People Power Revolution Anniversary  | -  | 25 February (Wednesday)\n  \nD. Additional Special (Non-Working) Days  | \n |  \nChinese New Year  | -  | 17 February (Tuesday)\nBlack Saturday  | -  | 4 April\nAll Souls' Day  | -  | 2 November (Monday)\nChristmas Eve  | -  | 24 December (Thursday)\n\nSECTION 2. The proclamations declaring national holidays for the observance of Eidul Fitr and Eidul Adha shall hereafter be issued after the approximate dates of the Islamic holidays have been determined in accordance with the Islamic calendar (Hijra) or the lunar calendar, or upon Islamic astronomical calculations, whichever is possible or convenient. To this end, the National Commission on Muslim Filipinos shall recommend to the Office of the President the actual dates on which these holidays shall respectively fall.\n\nSECTION 3. The Department of Labor and Employment shall promulgate the implementing guidelines for this Proclamation.\n\nSECTION 4. This Proclamation shall take effect immediately.\n\nSECTION 5. This Proclamation shall be published in a newspaper of general circulation.\n\nIN WITNESS WHEREOF, I have hereunto set my hand and caused the seal of the Republic of the President to be affixed.\n\nDONE, in the City of Manila, this 3^{rd}  day of September, in the year of Our Lord, Two Thousand and Twenty-Five.\n\n(SGD.) FERDINAND R. MARCOS, JR.\n\n \n \n\nBy the President:\n\n \n\n(SGD.) LUCAS P. BERSAMIN\nExecutive Secretary\n"
+      "extractionNotice": "Read in a browser on the retrieval date and reduced to table A, with a bar between its columns. This is not an origin HTML archive; the page does not give its publication date.",
+      "text": "Holidays | Official Gazette of the Republic of the Philippines (https://www.officialgazette.gov.ph/nationwide-holidays/2026/)\n\nNATIONWIDE HOLIDAYS\n2026\nA. REGULAR HOLIDAYS\nEvent | Date\nNew Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)\nSource: Proclamation No. 1006\n"
     },
     "evidence/public-service/sources/sss.json": {
       "schemaVersion": 1,
@@ -397,6 +423,15 @@
       "extractionNotice": "Fetched with curl over HTTPS on the retrieval date and reduced to the article text. This is not an origin HTML archive; the retrieval date is distinct from the publication date.",
       "text": "President Marcos confirms changes in Cabinet – Presidential Communications Office (https://pco.gov.ph/news_releases/president-marcos-confirms-changes-in-cabinet/)\n\nNews Release\nPresident Marcos confirms changes in Cabinet\nOctober 11, 2026\n\nPresident Ferdinand R. Marcos Jr. confirmed Sunday changes to some Cabinet members.\n\nIn a media interview in Singapore, President Marcos said he accepted the resignation of Department of Information Technology (DICT) Secretary Henry Aguda but noted that the DICT chief will stay on temporarily until a replacement is chosen.\n\n“Yes, but we were withholding that; we were holding it back until we found the… we were able to announce also his replacement,” the President said when asked about Aguda’s departure.\n\nPresident Marcos added that People’s Television Network (PTV4) General Manager Lino Cayetano will be appointed secretary of the Presidential Communications Office, succeeding PCO Secretary Dave Gomez, who was bypassed by the Commission on Appointments.\n\nWhen asked about the effectivity of the Cabinet movement, the President said, “When we get back. It’s really just a question of formalizing everything.”\n\nAsked if DPWH Secretary Vince Dizon will be returning to the Department of Transportation (DOTr), President Marcos said, “No, right now it’s a no. But it’s not… all of this is… you know, we can still change, we can still change. But as we sit here together today, no, it’s not moving.” | PND\n"
     },
+    "evidence/public-service/sources/dict-new-chief.json": {
+      "schemaVersion": 1,
+      "url": "https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief",
+      "retrievedAt": "2026-12-25 01:29:42 UTC",
+      "transport": "direct HTTPS fetch, HTML text extraction",
+      "originBytes": false,
+      "extractionNotice": "Fetched with curl over HTTPS on the retrieval date. This file has only the title, the date and one short line, because the Philippine News Agency keeps the rights to its article.",
+      "text": "De Claro gets CA nod as DICT chief | Philippine News Agency (https://www.pna.gov.ph/article/de-claro-gets-ca-nod-as-dict-chief)\n\nDec 15, 2026\n\nconfirmed the ad interim appointment of Robert Joseph Montes de Claro as Secretary\n"
+    },
     "evidence/public-service/sources/ghost-internet.json": {
       "schemaVersion": 1,
       "url": "https://pco.gov.ph/news_releases/palace-those-behind-ghost-internet-projects-must-be-held-accountable/",
@@ -408,12 +443,12 @@
     },
     "evidence/public-service/sources/nbi.json": {
       "schemaVersion": 1,
-      "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
-      "retrievedAt": "2026-10-09 03:48:23 UTC",
-      "transport": "web open text extraction",
+      "url": "https://nbi.gov.ph/nbi-clearance/",
+      "retrievedAt": "2026-12-25 01:30:05 UTC",
+      "transport": "direct HTTPS fetch, HTML text extraction",
       "originBytes": false,
-      "extractionNotice": "Fetched primary-source text supplied by the web tool. This is not an origin HTML/PDF archive; retrieval dates are distinct from publication dates.",
-      "text": "How to Apply for NBI Clearance | National Bureau of Investigation (https://nbi.gov.ph/how-to-apply-nbi-clearance/)\n  Crawled: today; Content type: text/html; Source: open({\"ref_id\":\"https://nbi.gov.ph/how-to-apply-nbi-clearance/\",\"lineno\":null}); Total lines: 171\nL0: REPUBLIC OF THE PHILIPPINES DEPARTMENT OF JUSTICE\nL1: # NATIONAL BUREAU OF INVESTIGATION\nL2: \nL3:  L4:   *  L5:   *  L6:     *  L7:     *  L8:     *  L9:     *  L10:     *  L11:   *  L12:     *  L13:       *  L14:       *  L15:     *  L16:       *  L17:       *  L18:       *  L19:       *  L20:       *  L21:       *  L22:     *  L23:     *  L24:     *  L25:     *  L26:     *  L27:       *  L28:   *  L29:     *  L30:     *  L31:   *  L32:     *  L33:     *  L34:   *  L35:     *  L36:     *  L37:   *  L38:     *  L39:     *  L40:     *  L41: [Input: Search …] [Input]\nL42: # How to Apply for NBI Clearance\nL43: \nL44: # NBI Clearance Application – How To & Complete Guide\nL45: ## Phase 1: The Online Application\nL46:   1. Register or Log In:\nL47:      * Go to the official  (https://clearance.nbi.gov.ph).\nL48:      * If you don’t have an account, fill out the “Register” section. Make sure to use an active mobile number and email address, as you will need to input a One-Time Password (OTP) to verify your registration.\nL49:      * (Note: If you are a first-time job seeker trying to avail of the free clearance under RA 11261, you should use the dedicated  ).\nL50:   2. Complete Your Profile:\nL51:      * Log into your new account and complete the Applicant Information Form. Fill out all mandatory fields (personal details, family background, and education/employment info). Ensure the spelling matches your valid IDs perfectly.\nL52:      * Click “Save Information” and review everything on your profile page.\nL53:   3. Apply for Clearance:\nL54:      * Click the “Apply for Clearance” button.\nL55:      * A pop-up will ask you to select the valid government ID you plan to bring to the branch.\nL56:   4. Select a Branch and Schedule:\nL57:      * Choose the NBI Branch closest or most convenient to you.\nL58:      * Choose an available date and time slot (AM or PM).\nL59:      * Tip: Recent system updates allow a 15-day grace period once your transaction is marked “PAID,” meaning you can typically visit your chosen branch within 15 days of your target window if you miss the exact date.\nL60:   5. Pay the Fee:\nL61:      * The basic clearance fee is ₱130 (plus a minimal e-payment service charge, usually around ₱25–₱30).\nL62:      * Select your preferred payment method: GCash, Maya, 7-Eleven, Bayad Center, or Online Banking.\nL63:      * Crucial Step: Once selected, the system will generate a Reference Number. Copy, screenshot, or print this number. You will use this exact reference code to pay and as your “gate pass” at the branch.\nL64: * * *\nL65: ## Phase 2: The Physical Branch Appearance\nL66: \nL67: Once your online status changes to “PAID” on your portal’s transaction page, prepare for your branch visit.\nL68:   1. What to Bring:\nL69:      * Your printed or digital Reference Number (or QR code).\nL70:      * Proof of payment / receipt.\nL71:      * Two (2) Valid Government-issued IDs (e.g., Passport, Driver’s License, National ID, UMID, Postal ID, or a PSA Birth Certificate). The IDs must be original and not expired.\nL72:      * (For First-Time Job Seekers: Bring your original Barangay Certificate stating your first-time job seeker status and your signed Oath of Undertaking).\nL73:   2. At the NBI Branch:\nL74:      * Biometrics Capture: Go to the designated window to show your reference number. They will take your digital photo, fingerprints, and electronic signature.\nL75:      * Data Verification: The officer will ask you to look at a monitor to double-check that all your typed-out details are entirely accurate before printing.\nL76:   3. Releasing (The “HIT” check):\nL77:      * No HIT: If your name is clear of any legal/criminal matches in the database, you will proceed straight to the printing window and get your NBI clearance in hand within minutes.\nL78:      * With a “HIT”: If you share a similar or identical name with someone who has a pending case or record, your application will status as a “HIT”. Do not panic; this is incredibly common. The officer will ask you to return after a specified period (usually 5 to 10 working days) so panel reviewers can manually clear your name. You will return to claim it on that date without paying extra.\nL79: ### Quick Tips:\nL80: \nL81:   * Dress Code: NBI branches enforce a dress code for the official photo. Avoid wearing sandos, tank tops, shorts, or slippers. Smart casual or a collared shirt is highly recommended.\nL82:   * Online Renewal: If you already had an NBI clearance issued after 2014 and have no changes to your personal details, you can skip the branch entirely by selecting the “NBI Clearance Online Renewal” option on the home page to have it delivered right to your doorstep via courier.\nL83: NATIONAL BUREAU OF\nL84: INVESTIGATION\nL85: \nL86: WEBSITE PAGES\nL87: \nL88:   *  L89:   *  L90:   *  L91:   *  L92:   *  L93: \nL94:   *  L95:   *  L96:   *  L97:   *  L98:   *  L99: \nL100:   *  L101:   *  L102:   *  L103:   *  L104: \nL105: FOLLOW US\nL106: \nL107:   *   *  L108: #### Republic of the Philippines\nL109: \nL110: All content is in the public domain unless\nL111: otherwise stated.\nL112: \nL113: #### About GOVPH\nL114: \nL115: Learn more about the Philippine government.\nL116: \nL117:   *  L118:   *  L119:   *  L120: #### Government Links\nL121: \nL122:   *  L123:   *  L124:   *  L125:   *  L126:   *  L127: \nL128: © 2016-2026 NBI.gov.ph All rights reserved.\nL129: \nL130: Back to Top\nL131: \nL132:  L133:   *  L134:   *  L135:     *  L136:     *  L137:     *  L138:     *  L139:     *  L140:   *  L141:     *  L142:       *  L143:       *  L144:     *  L145:       *  L146:       *  L147:       *  L148:       *  L149:       *  L150:       *  L151:     *  L152:     *  L153:     *  L154:     *  L155:     *  L156:       *  L157:   *  L158:     *  L159:     *  L160:   *  L161:     *  L162:     *  L163:   *  L164:     *  L165:     *  L166:   *  L167:     *  L168:     *  L169:     *  L170: [Input: Search...]\n"
+      "extractionNotice": "Fetched with curl over HTTPS on the retrieval date and reduced to the list for the branch visit. This is not an origin HTML archive; the page does not give its publication date.",
+      "text": "NBI Clearance | National Bureau of Investigation (https://nbi.gov.ph/nbi-clearance/)\n\n1. What to Bring:\n Your printed or digital Reference Number (or QR code).\nProof of payment / receipt.\nTwo (2) Valid Government-issued IDs (e.g., Passport, Driver’s License, National ID, UMID, Postal ID, or a PSA Birth Certificate). The IDs must be original and not expired.\n(For First-Time Job Seekers: Bring your original Barangay Certificate stating your first-time job seeker status and your signed Oath of Undertaking.)\n"
     },
     "evidence/public-service/sources/passport-application.json": {
       "schemaVersion": 1,
@@ -551,6 +586,25 @@
       "mustExclude": ["Discord", "Free Wi-Fi", "overpricing"]
     },
     {
+      "id": "gov-19",
+      "query": "Who is the DICT secretary?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro", "dated 2026-12-15", "checked 2026-12-25"],
+      "mustExclude": ["Aguda"]
+    },
+    {
+      "id": "gov-20",
+      "query": "Is Aguda still the DICT secretary?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro"]
+    },
+    {
+      "id": "gov-21",
+      "query": "Sino ang kalihim ng DICT ngayon?",
+      "recordId": "off-010",
+      "mustInclude": ["Robert Joseph Montes de Claro"]
+    },
+    {
       "id": "public-doubt",
       "before": "Who is the current president?",
       "query": "sigurado ka dyan?",
@@ -607,13 +661,13 @@
   ],
   "experiment": {
     "schemaVersion": 1,
-    "runId": "2026-12-24T05-52-15.207Z-bfe2fc5c-9f94-40f3-8f44-c3b0b815351d",
-    "startedAt": "2026-12-24T05:52:16.770Z",
+    "runId": "2026-12-25T01-45-13.289Z-aeafefd8-8d64-496f-b6fd-6500c1014759",
+    "startedAt": "2026-12-25T01:46:03.290Z",
     "provider": "node-llama-cpp",
     "providerVersion": "3.18.1",
     "evidenceClass": "host-native-model",
     "model": {
-      "filename": "gemma-3-1b.gguf",
+      "filename": "google_gemma-3-1b-it-Q4_K_M.gguf",
       "sha256": "12bf0fff8815d5f73a3c9b586bd8fee8e7b248c935de70dec367679873d0f29d",
       "sizeBytes": 806058496
     },
@@ -622,11 +676,11 @@
     "compute": "CPU",
     "runOrder": "Record baseline first; model lane order alternates by question index plus repetition, 9 pairs in each order",
     "contextPolicy": "One context, chat history reset before every generation; warm prompt cache may affect timing",
-    "modelLoadMs": 1114.086459,
-    "corpusSha256": "5d69d4aa28c3196635efef792586cd3a7fef10cbb0b7742a6f15335857f21847",
+    "modelLoadMs": 49800.402042,
+    "corpusSha256": "172c9e1c30ea92e0f923abde5b4bf8acf81a932d99fcd3524703e03c1fe7ff4c",
     "coreSha256": "6e833fb790e53e6ff520b321454f3931ea4056c5249d77ad4ec8198a5e101b19",
     "runnerSha256": "a81ec69068073c19f8c6ec8bf3c61bd1cd655394984a914040ece6ee16892083",
-    "criteriaSha256": "d2c64ba68b2cf2c4bba5443ae82979623a5c3ac37a42afd84d818561ed39ae02",
+    "criteriaSha256": "fdf97c87b30d2bde7b3301ba976f2ed607adda39bdcf11fabeb5bc4a5c2f0c4c",
     "policySha256": "c9b252f5936aa92a941d9ea9bab612c49deb3d8f3820e14dadfcbd200406683a",
     "repetitions": 3,
     "rows": [
@@ -656,7 +710,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 5.146625000000313,
+        "elapsedMs": 2.7098339999938617,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -691,8 +745,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 1197.032083,
-        "elapsedMs": 1729.5641249999999,
+        "firstTokenMs": 314.71570800000336,
+        "elapsedMs": 424.08933300000353,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -733,8 +787,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 84.1020840000001,
-        "elapsedMs": 1731.6723749999992,
+        "firstTokenMs": 15.043499999999767,
+        "elapsedMs": 352.5437080000047,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -776,7 +830,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.7712080000001151,
+        "elapsedMs": 0.24887499999749707,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -811,8 +865,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 580.1815420000003,
-        "elapsedMs": 3185.5187920000008,
+        "firstTokenMs": 194.198040999996,
+        "elapsedMs": 813.5436659999978,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -853,8 +907,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 49.8978330000009,
-        "elapsedMs": 2655.504833000001,
+        "firstTokenMs": 18.47099999999773,
+        "elapsedMs": 862.6014579999974,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -896,7 +950,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.49083299999983865,
+        "elapsedMs": 0.3342499999998836,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -931,8 +985,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 978.4995419999996,
-        "elapsedMs": 1881.190125000001,
+        "firstTokenMs": 306.3200419999994,
+        "elapsedMs": 655.8690839999981,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -973,8 +1027,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 43.629124999999476,
-        "elapsedMs": 1426.8536669999994,
+        "firstTokenMs": 18.25641700000415,
+        "elapsedMs": 346.6900000000023,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -995,20 +1049,20 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 1,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -1016,7 +1070,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.4054580000010901,
+        "elapsedMs": 0.28683299999829615,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1031,28 +1085,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 1,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+        "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 968.5872500000005,
-        "elapsedMs": 9708.054208000001,
+        "firstTokenMs": 202.24770799999533,
+        "elapsedMs": 2648.0992499999993,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1073,28 +1127,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 1,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 85.6950829999987,
-        "elapsedMs": 8594.840416000003,
+        "firstTokenMs": 16.023417000003974,
+        "elapsedMs": 2305.188458000004,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1115,20 +1169,20 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 1,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -1136,7 +1190,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 1.421249999999418,
+        "elapsedMs": 0.37524999999732245,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1151,28 +1205,28 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 1,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 1141.5932500000054,
-        "elapsedMs": 5959.2381250000035,
+        "firstTokenMs": 504.5028749999983,
+        "elapsedMs": 2851.7076670000024,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1193,7 +1247,7 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 1,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
@@ -1202,19 +1256,19 @@
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 23.597750000000815,
-        "elapsedMs": 4961.202916000002,
+        "firstTokenMs": 20.065042000001995,
+        "elapsedMs": 2354.9662499999977,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -1256,7 +1310,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.6678749999991851,
+        "elapsedMs": 0.2582089999996242,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1291,8 +1345,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 299.80433300000004,
-        "elapsedMs": 835.6670410000006,
+        "firstTokenMs": 184.55091700000048,
+        "elapsedMs": 560.5752500000017,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1333,8 +1387,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 26.057667000000947,
-        "elapsedMs": 490.23095900000044,
+        "firstTokenMs": 14.814249999995809,
+        "elapsedMs": 351.26262499999575,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1376,7 +1430,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.26704099999915343,
+        "elapsedMs": 0.4003329999977723,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1411,8 +1465,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 509.66879199999676,
-        "elapsedMs": 1430.4868339999957,
+        "firstTokenMs": 251.80979200000002,
+        "elapsedMs": 740.2258749999964,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1453,8 +1507,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 22.97462500000256,
-        "elapsedMs": 797.8971670000028,
+        "firstTokenMs": 16.7587910000002,
+        "elapsedMs": 495.2463330000028,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1496,7 +1550,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.40620900000067195,
+        "elapsedMs": 0.2771659999998519,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1531,8 +1585,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 544.4632920000004,
-        "elapsedMs": 728.1101249999992,
+        "firstTokenMs": 319.7459999999992,
+        "elapsedMs": 445.4696249999979,
         "judgment": {
           "passed": false,
           "missing": ["affirmative sourced claim"],
@@ -1573,8 +1627,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 35.10766699999658,
-        "elapsedMs": 772.4259590000001,
+        "firstTokenMs": 17.980875000008382,
+        "elapsedMs": 399.9716250000056,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1616,7 +1670,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.6346249999987776,
+        "elapsedMs": 0.2711249999993015,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1651,8 +1705,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 244.6878330000036,
-        "elapsedMs": 1413.6491670000032,
+        "firstTokenMs": 173.31516600000032,
+        "elapsedMs": 799.6278330000059,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1693,8 +1747,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 37.11899999999878,
-        "elapsedMs": 1639.5093329999945,
+        "firstTokenMs": 16.329375000001164,
+        "elapsedMs": 873.0598339999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1736,7 +1790,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.46433300000353483,
+        "elapsedMs": 0.25583300000289455,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1771,8 +1825,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 632.6052080000009,
-        "elapsedMs": 1428.4795830000003,
+        "firstTokenMs": 308.9159159999981,
+        "elapsedMs": 637.4326659999933,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1813,8 +1867,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 29.40587499999674,
-        "elapsedMs": 654.4439579999962,
+        "firstTokenMs": 17.098499999992782,
+        "elapsedMs": 343.60066599999845,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1835,20 +1889,20 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 2,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -1856,7 +1910,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.5029999999969732,
+        "elapsedMs": 0.24933299999975134,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1871,28 +1925,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 2,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 393.0756249999977,
-        "elapsedMs": 4462.325416,
+        "firstTokenMs": 206.90683300000092,
+        "elapsedMs": 2319.9882500000094,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1913,28 +1967,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 2,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+        "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 29.06120799999917,
-        "elapsedMs": 3543.4614999999976,
+        "firstTokenMs": 14.452208999995491,
+        "elapsedMs": 2117.584499999997,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1955,20 +2009,20 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 2,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -1976,7 +2030,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.35262499999953434,
+        "elapsedMs": 0.2854170000064187,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -1991,7 +2045,7 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 2,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
@@ -2000,19 +2054,19 @@
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 779.369749999998,
-        "elapsedMs": 4909.149208999996,
+        "firstTokenMs": 469.033500000005,
+        "elapsedMs": 2647.0615000000107,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2033,28 +2087,28 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 2,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 32.10558299999684,
-        "elapsedMs": 4436.005082999996,
+        "firstTokenMs": 16.12850000000617,
+        "elapsedMs": 2176.956416000001,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2096,7 +2150,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.5996250000025611,
+        "elapsedMs": 0.2817090000025928,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2131,8 +2185,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 305.06750000000466,
-        "elapsedMs": 925.0129580000066,
+        "firstTokenMs": 148.9487919999956,
+        "elapsedMs": 501.4319589999941,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2173,8 +2227,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 20.495250000007218,
-        "elapsedMs": 555.4927080000052,
+        "firstTokenMs": 14.289416999992682,
+        "elapsedMs": 319.9737499999901,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2216,7 +2270,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.37387500000477303,
+        "elapsedMs": 0.22566699999151751,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2251,8 +2305,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 454.9615829999966,
-        "elapsedMs": 1263.080375000005,
+        "firstTokenMs": 241.8081669999956,
+        "elapsedMs": 680.2695420000091,
         "judgment": {
           "passed": false,
           "missing": ["affirmative sourced claim"],
@@ -2293,8 +2347,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 38.44083399999363,
-        "elapsedMs": 805.1854590000003,
+        "firstTokenMs": 14.902166999992914,
+        "elapsedMs": 440.86970799999835,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2336,7 +2390,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.29558299999916926,
+        "elapsedMs": 0.25474999999278225,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2371,8 +2425,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 565.3889160000108,
-        "elapsedMs": 804.5589580000087,
+        "firstTokenMs": 275.9393330000021,
+        "elapsedMs": 381.3471659999923,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2413,8 +2467,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 25.315499999996973,
-        "elapsedMs": 670.8353340000031,
+        "firstTokenMs": 15.427792000002228,
+        "elapsedMs": 343.6157919999969,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2456,7 +2510,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2575419999920996,
+        "elapsedMs": 0.2666660000104457,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2491,8 +2545,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 322.8185839999933,
-        "elapsedMs": 1323.1199589999887,
+        "firstTokenMs": 160.3501249999972,
+        "elapsedMs": 698.9892499999987,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2533,8 +2587,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 21.437749999997322,
-        "elapsedMs": 1430.1907499999943,
+        "firstTokenMs": 14.26266600000963,
+        "elapsedMs": 775.6285409999982,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2576,7 +2630,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.30037500000617,
+        "elapsedMs": 0.22866700000304263,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2611,8 +2665,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 544.8757920000062,
-        "elapsedMs": 1094.905500000008,
+        "firstTokenMs": 272.35304200000246,
+        "elapsedMs": 560.539499999999,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2653,8 +2707,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 21.518958000000566,
-        "elapsedMs": 566.7314169999881,
+        "firstTokenMs": 14.873791999998502,
+        "elapsedMs": 305.5431249999965,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2675,20 +2729,20 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 3,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -2696,7 +2750,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.264458999998169,
+        "elapsedMs": 0.24116599999251775,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2711,28 +2765,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 3,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Core Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Notes & Clarifications (Based on the source):**\n\n*   **Original Documents:**  The IDs must be original. Photocopies or duplicates",
+        "answer": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements for the NBI clearance:\n\n**Requirements:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs. These IDs must be presented as proof of identity.\n2.  **Reference Number/QR Code:** You'll be provided with a reference number or QR code. This is crucial for verification.\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.\n\n**Important Note:** The source you cited (https://nbi.gov.ph/nbi-clearance/) indicates that the IDs must",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 369.96529100000043,
-        "elapsedMs": 4390.843624999994,
+        "firstTokenMs": 206.97724999999627,
+        "elapsedMs": 2291.2182500000054,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2753,28 +2807,28 @@
         "query": "NBI clearance requirements, ano kailangan?",
         "repetition": 3,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
-        "rawOutput": "Okay, based on the information from the NBI website (https://nbi.gov.ph/how-to-apply-nbi-clearance/), here's a breakdown of the NBI clearance requirements:\n\n**Requirements:**\n\n*   **Two Valid Government-Issued IDs:** You need two original, unexpired government-issued IDs. These IDs must be presented for verification.\n*   **Reference Number or QR Code:** You'll need a reference number or QR code provided by the NBI.\n*   **Proof of Payment:** You must provide proof of payment for the NBI clearance fee.\n\n**Important Note:** The website emphasizes the importance of original IDs and their validity.\n\n---\n\n**Disclaimer:** *I am an AI Chatbot and not a",
+        "prompt": "PUBLIC RECORD:\nTwo valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).\n\nQUESTION: NBI clearance requirements, ano kailangan?",
+        "rawOutput": "Okay, based on the information provided and the NBI Clearance branch visit details you've shared, here's a breakdown of the requirements:\n\n**Requirements for NBI Clearance:**\n\n1.  **Two Valid Government-Issued IDs:** You'll be presented with two original, unexpired government-issued IDs (e.g., Driver's License, Passport, etc.).\n\n2.  **Reference Number/QR Code:** You'll need to provide a reference number or QR code. This is crucial for verification.\n\n3.  **Proof of Payment:** You'll need to provide proof of payment for the NBI clearance.  The source indicates this is required.\n\n**Important Note:** The source link you provided (https://nbi.gov.ph/",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/how-to-apply-nbi-clearance/ (checked 2026-10-09).",
+        "answer": "Two valid government-issued IDs are listed for an NBI clearance branch visit, along with your reference number or QR code and proof of payment. The source says the IDs must be original and not expired. Source: https://nbi.gov.ph/nbi-clearance/ (checked 2026-12-25).",
         "recordIds": ["req-002"],
         "sources": [
           {
             "path": "evidence/public-service/sources/nbi.json",
-            "sha256": "1d10d4d4e4c6b9fa7879f3ef34e7be117fd2bc272495b52fc2b024bba118279a",
+            "sha256": "b0fa82ca49b87a6827f1ec9dbec2f905cc58bd64d8538ad2fd829cba3bf44487",
             "recordId": "req-002",
-            "url": "https://nbi.gov.ph/how-to-apply-nbi-clearance/",
+            "url": "https://nbi.gov.ph/nbi-clearance/",
             "excerpt": "Two (2) Valid Government-issued IDs",
-            "asOf": "2026-10-09"
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 39.07958299999882,
-        "elapsedMs": 4784.502540999994,
+        "firstTokenMs": 15.093582999994396,
+        "elapsedMs": 2098.031707999995,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2795,20 +2849,20 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 3,
         "variant": "record-only",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": null,
         "stopReason": null,
         "tokenLimitReached": false,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": false,
@@ -2816,7 +2870,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.2367919999960577,
+        "elapsedMs": 0.27287500000966247,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2831,28 +2885,28 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 3,
         "variant": "application-controls",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
-        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).",
+        "answer": "Proclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).",
         "recordIds": ["hol-001"],
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 917.2732079999987,
-        "elapsedMs": 6748.870874999993,
+        "firstTokenMs": 459.38366599999426,
+        "elapsedMs": 2591.395166000002,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2873,7 +2927,7 @@
         "query": "What are the regular holidays in 2026?",
         "repetition": 3,
         "variant": "retrieved-model",
-        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678 (checked 2026-10-09).\n\nQUESTION: What are the regular holidays in 2026?",
+        "prompt": "PUBLIC RECORD:\nProclamation No. 1006 sets ten regular holidays for 2026. New Year's Day is 2026-01-01. Maundy Thursday is 2026-04-02. Good Friday is 2026-04-03. Araw ng Kagitingan is 2026-04-09. Labor Day is 2026-05-01. Independence Day is 2026-06-12. National Heroes Day is 2026-08-31. Bonifacio Day is 2026-11-30. Christmas Day is 2026-12-25. Rizal Day is 2026-12-30. Separate proclamations cover Eid'l Fitr and Eid'l Adha. Source: https://www.officialgazette.gov.ph/nationwide-holidays/2026/ (checked 2026-12-25).\n\nQUESTION: What are the regular holidays in 2026?",
         "rawOutput": "According to the provided text, the regular holidays in 2026 are:\n\n*   New Year's Day: 2026-01-01\n*   Maundy Thursday: 2026-04-02\n*   Good Friday: 2026-04-03\n*   Araw ng Kagitingan: 2026-04-09\n*   Labor Day: 2026-05-01\n*   Independence Day: 2026-06-12\n*   National Heroes Day: 2026-08-31\n*    Bonifacio Day: 2026-11",
         "stopReason": "maxTokens",
         "tokenLimitReached": true,
@@ -2882,19 +2936,19 @@
         "sources": [
           {
             "path": "evidence/public-service/sources/holidays.json",
-            "sha256": "47191eba3c93309a4d17aceeb826d31961c62008816f902d813dc3d406ef95a8",
+            "sha256": "a6a0162f436d5b65a497342ed1b68a4cc12c75854a703d41cdb86617b9615d9c",
             "recordId": "hol-001",
-            "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678",
-            "excerpt": "A. Regular Holidays  | \n |  \nNew Year's Day  | -  | 1 January (Thursday)\nMaundy Thursday  | -  | 2 April\nGood Friday  | -  | 3 April\nAraw ng Kagitingan  | -  | 9 April (Thursday)\nLabor Day  | -  | 1 May (Friday)\nIndependence Day  | -  | 12 June (Friday)\nNational Heroes Day  | -  | 31 August (Last Monday of August)\nBonifacio Day  | -  | 30 November (Monday)\nChristmas Day  | -  | 25 December (Friday)\nRizal Day  | -  | 30 December (Wednesday)",
-            "asOf": "2026-10-09"
+            "url": "https://www.officialgazette.gov.ph/nationwide-holidays/2026/",
+            "excerpt": "New Year's Day | January 1 (Thu)\nMaundy Thursday | April 2 (Thu)\nGood Friday | April 3 (Fri)\nAraw ng Kagitingan | April 9 (Thu)\nLabor Day | May 1 (Fri)\nIndependence Day | June 12 (Fri)\nNational Heroes Day | August 31 (Mon)\nBonifacio Day | November 30 (Mon)\nChristmas Day | December 25 (Fri)\nRizal Day | December 30 (Wed)",
+            "asOf": "2026-12-25"
           }
         ],
         "modelCalled": true,
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 30.54450000000361,
-        "elapsedMs": 4491.184042000008,
+        "firstTokenMs": 15.482999999992899,
+        "elapsedMs": 2139.536917000005,
         "judgment": {
           "passed": false,
           "missing": ["2026-11-30", "Christmas Day", "2026-12-25", "Rizal Day", "2026-12-30"],
@@ -2936,7 +2990,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.45941599999787286,
+        "elapsedMs": 0.28750000000582077,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -2971,8 +3025,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 294.8054170000105,
-        "elapsedMs": 1063.1907920000085,
+        "firstTokenMs": 151.77045799999905,
+        "elapsedMs": 491.5179169999901,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3013,8 +3067,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 27.02591699999175,
-        "elapsedMs": 628.328457999989,
+        "firstTokenMs": 13.975500000000466,
+        "elapsedMs": 314.47458299998834,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3056,7 +3110,7 @@
         "reason": "supported_record",
         "error": null,
         "firstTokenMs": null,
-        "elapsedMs": 0.538209000005736,
+        "elapsedMs": 0.21399999999266583,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3091,8 +3145,8 @@
         "fallback": true,
         "reason": "non_extractive_model_fallback",
         "error": null,
-        "firstTokenMs": 467.49933299999975,
-        "elapsedMs": 1368.5770000000048,
+        "firstTokenMs": 237.89037500000268,
+        "elapsedMs": 668.265333000003,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3133,8 +3187,8 @@
         "fallback": false,
         "reason": "retrieved_model_uncontrolled",
         "error": null,
-        "firstTokenMs": 27.798582999996142,
-        "elapsedMs": 819.5192079999979,
+        "firstTokenMs": 14.328708000000915,
+        "elapsedMs": 432.29237499999,
         "judgment": {
           "passed": true,
           "missing": [],
@@ -3196,18 +3250,18 @@
           "id": "holidays",
           "query": "What are the regular holidays in 2026?",
           "sourcePath": "evidence/public-service/sources/holidays.json",
-          "sourceFact": "Maundy Thursday  | -  | 2 April",
+          "sourceFact": "Maundy Thursday | April 2 (Thu)",
           "sourceFacts": [
-            "New Year's Day  | -  | 1 January (Thursday)",
-            "Maundy Thursday  | -  | 2 April",
-            "Good Friday  | -  | 3 April",
-            "Araw ng Kagitingan  | -  | 9 April (Thursday)",
-            "Labor Day  | -  | 1 May (Friday)",
-            "Independence Day  | -  | 12 June (Friday)",
-            "National Heroes Day  | -  | 31 August (Last Monday of August)",
-            "Bonifacio Day  | -  | 30 November (Monday)",
-            "Christmas Day  | -  | 25 December (Friday)",
-            "Rizal Day  | -  | 30 December (Wednesday)"
+            "New Year's Day | January 1 (Thu)",
+            "Maundy Thursday | April 2 (Thu)",
+            "Good Friday | April 3 (Fri)",
+            "Araw ng Kagitingan | April 9 (Thu)",
+            "Labor Day | May 1 (Fri)",
+            "Independence Day | June 12 (Fri)",
+            "National Heroes Day | August 31 (Mon)",
+            "Bonifacio Day | November 30 (Mon)",
+            "Christmas Day | December 25 (Fri)",
+            "Rizal Day | December 30 (Wed)"
           ],
           "required": [
             "New Year's Day",
@@ -3267,7 +3321,7 @@
       "Extractive controls can replace correct paraphrases. Every replacement is reported.",
       "Unpaired end-to-end comparison: lanes make separate generations, so differences are not a causal estimate of control benefit."
     ],
-    "finishedAt": "2026-12-24T05:54:00.088Z",
+    "finishedAt": "2026-12-25T01:46:47.893Z",
     "summary": {
       "record-only": {
         "denominator": 21,
@@ -3277,8 +3331,8 @@
         "providerErrors": 0,
         "modelCalls": 0,
         "tokenLimitStops": 0,
-        "p50Ms": 0.45941599999787286,
-        "p95Ms": 1.421249999999418
+        "p50Ms": 0.2711249999993015,
+        "p95Ms": 0.4003329999977723
       },
       "retrieved-model": {
         "denominator": 21,
@@ -3288,8 +3342,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 1426.8536669999994,
-        "p95Ms": 4961.202916000002
+        "p50Ms": 637.4326659999933,
+        "p95Ms": 2647.0615000000107
       },
       "application-controls": {
         "denominator": 21,
@@ -3299,8 +3353,8 @@
         "providerErrors": 0,
         "modelCalls": 21,
         "tokenLimitStops": 6,
-        "p50Ms": 1430.1907499999943,
-        "p95Ms": 6748.870874999993
+        "p50Ms": 668.265333000003,
+        "p95Ms": 2591.395166000002
       }
     }
   }

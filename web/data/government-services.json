@@ -19,13 +19,13 @@
     "region": "PH"
   },
   "knowledge": {
-    "totalDocs": 38,
+    "totalDocs": 39,
     "categories": {
       "faq": 11,
       "fees": 3,
       "holidays": 4,
       "hotlines": 6,
-      "officials": 9,
+      "officials": 10,
       "requirements": 2,
       "services": 3
     }

@@ -8,14 +8,14 @@ test('reports demo as a local no-network mode', () => {
   });
 });
 
-test('names the date of the saved records in a demo that sets one', () => {
+test('names the date of the last review in a demo that sets one', () => {
   const view = getOperatingStateView({
     mode: 'demo',
     isOnline: false,
-    recordsDate: '2026-10-12',
+    recordsDate: '2026-12-25',
   });
   expect(view.detail).toBe(
-    'Answers use records saved on 12 October 2026. They can be out of date.',
+    'Answers use records reviewed on 25 December 2026. They can be out of date.',
   );
 });
 

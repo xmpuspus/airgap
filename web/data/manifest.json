@@ -27,7 +27,7 @@
       "label": "Airgap",
       "tagline": "Philippine government services, with sources",
       "primary": "#1E40AF",
-      "kbDocs": 38
+      "kbDocs": 39
     },
     {
       "vertical": "healthcare",
@@ -48,7 +48,7 @@
       "label": "ACME Telecom",
       "tagline": "Your AI-powered customer support assistant",
       "primary": "#0047AB",
-      "kbDocs": 105
+      "kbDocs": 106
     },
     {
       "vertical": "water-utility",

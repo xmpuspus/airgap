@@ -48,7 +48,7 @@ function render(answer) {
     );
   $('export-case').disabled = false;
 }
-// The lab answers as of the day the records were saved, unless the visitor
+// The lab answers as of the last review of the records, unless the visitor
 // picks today to see the expiry rule work.
 function answerDate() {
   return $('use-today').checked ? new Date() : new Date(pack.recordsDate);
@@ -59,7 +59,7 @@ function showRecordsDate() {
   );
   $('records-date').textContent = $('use-today').checked
     ? `Answering as of today, ${date}. The lab refuses a record past its review date.`
-    : `Answering as of ${date}, the day these records were saved. They can be out of date.`;
+    : `Answering as of ${date}, the day of the last review. The records can be out of date.`;
 }
 function ask(query) {
   const before = window.structuredClone(session);

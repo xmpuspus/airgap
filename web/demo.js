@@ -137,7 +137,7 @@ function startChat(replies) {
   addMessage('bot', [richText(engine.welcome)]);
   showReplies(suggestions);
   const saved = engine.recordsDate
-    ? ` They were saved on ${new Intl.DateTimeFormat('en-GB', {
+    ? ` They were last reviewed on ${new Intl.DateTimeFormat('en-GB', {
         dateStyle: 'long',
         timeZone: 'UTC',
       }).format(new Date(engine.recordsDate))} and can be out of date.`
